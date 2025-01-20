@@ -1,0 +1,212 @@
+import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
+import {
+    BadRequestException,
+    Injectable,
+    NotFoundException,
+    UnauthorizedException,
+} from '@nestjs/common';
+
+import { JwtService } from '@/common/services/jwt.service';
+import { compare, RabbitExchanges } from '@/common';
+
+import type { User } from '../user/models/user.model';
+import { RmqUserRequests } from '../user/enums/rmqs.enum';
+import { SignupProviders } from '../user/enums/signup.providers.enum';
+import { CodeType, RmqCodeRequests } from '../code/enums';
+import type { CreateCodeRMQ } from '../code/dtos/rmqs/create.rmq';
+
+import type { IJwtPayload } from './interfaces';
+import type { LoginRequestDto, LoginResponse, SignUpRequest } from './dtos';
+import { GoogleAuthService } from './services/google.auth.service';
+import { RmqAuthEvents } from './enums';
+import type { GoogleSignupRequest } from './dtos/requests/google.signup.request';
+
+@Injectable()
+export class AuthService {
+    constructor(
+        private readonly amqp: AmqpConnection,
+        private readonly jwtService: JwtService,
+        private readonly googleAuthService: GoogleAuthService,
+    ) {}
+
+    /**
+     * Perform signup
+     * @param {SignUpRequest} dto - The user's credentials.
+     * @returns {Promise<boolean>} - Whether the user was created or not.
+     */
+    async signup(dto: SignUpRequest): Promise<boolean> {
+        if (!dto.acceptedTermsAndConditions) {
+            throw new BadRequestException(
+                'We can register user only with accepted of Terms & Conditions',
+            );
+        }
+
+        dto.signupProvider = SignupProviders.Local;
+
+        await this.amqp.request<User>({
+            exchange: RabbitExchanges.REQUESTS,
+            routingKey: RmqUserRequests.Create,
+            payload: { ...dto },
+        });
+
+        return true;
+    }
+
+    /**
+     * Perform login
+     * @param {String} email - User email
+     * @param password - User password
+     * @returns {Promise<LoginResponse>}
+     */
+    async login(dto: LoginRequestDto): Promise<LoginResponse> {
+        const user = await this.amqp.request<User>({
+            exchange: RabbitExchanges.REQUESTS,
+            routingKey: RmqUserRequests.Get,
+            payload: { email: dto.email },
+        });
+
+        if (!user) {
+            throw new UnauthorizedException('Incorrect E-Mail or password');
+        }
+
+        if (!compare(dto.password, user.password)) {
+            throw new UnauthorizedException('Incorrect E-Mail or password');
+        }
+
+        if (!user.verified) {
+            throw new UnauthorizedException('User not verified');
+        }
+
+        const payload: IJwtPayload = {
+            sub: user.id,
+            email: user.email,
+            efa: user.efaEnabled,
+        };
+
+        if (user.efaEnabled) {
+            const request: CreateCodeRMQ = {
+                type: CodeType.EmailLogin,
+                user,
+                metadata: payload,
+            };
+
+            await this.amqp.request({
+                exchange: RabbitExchanges.REQUESTS,
+                routingKey: RmqCodeRequests.Create,
+                payload: request,
+            });
+
+            throw new UnauthorizedException('Email confirmation required');
+        }
+
+        const accessToken = this.jwtService.accessToken(payload);
+        const refreshToken = this.jwtService.refreshToken(payload);
+
+        return {
+            accessToken,
+            refreshToken,
+        };
+    }
+
+    /**
+     * Perform forgot password
+     * @param {String} email - User email
+     * @returns {Promise<boolean>}
+     */
+    async forgot(email: string): Promise<boolean> {
+        const user = await this.amqp.request<User>({
+            exchange: RabbitExchanges.REQUESTS,
+            routingKey: RmqUserRequests.Get,
+            payload: { email },
+        });
+
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+
+        void this.amqp.publish(
+            RabbitExchanges.EVENTS,
+            RmqAuthEvents.Forgot,
+            user,
+        );
+
+        return true;
+    }
+
+    /**
+     * Get accessToken using refreshToken
+     */
+    async refresh(refreshToken: string): Promise<{ accessToken: string }> {
+        try {
+            const payload = this.jwtService.verify(refreshToken);
+
+            const user = await this.amqp.request<User>({
+                exchange: RabbitExchanges.REQUESTS,
+                routingKey: RmqUserRequests.Get,
+                payload: { id: payload.sub },
+            });
+
+            if (!user) {
+                throw new UnauthorizedException('Invalid user');
+            }
+
+            const newAccessToken = this.jwtService.accessToken({
+                sub: user.id,
+                email: user.email,
+                efa: user.efaEnabled,
+            });
+
+            return { accessToken: newAccessToken };
+        } catch {
+            throw new UnauthorizedException('Invalid or expired refresh token');
+        }
+    }
+
+    async loginWithGoogle(dto: GoogleSignupRequest) {
+        if (!dto.acceptedTermsAndConditions) {
+            throw new BadRequestException(
+                'We can register user only with accepted of Terms & Conditions',
+            );
+        }
+
+        const payload = await this.googleAuthService.verifyAccessToken(
+            dto.accessToken,
+        );
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        const { email, given_name, family_name, email_verified } = payload;
+
+        if (!email_verified) {
+            throw new UnauthorizedException('Google email is not verified');
+        }
+
+        let user = await this.amqp.request<User>({
+            exchange: RabbitExchanges.REQUESTS,
+            routingKey: RmqUserRequests.Get,
+            payload: { email },
+        });
+
+        if (!user) {
+            const fullName = `${given_name || ''}  ${family_name || ''}`;
+            user = await this.amqp.request<User>({
+                exchange: RabbitExchanges.REQUESTS,
+                routingKey: RmqUserRequests.CreateWithoutPassword,
+                payload: {
+                    email,
+                    fullName,
+                    signupProvider: SignupProviders.Google,
+                    verified: true,
+                },
+            });
+        }
+
+        const localPayload: IJwtPayload = {
+            sub: user.id,
+            email: user.email,
+            efa: user.efaEnabled,
+        };
+        const accessToken = this.jwtService.accessToken(localPayload);
+        const refreshToken = this.jwtService.refreshToken(localPayload);
+
+        return { accessToken, refreshToken };
+    }
+}

@@ -1,0 +1,18 @@
+version: '3.0'
+
+services:
+    app:
+        container_name: ${CONTAINER_NAME}
+        image: app
+        build:
+            context: .
+            dockerfile: Dockerfile
+        ports:
+            - '${CONTAINER_PORT}:${CONTAINER_PORT}'
+        restart: always
+        networks:
+            - services-network
+
+networks:
+  services-network:
+    external: true

@@ -1,0 +1,173 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/1999/xhtml" style="
+    margin: 0;
+    padding: 0;
+
+    background: #060724 !important;
+
+    font-family: sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    color: #fff;
+  ">
+
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+
+            background: #060724 !important;
+
+            font-family: sans-serif;
+            font-weight: 400;
+            font-size: 18px;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <table border="0" cellspacing="0" cellpadding="0" style="
+        position: relative;
+        max-width: 600px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 0;
+        color: #fff !important;
+        background: #060724 !important;
+        background-image: url('https://minio-api.amatech.codes/keymon-dev/emails/keymon-net.png') !important;
+        background-repeat: no-repeat !important;
+        background-position: center bottom !important;
+        z-index: 1;
+      ">
+        <tr>
+            <td>
+                <div style="width: 100%; max-width: 600px; margin: 0; padding: 0"></div>
+                <center style="max-width: 600px; width: 100%">
+                    <table
+                        style="width: 100%; padding: 50px 20px 0px;background: radial-gradient(circle, rgba(58, 47, 181, 1) 0%, rgba(10, 22, 84, 0) 100%);">
+                        <tr>
+                            <td style="display: block; padding-bottom:30px; text-align: center;">
+                                <img src="https://minio-api.amatech.codes/keymon-dev/emails/logo.png" alt="keymon logo"
+                                    height="60" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="display: block; text-align: center;">
+                                <img src="https://minio-api.amatech.codes/keymon-dev/emails/crown.png"
+                                    alt="keymon crown" style="position: relative; top: 35px;" />
+                            </td>
+                        </tr>
+                        <tr style="display: block;">
+                            <td style="display: block;">
+                                <div
+                                    style="display:block;background:linear-gradient(129deg, #3379FF 0%, #8B54FF 51%, #998935 100%);height:105px;padding:1px;border-radius:30px;">
+                                    <div
+                                        style="height:65px;padding:20px;background:#060724;border-radius:30px;display:flex;align-items: center;gap:15px;">
+                                        <img src="https://minio-api.amatech.codes/keymon-dev/emails/dear.png"
+                                            alt="keymon dear" style="position: relative; top: 35px;" />
+<span
+  style="font-size:38px;font-weight:700;padding-bottom:15px;padding-left:15px;">
+  {{#if user.fullName}}
+    {{user.fullName}}
+  {{else}}
+    user
+  {{/if}}
+</span>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- START BODY -->
+                    <table style='width: 100%; padding: 50px 30px 150px'>
+                        <tr style='display:block;padding-bottom:25px;'>
+                            <td>
+                                <span>
+                                    You've got this message in relation to your request for restoring the password of
+                                    your Keymon account.
+                                </span>
+                            </td>
+                        </tr>
+                        <tr style='display:block;padding-bottom:5px;'>
+                            <td>
+                                <span>
+                                    Please follow the link below to get a new password:
+                                </span>
+                            </td>
+                        </tr>
+                        <tr style='display:block;padding-bottom:30px;'>
+                            <td>
+                                <a href='{{host}}reset/{{user.email}}/{{code}}' style='display: block;
+                                        font-size: 20px;
+                                        font-weight: 700;
+                                        text-decoration: underline;
+                                        color: #8BB3FF;
+                                        word-break: break-all;'>
+                                    {{host}}reset/{{user.email}}/{{code}}
+                                </a>
+                            </td>
+                        </tr>
+                    </table>
+                    <!-- END BODY -->
+
+                    <table style="
+                box-sizing: border-box;
+                padding: 120px 30px 30px;
+              ">
+                        <tr>
+                            <td>
+                                <table>
+                                    <tr>
+                                        <td style="width: 70px;">
+                                            <img src="https://minio-api.amatech.codes/keymon-dev/emails/telegram.png"
+                                                alt="" width="60" />
+                                        </td>
+                                        <td>
+                                            <a href="https://t.me/keymonsupport"
+                                                style="font-size: 22px;color: #fff; text-decoration: none;">t.me/keymonsupport
+                                        </td>
+                                        <td style="width: 70px; padding-left: 30px;">
+                                            <img src="https://minio-api.amatech.codes/keymon-dev/emails/website.png"
+                                                alt="" width="60" />
+                                        </td>
+                                        <td>
+                                            <a href="https://keymon.io"
+                                                style="font-size: 22px;color: #fff; text-decoration: none;">keymon.io</a>
+                                        </td>
+                            </td>
+                        </tr>
+                    </table>
+            </td>
+        </tr>
+
+        <tr>
+            <td style="text-align: center; padding-top: 50px">
+                <span style="color: #fff">Have a question? Email us:</span>
+            </td>
+        </tr>
+        <tr>
+            <td style="text-align: center">
+                <a href="mailto:keymonmeta@gmail.com"
+                    style="font-size: 30px; color: #8BB3FF; text-decoration: underline;">
+                    keymonmeta@gmail.com
+                </a>
+            </td>
+        </tr>
+        <tr>
+            <td style="text-align: center; padding-top: 30px">
+                <span class="font-size:20px;">We will be happy to help you!</span>
+            </td>
+        </tr>
+    </table>
+    </center>
+    </td>
+    </tr>
+    </table>
+</body>
+
+</html>
