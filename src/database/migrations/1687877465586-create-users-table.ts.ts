@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/filename-case */
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 import { Table, TableColumn } from 'typeorm';
 
@@ -31,6 +30,35 @@ export class CreateUsersTable1687877465586 implements MigrationInterface {
                         isNullable: true,
                     }),
                     new TableColumn({
+                        name: 'body_shape',
+                        type: 'varchar',
+                        isNullable: true,
+                    }),
+                    new TableColumn({
+                        name: 'gender',
+                        type: 'varchar',
+                        isNullable: true,
+                    }),
+                    new TableColumn({
+                        name: 'phone',
+                        type: 'varchar',
+                        length: '20',
+                        isUnique: true,
+                        isNullable: true,
+                    }),
+                    new TableColumn({
+                        name: 'language',
+                        type: 'varchar',
+                        length: '20',
+                        isNullable: true,
+                    }),
+                    new TableColumn({
+                        name: 'currency',
+                        type: 'varchar',
+                        length: '20',
+                        isNullable: true,
+                    }),
+                    new TableColumn({
                         name: 'verified',
                         type: 'boolean',
                         default: false,
@@ -45,6 +73,11 @@ export class CreateUsersTable1687877465586 implements MigrationInterface {
                         type: 'varchar',
                         default: "'local'",
                         isNullable: false,
+                    }),
+                    new TableColumn({
+                        name: 'birthdate',
+                        type: 'timestamp',
+                        isNullable: true,
                     }),
                     new TableColumn({
                         name: 'created_at',

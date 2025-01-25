@@ -55,6 +55,10 @@ export class UserRepository {
         return user;
     }
 
+    async save(user: User): Promise<User> {
+        return this.repository.save(user);
+    }
+
     async createAndSaveWithouPassword(
         options: SignUpWithouPasswordRequest,
     ): Promise<User> {

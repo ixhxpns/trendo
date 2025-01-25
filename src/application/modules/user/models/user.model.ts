@@ -1,11 +1,24 @@
-import { Column, Entity, OneToMany } from 'typeorm';
+import {
+    Column,
+    Entity,
+    JoinTable,
+    ManyToMany,
+    OneToMany,
+    OneToOne,
+} from 'typeorm';
 import { Exclude } from 'class-transformer';
 
 import { compare, hash } from '@/common';
-import { AbstractEntity } from '@/common/abstract.entity';
+import { AbstractEntity } from '@/common/models/abstract.entity';
 
 import { Code } from '../../code/models';
 import { SignupProviders } from '../enums/signup.providers.enum';
+import { BodyMeasurement } from '../../body-measurements/models/body-measurement.model';
+import { Style } from '../../style/models/style.model';
+import { Occasion } from '../../occasion/models/occasion.model';
+import { Color } from '../../color/models/color.model';
+import { Pattern } from '../../patterns/models/pattern.model';
+import { Expectation } from '../../expectation/models/expectation.model';
 
 @Entity('users')
 export class User extends AbstractEntity {
@@ -19,6 +32,15 @@ export class User extends AbstractEntity {
     @Column('varchar', { length: 120, nullable: true })
     password: string;
 
+    @Column('varchar', { length: 20, unique: true, nullable: true })
+    phone: string;
+
+    @Column('varchar', { length: 20, nullable: true })
+    language: string;
+
+    @Column('varchar', { length: 20, nullable: true })
+    currency: string;
+
     @Column({ type: 'boolean', default: false })
     verified: boolean;
 
@@ -31,8 +53,101 @@ export class User extends AbstractEntity {
     @Column({ type: 'boolean', default: false })
     efaEnabled: boolean;
 
+    // Relations:
     @OneToMany(() => Code, (code) => code.user)
     codes: Code[];
+
+    @OneToOne(
+        () => BodyMeasurement,
+        (bodyMeasurement) => bodyMeasurement.user,
+        { eager: true },
+    )
+    bodyMeasurement: BodyMeasurement;
+
+    @ManyToMany(() => Style, (style) => style.users, {
+        cascade: true,
+        eager: true,
+    })
+    @JoinTable({
+        name: 'styles_users',
+        joinColumn: {
+            name: 'user_id',
+            referencedColumnName: 'id',
+        },
+        inverseJoinColumn: {
+            name: 'style_id',
+            referencedColumnName: 'id',
+        },
+    })
+    styles: Style[];
+
+    @ManyToMany(() => Color, (color) => color.users, {
+        cascade: true,
+        eager: true,
+    })
+    @JoinTable({
+        name: 'colors_users',
+        joinColumn: {
+            name: 'user_id',
+            referencedColumnName: 'id',
+        },
+        inverseJoinColumn: {
+            name: 'color_id',
+            referencedColumnName: 'id',
+        },
+    })
+    colors: Color[];
+
+    @ManyToMany(() => Expectation, (expectation) => expectation.users, {
+        cascade: true,
+        eager: true,
+    })
+    @JoinTable({
+        name: 'expectations_users',
+        joinColumn: {
+            name: 'user_id',
+            referencedColumnName: 'id',
+        },
+        inverseJoinColumn: {
+            name: 'expectation_id',
+            referencedColumnName: 'id',
+        },
+    })
+    expectations: Expectation[];
+
+    @ManyToMany(() => Pattern, (pattern) => pattern.users, {
+        cascade: true,
+        eager: true,
+    })
+    @JoinTable({
+        name: 'patterns_users',
+        joinColumn: {
+            name: 'user_id',
+            referencedColumnName: 'id',
+        },
+        inverseJoinColumn: {
+            name: 'pattern_id',
+            referencedColumnName: 'id',
+        },
+    })
+    patterns: Pattern[];
+
+    @ManyToMany(() => Occasion, (occasion) => occasion.users, {
+        cascade: true,
+        eager: true,
+    })
+    @JoinTable({
+        name: 'occasions_users',
+        joinColumn: {
+            name: 'user_id',
+            referencedColumnName: 'id',
+        },
+        inverseJoinColumn: {
+            name: 'occasion_id',
+            referencedColumnName: 'id',
+        },
+    })
+    occasions: Occasion[];
 
     // Methods:
     comparePassword(password: string): boolean {

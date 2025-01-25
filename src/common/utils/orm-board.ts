@@ -1,6 +1,6 @@
 import type { Repository, SelectQueryBuilder } from 'typeorm';
 
-import type { AbstractEntity } from '../abstract.entity';
+import type { AbstractEntity } from '../models/abstract.entity';
 
 import { getWeekNumber } from './date';
 

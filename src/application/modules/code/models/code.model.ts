@@ -1,7 +1,7 @@
 import { Column, Entity, ManyToOne } from 'typeorm';
 
 import { alphanumericNanoid } from '@/common';
-import { AbstractEntity } from '@/common/abstract.entity';
+import { AbstractEntity } from '@/common/models/abstract.entity';
 
 import { CodeType } from '../enums/code-type.enum';
 import { User } from '../../user/models/user.model';

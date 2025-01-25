@@ -9,6 +9,7 @@ import { SignUpRequest } from '../../auth/dtos';
 import { FindDto } from '../rmqs/find.dto';
 import { UpdateDto } from '../rmqs/update.dto';
 import { SignUpWithouPasswordRequest } from '../../auth/dtos/requests/signup.without.password.request';
+import { User } from '../models/user.model';
 
 @Injectable()
 export class UserRequests {
@@ -62,5 +63,17 @@ export class UserRequests {
     })
     createWithoutPassword(payload: SignUpWithouPasswordRequest) {
         return this.users.createAndSaveWithouPassword(payload);
+    }
+
+    @RabbitRPC({
+        exchange: RabbitExchanges.REQUESTS,
+        routingKey: RmqUserRequests.Save,
+        queue: RmqUserQueues.Save,
+        queueOptions: {
+            arguments: { ['x-queue-type']: 'quorum', ['x-delivery-limit']: 3 },
+        },
+    })
+    async save(user: User) {
+        return this.users.save(user);
     }
 }
