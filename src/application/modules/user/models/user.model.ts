@@ -19,13 +19,17 @@ import { Occasion } from '../../occasion/models/occasion.model';
 import { Color } from '../../color/models/color.model';
 import { Pattern } from '../../patterns/models/pattern.model';
 import { Expectation } from '../../expectation/models/expectation.model';
+import { BodyShape } from '../enums/body.shape.enum';
 
 @Entity('users')
 export class User extends AbstractEntity {
-    @Column({ type: 'varchar', length: 255 })
+    @Column({ type: 'varchar' })
     fullName: string;
 
-    @Column('varchar', { length: 145, unique: true })
+    @Column('varchar', { nullable: true })
+    username: string;
+
+    @Column('varchar', { unique: true })
     email: string;
 
     @Exclude()
@@ -52,6 +56,21 @@ export class User extends AbstractEntity {
 
     @Column({ type: 'boolean', default: false })
     efaEnabled: boolean;
+
+    @Column({
+        type: 'varchar',
+        default: BodyShape.NotSpecified,
+    })
+    bodyShape: string;
+
+    @Column('varchar', { nullable: true })
+    gender: string;
+
+    @Column('varchar', { nullable: true })
+    styleGoal: string;
+
+    @Column({ type: 'timestamp', nullable: true })
+    birthdate: Date;
 
     // Relations:
     @OneToMany(() => Code, (code) => code.user)

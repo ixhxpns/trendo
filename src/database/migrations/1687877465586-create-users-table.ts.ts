@@ -1,6 +1,8 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 import { Table, TableColumn } from 'typeorm';
 
+import { BodyShape } from '@/application/modules/user/enums/body.shape.enum';
+
 export class CreateUsersTable1687877465586 implements MigrationInterface {
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.createTable(
@@ -20,6 +22,11 @@ export class CreateUsersTable1687877465586 implements MigrationInterface {
                         isNullable: true,
                     }),
                     new TableColumn({
+                        name: 'username',
+                        type: 'varchar',
+                        isNullable: true,
+                    }),
+                    new TableColumn({
                         name: 'email',
                         type: 'varchar',
                         isUnique: true,
@@ -32,10 +39,16 @@ export class CreateUsersTable1687877465586 implements MigrationInterface {
                     new TableColumn({
                         name: 'body_shape',
                         type: 'varchar',
+                        default: `'${BodyShape.NotSpecified}'`,
                         isNullable: true,
                     }),
                     new TableColumn({
                         name: 'gender',
+                        type: 'varchar',
+                        isNullable: true,
+                    }),
+                    new TableColumn({
+                        name: 'style_goal',
                         type: 'varchar',
                         isNullable: true,
                     }),

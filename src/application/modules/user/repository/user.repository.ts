@@ -10,6 +10,7 @@ import { User } from '../models/user.model';
 import { RmqUserEvents } from '../enums/rmqs.enum';
 import type { SignUpRequest } from '../../auth/dtos';
 import type { SignUpWithouPasswordRequest } from '../../auth/dtos/requests/signup.without.password.request';
+import type { UpdateUserDto } from '../dtos/update.user.dto';
 
 @Injectable()
 export class UserRepository {
@@ -33,6 +34,35 @@ export class UserRepository {
 
     findAll(): Promise<User[]> {
         return this.repository.find();
+    }
+
+    async updateUser(
+        userId: number,
+        updateUserDto: UpdateUserDto,
+    ): Promise<User> {
+        const user = await this.findOneById(userId);
+
+        if (!user) {
+            throw new Error(`User with id ${userId} not found`);
+        }
+
+        Object.assign(user, updateUserDto);
+
+        if (updateUserDto.birthdate) {
+            user.birthdate = new Date(updateUserDto.birthdate);
+        }
+
+        return this.repository.save(user);
+    }
+
+    async deleteUser(userId: number): Promise<User> {
+        const user = await this.findOneById(userId);
+
+        if (!user) {
+            throw new Error(`User with id ${userId} not found`);
+        }
+
+        return this.repository.remove(user);
     }
 
     async createAndSave(options: SignUpRequest): Promise<User> {
