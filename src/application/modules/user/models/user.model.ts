@@ -72,6 +72,9 @@ export class User extends AbstractEntity {
     @Column({ type: 'timestamp', nullable: true })
     birthdate: Date;
 
+    @Column({ type: 'varchar', nullable: true })
+    profileImage?: string;
+
     // Relations:
     @OneToMany(() => Code, (code) => code.user)
     codes: Code[];

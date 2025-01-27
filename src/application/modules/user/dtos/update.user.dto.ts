@@ -55,4 +55,8 @@ export class UpdateUserDto {
     @IsInt()
     @Min(0)
     birthdate?: number;
+
+    @IsOptional()
+    @IsString()
+    profileImage?: string;
 }

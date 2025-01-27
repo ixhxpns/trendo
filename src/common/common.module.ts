@@ -28,6 +28,7 @@ import { RedisCacheService } from './services/redis-cache.service';
 import { HttpService } from './services/http.service';
 import { LockerInterceptor } from './interceptors/locker.interceptor';
 import { LockService } from './services/lock.service';
+import { FileService } from './services/s3.service';
 
 const interceptors: Provider[] = [
     {
@@ -125,6 +126,8 @@ const filters: Provider[] = [
         RedisCacheService,
         HttpService,
         LockService,
+        FileService,
+
         ...interceptors,
         ...guards,
         ...filters,
@@ -135,6 +138,7 @@ const filters: Provider[] = [
         TypeOrmModule,
         ConfigModule,
         HttpModule,
+        FileService,
 
         // Services
         AppConfigService,

@@ -53,6 +53,11 @@ export class CreateUsersTable1687877465586 implements MigrationInterface {
                         isNullable: true,
                     }),
                     new TableColumn({
+                        name: 'profile_image',
+                        type: 'varchar',
+                        isNullable: true,
+                    }),
+                    new TableColumn({
                         name: 'phone',
                         type: 'varchar',
                         length: '20',
