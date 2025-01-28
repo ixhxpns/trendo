@@ -48,8 +48,8 @@ export class UserRepository {
 
         Object.assign(user, updateUserDto);
 
-        if (updateUserDto.birthdate) {
-            user.birthdate = new Date(updateUserDto.birthdate);
+        if (updateUserDto.birthDate) {
+            user.birthDate = new Date(Number(updateUserDto.birthDate));
         }
 
         return this.repository.save(user);

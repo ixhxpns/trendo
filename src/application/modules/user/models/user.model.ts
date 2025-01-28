@@ -70,7 +70,7 @@ export class User extends AbstractEntity {
     styleGoal: string;
 
     @Column({ type: 'timestamp', nullable: true })
-    birthdate: Date;
+    birthDate: Date;
 
     @Column({ type: 'varchar', nullable: true })
     profileImage?: string;

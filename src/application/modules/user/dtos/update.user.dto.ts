@@ -1,14 +1,15 @@
 import {
-    IsEmail,
     IsEnum,
-    IsInt,
+    IsNumberString,
     IsOptional,
     IsString,
     Length,
-    Min,
 } from 'class-validator';
 
 import { BodyShape } from '../enums/body.shape.enum';
+import { StyleGoal } from '../enums/style-goal.enum';
+import { Gender } from '../enums/gender.enum';
+import { Brand } from '../enums/brand.type.enum';
 
 export class UpdateUserDto {
     @IsOptional()
@@ -19,10 +20,6 @@ export class UpdateUserDto {
     @IsOptional()
     @IsString()
     username?: string;
-
-    @IsOptional()
-    @IsEmail()
-    email?: string;
 
     @IsOptional()
     @IsString()
@@ -44,17 +41,20 @@ export class UpdateUserDto {
     bodyShape?: BodyShape;
 
     @IsOptional()
-    @IsString()
-    gender?: string;
+    @IsEnum(Gender)
+    gender?: Gender;
 
     @IsOptional()
-    @IsString()
-    styleGoal?: string;
+    @IsEnum(StyleGoal)
+    styleGoal?: StyleGoal;
 
     @IsOptional()
-    @IsInt()
-    @Min(0)
-    birthdate?: number;
+    @IsEnum(Brand)
+    brand?: Brand;
+
+    @IsOptional()
+    @IsNumberString()
+    birthDate?: number;
 
     @IsOptional()
     @IsString()

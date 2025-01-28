@@ -53,6 +53,11 @@ export class CreateUsersTable1687877465586 implements MigrationInterface {
                         isNullable: true,
                     }),
                     new TableColumn({
+                        name: 'brand',
+                        type: 'varchar',
+                        isNullable: true,
+                    }),
+                    new TableColumn({
                         name: 'profile_image',
                         type: 'varchar',
                         isNullable: true,
@@ -93,7 +98,7 @@ export class CreateUsersTable1687877465586 implements MigrationInterface {
                         isNullable: false,
                     }),
                     new TableColumn({
-                        name: 'birthdate',
+                        name: 'birth_date',
                         type: 'timestamp',
                         isNullable: true,
                     }),

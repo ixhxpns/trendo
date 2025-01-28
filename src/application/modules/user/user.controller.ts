@@ -19,6 +19,7 @@ import { multerOptions } from '@/common/multer.config';
 import { User } from './models/user.model';
 import { UserService } from './user.service';
 import { UpdateUserDto } from './dtos/update.user.dto';
+import { ProfileChangeEmailDto } from './dtos/change.email.dto';
 
 @ApiTags('Profile')
 @Controller('profile')
@@ -32,7 +33,7 @@ export class UserController {
     @ApiOkResponse({ type: User })
     @HttpCode(HttpStatus.OK)
     me(@HttpUser() user: User) {
-        return user;
+        return this.service.getMe(user);
     }
 
     @Post('/update')
@@ -45,6 +46,13 @@ export class UserController {
         @Body() updateUserDto: UpdateUserDto,
     ): Promise<User> {
         return this.service.updateUser(user, updateUserDto, file);
+    }
+
+    @Post('/change-email')
+    @ApiOkResponse({ type: User })
+    @HttpCode(HttpStatus.OK)
+    changeEmail(@HttpUser() user: User, @Body() dto: ProfileChangeEmailDto) {
+        return this.service.changeEmail(user, dto.email);
     }
 
     @Delete('/me')
