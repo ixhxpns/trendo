@@ -19,6 +19,7 @@ import { OccasionModule } from './modules/occasion/occasion.module';
 import { ColorModule } from './modules/color/color.module';
 import { PatternModule } from './modules/patterns/pattern.module';
 import { ExpectationModule } from './modules/expectation/expectation.module';
+import { ItemModule } from './modules/item/item.module';
 
 @Module({
     imports: [
@@ -33,6 +34,7 @@ import { ExpectationModule } from './modules/expectation/expectation.module';
         ColorModule,
         PatternModule,
         ExpectationModule,
+        ItemModule,
     ],
     controllers: [PublicController],
     providers: [],

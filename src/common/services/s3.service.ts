@@ -45,9 +45,9 @@ export class FileService {
         return fileUrl;
     }
 
-    async deleteOldProfileImage(profileImageUrl: string): Promise<void> {
-        const imageUrl = new URL(profileImageUrl);
-        const key = imageUrl.pathname.split(this.config.awsConfig.bucket)[1];
+    async deleteOldImage(imageUrl: string): Promise<void> {
+        const imageUrlObj = new URL(imageUrl);
+        const key = imageUrlObj.pathname.split(this.config.awsConfig.bucket)[1];
 
         await this.deleteObject(this.bucket, key);
     }

@@ -20,6 +20,7 @@ import { Color } from '../../color/models/color.model';
 import { Pattern } from '../../patterns/models/pattern.model';
 import { Expectation } from '../../expectation/models/expectation.model';
 import { BodyShape } from '../enums/body.shape.enum';
+import { Item } from '../../item/models/item.model';
 
 @Entity('users')
 export class User extends AbstractEntity {
@@ -78,6 +79,9 @@ export class User extends AbstractEntity {
     // Relations:
     @OneToMany(() => Code, (code) => code.user)
     codes: Code[];
+
+    @OneToMany(() => Item, (item) => item.user)
+    items: Code[];
 
     @OneToOne(
         () => BodyMeasurement,
