@@ -8,14 +8,17 @@ import {
     Param,
     ParseIntPipe,
     Post,
+    Query,
     UploadedFile,
     UseInterceptors,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
+import type { Pagination, IPaginationMeta } from 'nestjs-typeorm-paginate';
 
 import { HttpUser } from '@/common';
 import { multerOptions } from '@/common/multer.config';
+import { AbstractFilterDto } from '@/common/dtos/abstract-filter.dto';
 
 import { User } from '../user/models/user.model';
 
@@ -29,21 +32,12 @@ import { CreateItemDto } from './dtos/create.item.dto';
 export class ItemController {
     constructor(private readonly service: ItemService) {}
 
-    @Get(':subcategoryId')
-    @ApiOkResponse({ type: Body })
-    @HttpCode(HttpStatus.OK)
-    getItemsByCategory(
-        @Param('subcategoryId', ParseIntPipe) subcategoryId: number,
-        @HttpUser() user: User,
-    ) {
-        return this.service.findAllBySubcategory(subcategoryId, user);
-    }
-
     @Get()
     @ApiOkResponse({ type: Body })
-    @HttpCode(HttpStatus.OK)
-    getItems(@HttpUser() user: User) {
-        return this.service.findAll(user);
+    public find(
+        @Query() filters: AbstractFilterDto<Item> = {},
+    ): Promise<Pagination<Item, IPaginationMeta>> {
+        return this.service.findPaginated(filters);
     }
 
     @Post(':id')

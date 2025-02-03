@@ -1,14 +1,32 @@
-import type { FindOneOptions } from 'typeorm';
-import { Repository } from 'typeorm';
-import { Injectable } from '@nestjs/common';
+import type {
+    FindManyOptions,
+    FindOneOptions,
+    FindOptionsWhere,
+} from 'typeorm';
+import { Between, LessThan, MoreThan, Repository } from 'typeorm';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
+import type {
+    IPaginationMeta,
+    IPaginationOptions,
+    Pagination,
+} from 'nestjs-typeorm-paginate';
+import { paginate } from 'nestjs-typeorm-paginate';
 
 import { Item } from '../models/item.model';
 import type { UpdateItemDto } from '../dtos/update.item.dto';
 import type { CreateItemDto } from '../dtos/create.item.dto';
 import type { User } from '../../user/models/user.model';
 import type { Subcategory } from '../../subcategory/models/subcategory.model';
+
+export interface IFindOptions<Item> extends FindManyOptions<Item> {
+    where?: FindOptionsWhere<Item>;
+    from?: number;
+    to?: number;
+    page?: number;
+    limit?: number;
+}
 
 @Injectable()
 export class ItemRepository {
@@ -18,21 +36,55 @@ export class ItemRepository {
         private readonly amqp: AmqpConnection,
     ) {}
 
+    createDateFilter(from?: number, to?: number) {
+        if (from && to) {
+            if (from > to) {
+                throw new BadRequestException(
+                    "'from' cannot be greater than 'to'",
+                );
+            }
+
+            return Between(new Date(from), new Date(to));
+        } else if (from) {
+            return MoreThan(new Date(from));
+        } else if (to) {
+            return LessThan(new Date(to));
+        }
+    }
+
+    public async findPaginated(
+        filter: IFindOptions<Item>,
+    ): Promise<Pagination<Item, IPaginationMeta>> {
+        const {
+            page = 1,
+            limit = 100,
+            order = { id: 'DESC' },
+            from,
+            to,
+            ...other
+        } = filter;
+
+        const paginationOptions: IPaginationOptions = { page, limit };
+
+        const where = other.where ?? {};
+
+        const dateFilter = this.createDateFilter(from, to);
+
+        if (dateFilter) {
+            where.createdAt = dateFilter;
+        }
+
+        const findOptions: FindManyOptions<Item> = {
+            ...other,
+            where,
+            order,
+        };
+
+        return paginate(this.repository, paginationOptions, findOptions);
+    }
+
     findOneById(id: number, user: User): Promise<Item> {
         return this.findOne({ where: { id, user: { id: user.id } } });
-    }
-
-    findAllBySubcategory(subcategoryId: number, user: User): Promise<Item[]> {
-        return this.repository.find({
-            where: {
-                subcategory: { id: subcategoryId },
-                user: { id: user.id },
-            },
-        });
-    }
-
-    findOneByName(name: string, user: User): Promise<Item> {
-        return this.findOne({ where: { name, user: { id: user.id } } });
     }
 
     findOne(options?: FindOneOptions<Item>): Promise<Item> {

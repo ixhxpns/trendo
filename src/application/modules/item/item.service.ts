@@ -1,10 +1,12 @@
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
 import { Injectable } from '@nestjs/common';
+import type { Pagination, IPaginationMeta } from 'nestjs-typeorm-paginate';
 
 import { FileService } from '@/common/services/s3.service';
 
 import type { User } from '../user/models/user.model';
 
+import type { IFindOptions } from './repository/item.repository';
 import { ItemRepository } from './repository/item.repository';
 import type { Item } from './models/item.model';
 import type { UpdateItemDto } from './dtos/update.item.dto';
@@ -22,11 +24,10 @@ export class ItemService {
         return this.repository.findAll(user);
     }
 
-    public async findAllBySubcategory(
-        sucategoryId: number,
-        user: User,
-    ): Promise<Item[]> {
-        return this.repository.findAllBySubcategory(sucategoryId, user);
+    public async findPaginated(
+        filter: IFindOptions<Item>,
+    ): Promise<Pagination<Item, IPaginationMeta>> {
+        return this.repository.findPaginated(filter);
     }
 
     async createAndSave(
