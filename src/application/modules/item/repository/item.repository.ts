@@ -54,6 +54,7 @@ export class ItemRepository {
 
     public async findPaginated(
         filter: IFindOptions<Item>,
+        user: User,
     ): Promise<Pagination<Item, IPaginationMeta>> {
         const {
             page = 1,
@@ -67,6 +68,7 @@ export class ItemRepository {
         const paginationOptions: IPaginationOptions = { page, limit };
 
         const where = other.where ?? {};
+        where.user = { id: user.id };
 
         const dateFilter = this.createDateFilter(from, to);
 

@@ -36,8 +36,9 @@ export class ItemController {
     @ApiOkResponse({ type: Body })
     public find(
         @Query() filters: AbstractFilterDto<Item> = {},
+        @HttpUser() user: User,
     ): Promise<Pagination<Item, IPaginationMeta>> {
-        return this.service.findPaginated(filters);
+        return this.service.findPaginated(filters, user);
     }
 
     @Post(':id')
@@ -46,7 +47,6 @@ export class ItemController {
     @UseInterceptors(FileInterceptor('image', multerOptions))
     updateItem(
         @UploadedFile() file: Express.Multer.File,
-
         @HttpUser() user: User,
         @Body() dto: UpdateItemDto,
         @Param('id', ParseIntPipe) id: number,

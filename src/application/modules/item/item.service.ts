@@ -26,8 +26,9 @@ export class ItemService {
 
     public async findPaginated(
         filter: IFindOptions<Item>,
+        user: User,
     ): Promise<Pagination<Item, IPaginationMeta>> {
-        return this.repository.findPaginated(filter);
+        return this.repository.findPaginated(filter, user);
     }
 
     async createAndSave(
