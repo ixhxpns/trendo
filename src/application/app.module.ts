@@ -20,6 +20,8 @@ import { ColorModule } from './modules/color/color.module';
 import { PatternModule } from './modules/patterns/pattern.module';
 import { ExpectationModule } from './modules/expectation/expectation.module';
 import { ItemModule } from './modules/item/item.module';
+import { CategoryModule } from './modules/category/category.module';
+import { SubcategoryModule } from './modules/subcategory/subcategory.module';
 
 @Module({
     imports: [
@@ -35,6 +37,8 @@ import { ItemModule } from './modules/item/item.module';
         PatternModule,
         ExpectationModule,
         ItemModule,
+        CategoryModule,
+        SubcategoryModule,
     ],
     controllers: [PublicController],
     providers: [],
