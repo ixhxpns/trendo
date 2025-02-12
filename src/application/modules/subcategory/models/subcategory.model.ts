@@ -4,6 +4,7 @@ import { AbstractEntity } from '@/common/models/abstract.entity';
 
 import { Category } from '../../category/models/category.model';
 import { Item } from '../../item/models/item.model';
+import { DefaultItem } from '../../item/models/default.item.model';
 
 @Entity('subcategories')
 export class Subcategory extends AbstractEntity {
@@ -18,4 +19,7 @@ export class Subcategory extends AbstractEntity {
 
     @OneToMany(() => Item, (items) => items.subcategory)
     items: Item[];
+
+    @OneToMany(() => DefaultItem, (items) => items.subcategory)
+    defaultItems: DefaultItem[];
 }

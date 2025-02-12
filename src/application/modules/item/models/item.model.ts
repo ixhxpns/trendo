@@ -10,6 +10,15 @@ export class Item extends AbstractEntity {
     @Column({ type: 'varchar', length: 255, nullable: false })
     name: string;
 
+    @Column({ type: 'varchar', length: 255, nullable: false })
+    color: string;
+
+    @Column({ type: 'varchar', length: 255, nullable: false })
+    pattern: string;
+
+    @Column({ type: 'varchar', length: 255, nullable: false })
+    brand: string;
+
     @Column({ type: 'varchar', length: 255, nullable: true })
     image?: string;
 

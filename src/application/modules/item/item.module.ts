@@ -2,13 +2,21 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { ItemController } from './item.controller';
-import { ItemService } from './item.service';
+import { ItemService } from './services/item.service';
 import { Item } from './models/item.model';
-import { ItemRepository } from './repository/item.repository';
+import { ItemRepository } from './repositories/item.repository';
+import { DefaultItem } from './models/default.item.model';
+import { DefaultItemService } from './services/default.item.service';
+import { DefaultItemRepository } from './repositories/default.item.repository';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([Item])],
+    imports: [TypeOrmModule.forFeature([Item, DefaultItem])],
     controllers: [ItemController],
-    providers: [ItemRepository, ItemService],
+    providers: [
+        ItemRepository,
+        ItemService,
+        DefaultItemRepository,
+        DefaultItemService,
+    ],
 })
 export class ItemModule {}

@@ -130,14 +130,19 @@ export class ItemRepository {
     }
 
     async createAndSave(options: CreateItemDto, user: User): Promise<Item> {
-        const { name, image, subcategoryId, description } = options;
+        //const { name, image, subcategoryId, description } = options;
 
+        // const item = this.repository.create({
+        //     name,
+        //     description,
+        //     image,
+        //     subcategory: { id: subcategoryId },
+        //     user,
+        // });
         const item = this.repository.create({
-            name,
-            description,
-            image,
-            subcategory: { id: subcategoryId },
+            ...options,
             user,
+            subcategory: { id: options.subcategoryId },
         });
         await this.repository.save(item);
 

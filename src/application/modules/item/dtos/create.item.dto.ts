@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import {
+    IsEnum,
     IsInt,
     IsNotEmpty,
     IsOptional,
@@ -7,11 +8,27 @@ import {
     MaxLength,
 } from 'class-validator';
 
+import { Patterns } from '../../color/enums/colors.enum';
+import { Colors } from '../../patterns/enums/patterns.enum';
+
 export class CreateItemDto {
     @IsString()
     @IsNotEmpty()
     @MaxLength(255)
     name: string;
+
+    @IsNotEmpty()
+    @IsEnum(Colors, { message: 'Wrong color value ' })
+    color: string;
+
+    @IsNotEmpty()
+    @IsEnum(Patterns, { message: 'Wrong pattern value ' })
+    pattern: string;
+
+    @IsString()
+    @IsNotEmpty()
+    @MaxLength(255)
+    brand: string;
 
     @IsOptional()
     @IsString()
