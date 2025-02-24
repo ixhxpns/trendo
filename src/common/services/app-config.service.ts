@@ -15,12 +15,10 @@ import { RabbitExchanges } from '../enums';
 export class AppConfigService {
     constructor(private readonly service: ConfigService) {}
 
-    // Methods to get env vars
     private get(key: string): string {
         const value = this.service.get<string>(key);
 
         if (isNil(value)) {
-            // probably we should call process.exit() too to avoid locking the service
             throw new TypeError(key + ' environment variable does not set');
         }
 
@@ -205,13 +203,13 @@ export class AppConfigService {
         };
     }
 
-    // get awsConfig() {
-    //     return {
-    //         accessKeyId: this.getString('AWS_ACCESS_KEY_ID'),
-    //         secretAccessKey: this.getString('AWS_SECRET_ACCESS_KEY'),
-    //         region: this.getString('AWS_REGION'),
-    //         bucket: this.getString('AWS_BUCKET'),
-    //         endpoint: this.getString('AWS_ENDPOINT'),
-    //     };
-    // }
+    get awsConfig() {
+        return {
+            accessKeyId: this.getString('AWS_ACCESS_KEY_ID'),
+            secretAccessKey: this.getString('AWS_SECRET_ACCESS_KEY'),
+            region: this.getString('AWS_REGION'),
+            bucket: this.getString('AWS_BUCKET'),
+            endpoint: this.getString('AWS_ENDPOINT'),
+        };
+    }
 }

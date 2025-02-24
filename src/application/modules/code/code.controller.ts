@@ -2,13 +2,15 @@ import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
 import { ResponseFormat } from '@/common/interceptors';
-import { AllowUnauthorized } from '@/common';
+import { AllowUnauthorized, HttpUser } from '@/common';
 
 import type { LoginResponse } from '../auth/dtos';
+import { User } from '../user/models/user.model';
 
 import { CodeService } from './code.service';
 import { ResetRequest, SignUpVerifyRequest } from './dtos';
 import { LoginEmailRequest } from './dtos/requests/login-email.request';
+import { ChangeEmailRequest } from './dtos/requests/change-email.request';
 
 @ApiTags('Code')
 @Controller('code')
@@ -39,15 +41,15 @@ export class CodeController {
         return this.service.emailLogin(dto.code);
     }
 
-    // @Post('change-email')
-    // @ApiOkResponse({ type: ResponseFormat })
-    // @HttpCode(HttpStatus.OK)
-    // async changeEmail(
-    //     @HttpUser() user: User,
-    //     @Body() dto: ChangeEmailRequest,
-    // ): Promise<LoginResponse> {
-    //     return this.service.changeEmail(user, dto.code);
-    // }
+    @Post('change-email')
+    @ApiOkResponse({ type: ResponseFormat })
+    @HttpCode(HttpStatus.OK)
+    async changeEmail(
+        @HttpUser() user: User,
+        @Body() dto: ChangeEmailRequest,
+    ): Promise<LoginResponse> {
+        return this.service.changeEmail(user, dto.code);
+    }
 
     // @Post('change-password')
     // @ApiOkResponse({ type: ResponseFormat })

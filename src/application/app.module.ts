@@ -13,15 +13,26 @@ import { RmqUserEvents } from './modules/user/enums/rmqs.enum';
 import { PublicController } from './app.controller';
 import { MailModule } from './modules/mail/mail.module';
 import { CodeModule } from './modules/code/code.module';
+import { BodyMeasurementModule } from './modules/body-measurements/body-measurement.module';
+import { StyleModule } from './modules/style/style.module';
+import { OccasionModule } from './modules/occasion/occasion.module';
+import { ColorModule } from './modules/color/color.module';
+import { PatternModule } from './modules/patterns/pattern.module';
+import { ExpectationModule } from './modules/expectation/expectation.module';
 
 @Module({
     imports: [
-        // Modules:
         CommonModule,
         AuthModule,
         UserModule,
         MailModule,
         CodeModule,
+        BodyMeasurementModule,
+        StyleModule,
+        OccasionModule,
+        ColorModule,
+        PatternModule,
+        ExpectationModule,
     ],
     controllers: [PublicController],
     providers: [],

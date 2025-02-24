@@ -1,0 +1,14 @@
+import { Entity, Column, ManyToMany } from 'typeorm';
+
+import { AbstractEntity } from '@/common/models/abstract.entity';
+
+import { User } from '../../user/models/user.model';
+
+@Entity('colors')
+export class Color extends AbstractEntity {
+    @Column({ type: 'varchar', length: 255, nullable: false })
+    name: string;
+
+    @ManyToMany(() => User, (user) => user.colors)
+    users: User[];
+}

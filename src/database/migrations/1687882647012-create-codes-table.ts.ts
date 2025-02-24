@@ -1,4 +1,3 @@
-/* eslint-disable unicorn/filename-case */
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 import { Table, TableColumn, TableForeignKey } from 'typeorm';
 
