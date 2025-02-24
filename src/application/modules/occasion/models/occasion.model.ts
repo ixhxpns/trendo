@@ -1,8 +1,9 @@
-import { Entity, Column, ManyToMany } from 'typeorm';
+import { Entity, Column, ManyToMany, OneToMany } from 'typeorm';
 
 import { AbstractEntity } from '@/common/models/abstract.entity';
 
 import { User } from '../../user/models/user.model';
+import { Outfit } from '../../outfit/models/outfit.model';
 
 @Entity('occasions')
 export class Occasion extends AbstractEntity {
@@ -11,4 +12,7 @@ export class Occasion extends AbstractEntity {
 
     @ManyToMany(() => User, (user) => user.occasions)
     users: User[];
+
+    @OneToMany(() => Outfit, (outfit) => outfit.occasion)
+    outfits: Outfit[];
 }
