@@ -1,0 +1,18 @@
+export enum Patterns {
+    SOLID = 'Solid',
+    STRIPES = 'Stripes',
+    POLKA_DOTS = 'Polka Dots',
+    FLORAL = 'Floral',
+    PLAID = 'Plaid',
+    HERRINGBONE = 'Herringbone',
+    CHEVRON = 'Chevron',
+    OMBRE = 'Ombre',
+    TIE_DYE = 'Tie-Dye',
+    GEOMETRIC = 'Geometric',
+    CHECKERBOARD = 'Checkerboard',
+    ANIMAL_PRINT = 'Animal Print',
+    CAMOUFLAGE = 'Camouflage',
+    ABSTRACT = 'Abstract',
+    PAISLEY = 'Paisley',
+    OTHER = 'Other',
+}

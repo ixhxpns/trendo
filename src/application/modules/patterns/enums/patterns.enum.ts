@@ -1,0 +1,17 @@
+export enum Colors {
+    BLACK = 'Black',
+    WHITE = 'White',
+    NAVY_BLUE = 'Navy Blue',
+    BEIGE = 'Beige',
+    GRAY = 'Gray',
+    OLIVE_GREEN = 'Olive Green',
+    PASTEL_PINK = 'Pastel Pink',
+    EMERALD_GREEN = 'Emerald Green',
+    DEEP_RED = 'Deep Red',
+    CORAL = 'Coral',
+    SKY_BLUE = 'Sky Blue',
+    MUSTARD_YELLOW = 'Mustard Yellow',
+    LAVENDER = 'Lavender',
+    CHOCOLATE_BROWN = 'Chocolate Brown',
+    OTHER = 'Other',
+}

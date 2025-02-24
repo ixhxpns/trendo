@@ -30,7 +30,7 @@ export class UserService {
     ): Promise<User> {
         if (file) {
             if (user.profileImage) {
-                await this.fileService.deleteOldProfileImage(user.profileImage);
+                await this.fileService.deleteOldImage(user.profileImage);
             }
 
             const profileImageUrl = await this.fileService.uploadImage(
