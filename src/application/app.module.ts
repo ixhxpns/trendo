@@ -22,6 +22,7 @@ import { ExpectationModule } from './modules/expectation/expectation.module';
 import { ItemModule } from './modules/item/item.module';
 import { CategoryModule } from './modules/category/category.module';
 import { SubcategoryModule } from './modules/subcategory/subcategory.module';
+import { OutfitModule } from './modules/outfit/outfit.module';
 
 @Module({
     imports: [
@@ -39,6 +40,7 @@ import { SubcategoryModule } from './modules/subcategory/subcategory.module';
         ItemModule,
         CategoryModule,
         SubcategoryModule,
+        OutfitModule,
     ],
     controllers: [PublicController],
     providers: [],

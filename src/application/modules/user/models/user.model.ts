@@ -21,6 +21,7 @@ import { Pattern } from '../../patterns/models/pattern.model';
 import { Expectation } from '../../expectation/models/expectation.model';
 import { BodyShape } from '../enums/body.shape.enum';
 import { Item } from '../../item/models/item.model';
+import { Outfit } from '../../outfit/models/outfit.model';
 
 @Entity('users')
 export class User extends AbstractEntity {
@@ -82,6 +83,9 @@ export class User extends AbstractEntity {
 
     @OneToMany(() => Item, (item) => item.user)
     items: Code[];
+
+    @OneToMany(() => Outfit, (outfit) => outfit.user)
+    outfits: Outfit[];
 
     @OneToOne(
         () => BodyMeasurement,
