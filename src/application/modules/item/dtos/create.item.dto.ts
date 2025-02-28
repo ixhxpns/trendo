@@ -8,8 +8,8 @@ import {
     MaxLength,
 } from 'class-validator';
 
-import { Patterns } from '../../color/enums/colors.enum';
-import { Colors } from '../../patterns/enums/patterns.enum';
+import { Colors } from '../../color/enums/colors.enum';
+import { Patterns } from '../../patterns/enums/patterns.enum';
 
 export class CreateItemDto {
     @IsString()
@@ -25,6 +25,7 @@ export class CreateItemDto {
     @IsEnum(Patterns, { message: 'Wrong pattern value ' })
     pattern: string;
 
+    @IsOptional()
     @IsString()
     @IsNotEmpty()
     @MaxLength(255)

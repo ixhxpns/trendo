@@ -1,8 +1,12 @@
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
 import { Injectable } from '@nestjs/common';
+import { HttpService } from '@nestjs/axios';
 import type { Pagination, IPaginationMeta } from 'nestjs-typeorm-paginate';
+import { lastValueFrom } from 'rxjs';
 
 import { FileService } from '@/common/services/s3.service';
+import { AppConfigService } from '@/common/services/app-config.service';
+import { RabbitExchanges } from '@/common';
 
 import type { User } from '../../user/models/user.model';
 import type { IFindOptions } from '../repositories/item.repository';
@@ -10,15 +14,42 @@ import { ItemRepository } from '../repositories/item.repository';
 import type { Item } from '../models/item.model';
 import type { UpdateItemDto } from '../dtos/update.item.dto';
 import type { CreateItemDto } from '../dtos/create.item.dto';
+import type { Subcategory } from '../../subcategory/models/subcategory.model';
+import { RmqSubcategoryRequests } from '../../subcategory/enums/rmqs.enum';
 
 @Injectable()
 export class ItemService {
     constructor(
+        private readonly http: HttpService,
         private readonly amqp: AmqpConnection,
+        private readonly config: AppConfigService,
         private readonly repository: ItemRepository,
 
         private readonly fileService: FileService,
     ) {}
+
+    //TODO Uncomment this before AWS deploy
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    public async recognizeAi(file: Express.Multer.File) {
+        //const url = await this.fileService.uploadImage(file, 'items', user.id);
+        const url =
+            'https://www.universalstandard.com/cdn/shop/products/US20093L_LIGHT_BLUE_0007.jpg?v=1695482960&width=1000';
+        const aiApiUrl = this.config.aiApiConfig.recognitionUrl;
+        const data = {
+            url,
+        };
+        const response = await lastValueFrom(this.http.post(aiApiUrl, data));
+
+        const subcategory = await this.amqp.request<Subcategory>({
+            exchange: RabbitExchanges.REQUESTS,
+            routingKey: RmqSubcategoryRequests.GetOne,
+            payload: { name: response.data.message.subcategory },
+        });
+
+        const res = { ...response.data.message, url, subcategory };
+
+        return res;
+    }
 
     public async findAll(user: User): Promise<Item[]> {
         return this.repository.findAll(user);

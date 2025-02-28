@@ -216,6 +216,7 @@ export class AppConfigService {
     get aiApiConfig() {
         return {
             recommendationUrl: this.getString('AI_RECOMMENDATION_URL'),
+            recognitionUrl: this.getString('AI_RECOGNITION_URL'),
         };
     }
 }
