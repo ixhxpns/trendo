@@ -61,12 +61,6 @@ export class CreateItemsTable1738312030014 implements MigrationInterface {
                         isNullable: true,
                     }),
                     new TableColumn({
-                        name: 'wears',
-                        type: 'int',
-                        isNullable: false,
-                        default: 0,
-                    }),
-                    new TableColumn({
                         name: 'created_at',
                         type: 'timestamp',
                         default: 'CURRENT_TIMESTAMP',

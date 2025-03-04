@@ -138,7 +138,10 @@ export class OutfitRepository {
     }
 
     findOneById(id: number, user: User): Promise<Outfit> {
-        return this.findOne({ where: { id, user: { id: user.id } } });
+        return this.findOne({
+            where: { id, user: { id: user.id } },
+            relations: { items: true },
+        });
     }
 
     findOne(options?: FindOneOptions<Outfit>): Promise<Outfit> {

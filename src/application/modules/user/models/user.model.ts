@@ -22,6 +22,8 @@ import { Expectation } from '../../expectation/models/expectation.model';
 import { BodyShape } from '../enums/body.shape.enum';
 import { Item } from '../../item/models/item.model';
 import { Outfit } from '../../outfit/models/outfit.model';
+import { ItemWear } from '../../wear/models/item-wears.model';
+import { OutfitWear } from '../../wear/models/outfit-wears.model';
 
 @Entity('users')
 export class User extends AbstractEntity {
@@ -178,6 +180,12 @@ export class User extends AbstractEntity {
         },
     })
     occasions: Occasion[];
+
+    @OneToMany(() => ItemWear, (itemWear) => itemWear.user)
+    itemWears: ItemWear[];
+
+    @OneToMany(() => OutfitWear, (outfitWear) => outfitWear.user)
+    outfitWears: OutfitWear[];
 
     // Methods:
     comparePassword(password: string): boolean {

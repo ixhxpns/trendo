@@ -23,6 +23,7 @@ import { ItemModule } from './modules/item/item.module';
 import { CategoryModule } from './modules/category/category.module';
 import { SubcategoryModule } from './modules/subcategory/subcategory.module';
 import { OutfitModule } from './modules/outfit/outfit.module';
+import { WearsModule } from './modules/wear/wear.module';
 
 @Module({
     imports: [
@@ -41,6 +42,7 @@ import { OutfitModule } from './modules/outfit/outfit.module';
         CategoryModule,
         SubcategoryModule,
         OutfitModule,
+        WearsModule,
     ],
     controllers: [PublicController],
     providers: [],

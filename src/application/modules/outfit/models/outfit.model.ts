@@ -1,10 +1,20 @@
-import { Entity, Column, ManyToMany, JoinTable, ManyToOne } from 'typeorm';
+import {
+    Entity,
+    Column,
+    ManyToMany,
+    JoinTable,
+    ManyToOne,
+    OneToMany,
+    AfterLoad,
+} from 'typeorm';
+import { Exclude } from 'class-transformer';
 
 import { AbstractEntity } from '@/common/models/abstract.entity';
 
 import { User } from '../../user/models/user.model';
 import { Item } from '../../item/models/item.model';
 import { Occasion } from '../../occasion/models/occasion.model';
+import { OutfitWear } from '../../wear/models/outfit-wears.model';
 
 @Entity('outfits')
 export class Outfit extends AbstractEntity {
@@ -29,4 +39,17 @@ export class Outfit extends AbstractEntity {
         inverseJoinColumn: { name: 'item_id', referencedColumnName: 'id' },
     })
     items: Item[];
+
+    @Exclude()
+    @OneToMany(() => OutfitWear, (wear) => wear.outfit, { eager: true })
+    wearsHistory: OutfitWear[];
+
+    wearsCount: number;
+
+    @AfterLoad()
+    calculateWearsCount() {
+        this.wearsCount =
+            this.wearsHistory?.filter((wear) => wear.wornAt < new Date())
+                .length || 0;
+    }
 }
