@@ -212,4 +212,11 @@ export class AppConfigService {
             endpoint: this.getString('AWS_ENDPOINT'),
         };
     }
+
+    get aiApiConfig() {
+        return {
+            recommendationUrl: this.getString('AI_RECOMMENDATION_URL'),
+            recognitionUrl: this.getString('AI_RECOGNITION_URL'),
+        };
+    }
 }

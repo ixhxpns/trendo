@@ -71,6 +71,14 @@ export class ItemController {
         return this.service.findOneById(id, user);
     }
 
+    @Post('recognition')
+    @ApiOkResponse({ type: Item })
+    @HttpCode(HttpStatus.OK)
+    @UseInterceptors(FileInterceptor('image', multerOptions))
+    public createAi(@UploadedFile() file: Express.Multer.File): Promise<Item> {
+        return this.service.recognizeAi(file);
+    }
+
     @Post('default/:id')
     @ApiOkResponse({ type: Item })
     @HttpCode(HttpStatus.OK)

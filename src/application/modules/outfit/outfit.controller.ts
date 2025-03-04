@@ -30,6 +30,12 @@ export class OutfitController {
         return this.outfitService.create(createOutfitDto, user);
     }
 
+    @Get('recommendation/:occasionId')
+    @ApiOkResponse({ type: Body })
+    getRecommendation(@HttpUser() user: User, @Param('occasionId') id: number) {
+        return this.outfitService.getRecommendation(id, user);
+    }
+
     @Get()
     @ApiOkResponse({ type: Body })
     findAll(

@@ -20,9 +20,26 @@ export class ItemRequests {
             arguments: { ['x-queue-type']: 'quorum', ['x-delivery-limit']: 3 },
         },
     })
-    async getItems(payload: { ids: number[]; user: User }) {
+    async getItemsByIds(payload: { ids: number[]; user: User }) {
         const items = await this.items.findPaginated(
             { where: { id: In(payload.ids) } },
+            payload.user,
+        );
+
+        return items.items;
+    }
+
+    @RabbitRPC({
+        exchange: RabbitExchanges.REQUESTS,
+        routingKey: RmqItemRequests.GetAll,
+        queue: RmqItemQueues.GetAll,
+        queueOptions: {
+            arguments: { ['x-queue-type']: 'quorum', ['x-delivery-limit']: 3 },
+        },
+    })
+    async getAllItems(payload: { user: User }) {
+        const items = await this.items.findPaginated(
+            { relations: ['subcategory', 'subcategory.category'] },
             payload.user,
         );
 

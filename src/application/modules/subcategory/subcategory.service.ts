@@ -17,6 +17,13 @@ export class SubcategoryService {
         return this.repository.find();
     }
 
+    public async findOneByName(name: string) {
+        return this.repository.findOne({
+            where: { name },
+            relations: { category: true },
+        });
+    }
+
     public async findByUser(user: User) {
         return this.repository.find({
             where: { items: { user: { id: user.id } } },

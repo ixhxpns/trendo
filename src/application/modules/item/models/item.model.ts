@@ -17,7 +17,7 @@ export class Item extends AbstractEntity {
     pattern: string;
 
     @Column({ type: 'varchar', length: 255, nullable: false })
-    brand: string;
+    brand?: string;
 
     @Column({ type: 'varchar', length: 255, nullable: true })
     image?: string;
