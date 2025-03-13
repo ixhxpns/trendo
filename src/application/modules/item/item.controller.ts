@@ -53,6 +53,12 @@ export class ItemController {
         return this.defaultItemService.findOneById(id);
     }
 
+    @Get('not-weared')
+    @ApiOkResponse({ type: Body })
+    getNotWearedStatistic(@HttpUser() user: User) {
+        return this.service.getNotWearedStatistic(user);
+    }
+
     @Get()
     @ApiOkResponse({ type: Item })
     public find(

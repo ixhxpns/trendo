@@ -39,6 +39,60 @@ export class OutfitRepository {
         private readonly amqp: AmqpConnection,
     ) {}
 
+    async getNotWearedStatistic(user: User) {
+        const neverWornQuery = this.repository
+            .createQueryBuilder('outfit')
+            .leftJoinAndSelect('outfit.items', 'item')
+            .leftJoin('outfit.wearsHistory', 'ow')
+            .where('outfit.user = :userId', { userId: user.id })
+            .andWhere('ow.worn_at IS NULL')
+            .getMany();
+
+        const notWorn90DaysQuery = this.repository
+            .createQueryBuilder('outfit')
+            .leftJoinAndSelect('outfit.items', 'item')
+            .leftJoin('outfit.wearsHistory', 'ow')
+            .where('outfit.user = :userId', { userId: user.id })
+            .groupBy('outfit.id, item.id')
+            .having("MAX(ow.worn_at) < NOW() - INTERVAL '90 days'")
+            .getMany();
+
+        const notWorn60DaysQuery = this.repository
+            .createQueryBuilder('outfit')
+            .leftJoinAndSelect('outfit.items', 'item')
+            .leftJoin('outfit.wearsHistory', 'ow')
+            .where('outfit.user = :userId', { userId: user.id })
+            .groupBy('outfit.id, item.id')
+            .having("MAX(ow.worn_at) < NOW() - INTERVAL '60 days'")
+            .andHaving("MAX(ow.worn_at) >= NOW() - INTERVAL '90 days'")
+            .getMany();
+
+        const notWorn30DaysQuery = this.repository
+            .createQueryBuilder('outfit')
+            .leftJoinAndSelect('outfit.items', 'item')
+            .leftJoin('outfit.wearsHistory', 'ow')
+            .where('outfit.user = :userId', { userId: user.id })
+            .groupBy('outfit.id, item.id')
+            .having("MAX(ow.worn_at) < NOW() - INTERVAL '30 days'")
+            .andHaving("MAX(ow.worn_at) >= NOW() - INTERVAL '60 days'")
+            .getMany();
+
+        const [neverWorn, notWorn90Days, notWorn60Days, notWorn30Days] =
+            await Promise.all([
+                neverWornQuery,
+                notWorn90DaysQuery,
+                notWorn60DaysQuery,
+                notWorn30DaysQuery,
+            ]);
+
+        return {
+            neverWorn,
+            notWorn90Days,
+            notWorn60Days,
+            notWorn30Days,
+        };
+    }
+
     async create(options: CreateOutfitDto, user: User): Promise<Outfit> {
         const outfit = this.repository.create({ ...options, user });
 
@@ -116,7 +170,7 @@ export class OutfitRepository {
             to,
             ...other
         } = filter;
-
+        other.relations = { items: true };
         const paginationOptions: IPaginationOptions = { page, limit };
 
         const where = other.where ?? {};

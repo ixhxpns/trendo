@@ -36,6 +36,12 @@ export class OutfitController {
         return this.outfitService.getRecommendation(id, user);
     }
 
+    @Get('not-weared')
+    @ApiOkResponse({ type: Body })
+    getNotWearedStatistic(@HttpUser() user: User) {
+        return this.outfitService.getNotWearedStatistic(user);
+    }
+
     @Get()
     @ApiOkResponse({ type: Body })
     findAll(

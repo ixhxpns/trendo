@@ -36,6 +36,60 @@ export class ItemRepository {
         private readonly amqp: AmqpConnection,
     ) {}
 
+    async getNotWearedStatistic(user: User) {
+        const neverWornQuery = this.repository
+            .createQueryBuilder('item')
+            .leftJoinAndSelect('item.subcategory', 'subcategory')
+            .leftJoin('item.wearsHistory', 'itemWear')
+            .where('item.user = :userId', { userId: user.id })
+            .andWhere('itemWear.wornAt IS NULL')
+            .getMany();
+
+        const notWorn90DaysQuery = this.repository
+            .createQueryBuilder('item')
+            .leftJoinAndSelect('item.subcategory', 'subcategory')
+            .leftJoin('item.wearsHistory', 'itemWear')
+            .where('item.user = :userId', { userId: user.id })
+            .groupBy('item.id, subcategory.id')
+            .having("MAX(itemWear.wornAt) < NOW() - INTERVAL '90 days'")
+            .getMany();
+
+        const notWorn60DaysQuery = this.repository
+            .createQueryBuilder('item')
+            .leftJoinAndSelect('item.subcategory', 'subcategory')
+            .leftJoin('item.wearsHistory', 'itemWear')
+            .where('item.user = :userId', { userId: user.id })
+            .groupBy('item.id, subcategory.id')
+            .having("MAX(itemWear.wornAt) < NOW() - INTERVAL '60 days'")
+            .andHaving("MAX(itemWear.wornAt) >= NOW() - INTERVAL '90 days'")
+            .getMany();
+
+        const notWorn30DaysQuery = this.repository
+            .createQueryBuilder('item')
+            .leftJoinAndSelect('item.subcategory', 'subcategory')
+            .leftJoin('item.wearsHistory', 'itemWear')
+            .where('item.user = :userId', { userId: user.id })
+            .groupBy('item.id, subcategory.id')
+            .having("MAX(itemWear.wornAt) < NOW() - INTERVAL '30 days'")
+            .andHaving("MAX(itemWear.wornAt) >= NOW() - INTERVAL '60 days'")
+            .getMany();
+
+        const [neverWorn, notWorn90Days, notWorn60Days, notWorn30Days] =
+            await Promise.all([
+                neverWornQuery,
+                notWorn90DaysQuery,
+                notWorn60DaysQuery,
+                notWorn30DaysQuery,
+            ]);
+
+        return {
+            neverWorn,
+            notWorn90Days,
+            notWorn60Days,
+            notWorn30Days,
+        };
+    }
+
     createDateFilter(from?: number, to?: number) {
         if (from && to) {
             if (from > to) {
