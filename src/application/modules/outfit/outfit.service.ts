@@ -46,6 +46,7 @@ export class OutfitService {
         };
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
 
+        //TODO: after update on AI backend write rhe code to return it as outfit entity
         return response.data;
     }
 
@@ -74,5 +75,11 @@ export class OutfitService {
 
     async remove(id: number, user: User): Promise<void> {
         await this.repository.delete(id, user);
+    }
+
+    async getNotWearedStatistic(user: User) {
+        const res = await this.repository.getNotWearedStatistic(user);
+
+        return res;
     }
 }

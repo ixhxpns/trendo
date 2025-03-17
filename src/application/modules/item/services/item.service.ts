@@ -28,6 +28,12 @@ export class ItemService {
         private readonly fileService: FileService,
     ) {}
 
+    async getNotWearedStatistic(user: User) {
+        const res = await this.repository.getNotWearedStatistic(user);
+
+        return res;
+    }
+
     //TODO Uncomment this before AWS deploy
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     public async recognizeAi(file: Express.Multer.File) {

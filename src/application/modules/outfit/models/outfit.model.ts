@@ -15,6 +15,7 @@ import { User } from '../../user/models/user.model';
 import { Item } from '../../item/models/item.model';
 import { Occasion } from '../../occasion/models/occasion.model';
 import { OutfitWear } from '../../wear/models/outfit-wears.model';
+import { Calendar } from '../../calendar/models/calendar.model';
 
 @Entity('outfits')
 export class Outfit extends AbstractEntity {
@@ -39,6 +40,9 @@ export class Outfit extends AbstractEntity {
         inverseJoinColumn: { name: 'item_id', referencedColumnName: 'id' },
     })
     items: Item[];
+
+    @OneToMany(() => Calendar, (calendars) => calendars.outfit)
+    calendars: Calendar[];
 
     @Exclude()
     @OneToMany(() => OutfitWear, (wear) => wear.outfit, { eager: true })

@@ -4,6 +4,7 @@ import { AbstractEntity } from '@/common/models/abstract.entity';
 
 import { User } from '../../user/models/user.model';
 import { Outfit } from '../../outfit/models/outfit.model';
+import { Calendar } from '../../calendar/models/calendar.model';
 
 @Entity('occasions')
 export class Occasion extends AbstractEntity {
@@ -15,4 +16,7 @@ export class Occasion extends AbstractEntity {
 
     @OneToMany(() => Outfit, (outfit) => outfit.occasion)
     outfits: Outfit[];
+
+    @OneToMany(() => Calendar, (calendars) => calendars.occasion)
+    calendars: Calendar[];
 }

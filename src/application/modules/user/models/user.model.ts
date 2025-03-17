@@ -24,6 +24,7 @@ import { Item } from '../../item/models/item.model';
 import { Outfit } from '../../outfit/models/outfit.model';
 import { ItemWear } from '../../wear/models/item-wears.model';
 import { OutfitWear } from '../../wear/models/outfit-wears.model';
+import { Calendar } from '../../calendar/models/calendar.model';
 
 @Entity('users')
 export class User extends AbstractEntity {
@@ -180,6 +181,9 @@ export class User extends AbstractEntity {
         },
     })
     occasions: Occasion[];
+
+    @OneToMany(() => Calendar, (calendars) => calendars.user)
+    calendars: Calendar[];
 
     @OneToMany(() => ItemWear, (itemWear) => itemWear.user)
     itemWears: ItemWear[];
