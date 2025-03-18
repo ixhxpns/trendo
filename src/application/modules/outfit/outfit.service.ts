@@ -46,7 +46,7 @@ export class OutfitService {
         };
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
 
-        //TODO: after update on AI backend write rhe code to return it as outfit entity
+        //TODO: after update on AI backend write the code to return it as outfit entity
         return response.data;
     }
 

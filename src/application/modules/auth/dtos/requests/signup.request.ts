@@ -3,6 +3,7 @@ import { Transform } from 'class-transformer';
 import {
     IsBoolean,
     IsEmail,
+    IsEnum,
     IsNotEmpty,
     IsOptional,
     Matches,
@@ -11,12 +12,22 @@ import {
 
 import { Match, Unique } from '@/common';
 import { User } from '@/application/modules/user/models/user.model';
+import { Gender } from '@/application/modules/user/enums/gender.enum';
 
 export class SignUpRequest {
     @ApiProperty()
     @IsOptional()
     @MinLength(2)
-    fullName: string;
+    firstName: string;
+
+    @ApiProperty()
+    @IsOptional()
+    @MinLength(2)
+    lastName: string;
+
+    @ApiProperty()
+    @IsEnum(Gender, { message: 'Invalid gender type' })
+    gender: string;
 
     @ApiProperty()
     @IsBoolean()

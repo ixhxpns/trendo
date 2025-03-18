@@ -34,7 +34,11 @@ export class JwtStrategy extends PassportStrategy(Strategy, Strategies.JWT) {
             where: { email, id: sub },
         });
 
-        if (!user || !user.verified) {
+        //TODO: uncomment rhis in case of mandatory verification
+        // if (!user || !user.verified) {
+        //     throw new UnauthorizedException();
+        // }
+        if (!user) {
             throw new UnauthorizedException();
         }
 

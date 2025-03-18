@@ -24,6 +24,8 @@ import { CategoryModule } from './modules/category/category.module';
 import { SubcategoryModule } from './modules/subcategory/subcategory.module';
 import { OutfitModule } from './modules/outfit/outfit.module';
 import { WearsModule } from './modules/wear/wear.module';
+import { AestheticModule } from './modules/aesthetic/aesthetic.module';
+import { BrandModule } from './modules/brand/brand.module';
 
 @Module({
     imports: [
@@ -43,6 +45,8 @@ import { WearsModule } from './modules/wear/wear.module';
         SubcategoryModule,
         OutfitModule,
         WearsModule,
+        AestheticModule,
+        BrandModule,
     ],
     controllers: [PublicController],
     providers: [],

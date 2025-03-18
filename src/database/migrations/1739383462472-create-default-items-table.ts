@@ -74,6 +74,9 @@ export class CreateDefaultItemsTable1739383462472
             true,
         );
 
+        const endpoint = process.env.AWS_ENDPOINT ?? 'http://localhost:9000';
+        const bucket = process.env.AWS_BUCKET ?? 'my-bucket';
+
         await queryRunner.manager
             .createQueryBuilder()
             .insert()
@@ -86,7 +89,7 @@ export class CreateDefaultItemsTable1739383462472
                     pattern: 'Solid',
                     brand: 'Generic',
                     description: 'Classic white T-shirt',
-                    image: 'http://localhost:9000/fashion/default_items/Classic_T-shirt_White_1.jpg',
+                    image: `${endpoint}${bucket}/default_items/Classic_T-shirt_White_1.jpg`,
                 },
                 {
                     subcategory: { id: 13 },
@@ -95,7 +98,7 @@ export class CreateDefaultItemsTable1739383462472
                     pattern: 'Solid',
                     brand: 'Levi’s',
                     description: 'Classic blue jeans',
-                    image: 'http://localhost:9000/fashion/default_items/classic_blue_jeans.png',
+                    image: `${endpoint}${bucket}/default_items/classic_blue_jeans.png`,
                 },
             ])
             .execute();

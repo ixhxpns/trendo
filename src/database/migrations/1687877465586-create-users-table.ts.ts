@@ -2,6 +2,12 @@ import type { MigrationInterface, QueryRunner } from 'typeorm';
 import { Table, TableColumn } from 'typeorm';
 
 import { BodyShape } from '@/application/modules/user/enums/body.shape.enum';
+import {
+    EyeColors,
+    HairColors,
+    SkinColors,
+} from '@/application/modules/color/enums/color-types.enum';
+import { Gender } from '@/application/modules/user/enums/gender.enum';
 
 export class CreateUsersTable1687877465586 implements MigrationInterface {
     public async up(queryRunner: QueryRunner): Promise<void> {
@@ -17,7 +23,12 @@ export class CreateUsersTable1687877465586 implements MigrationInterface {
                         generationStrategy: 'increment',
                     }),
                     new TableColumn({
-                        name: 'full_name',
+                        name: 'first_name',
+                        type: 'varchar',
+                        isNullable: true,
+                    }),
+                    new TableColumn({
+                        name: 'last_name',
                         type: 'varchar',
                         isNullable: true,
                     }),
@@ -39,13 +50,28 @@ export class CreateUsersTable1687877465586 implements MigrationInterface {
                     new TableColumn({
                         name: 'body_shape',
                         type: 'varchar',
-                        default: `'${BodyShape.NotSpecified}'`,
-                        isNullable: true,
+                        default: `'${BodyShape.Rectangle}'`,
                     }),
+                    new TableColumn({
+                        name: 'eye_color',
+                        type: 'varchar',
+                        default: `'${EyeColors.Brown}'`,
+                    }),
+                    new TableColumn({
+                        name: 'skin_color',
+                        type: 'varchar',
+                        default: `'${SkinColors.Brown}'`,
+                    }),
+                    new TableColumn({
+                        name: 'hair_color',
+                        type: 'varchar',
+                        default: `'${HairColors.Brown}'`,
+                    }),
+
                     new TableColumn({
                         name: 'gender',
                         type: 'varchar',
-                        isNullable: true,
+                        default: `'${Gender.Both}'`,
                     }),
                     new TableColumn({
                         name: 'style_goal',

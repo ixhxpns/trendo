@@ -9,7 +9,11 @@ import {
 import { BodyShape } from '../enums/body.shape.enum';
 import { StyleGoal } from '../enums/style-goal.enum';
 import { Gender } from '../enums/gender.enum';
-import { Brand } from '../enums/brand.type.enum';
+import {
+    EyeColors,
+    HairColors,
+    SkinColors,
+} from '../../color/enums/color-types.enum';
 
 export class UpdateUserDto {
     @IsOptional()
@@ -45,12 +49,20 @@ export class UpdateUserDto {
     gender?: Gender;
 
     @IsOptional()
-    @IsEnum(StyleGoal)
-    styleGoal?: StyleGoal;
+    @IsEnum(EyeColors)
+    eyeColor?: EyeColors;
 
     @IsOptional()
-    @IsEnum(Brand)
-    brand?: Brand;
+    @IsEnum(SkinColors)
+    skinColor?: SkinColors;
+
+    @IsOptional()
+    @IsEnum(HairColors)
+    hairColor?: HairColors;
+
+    @IsOptional()
+    @IsEnum(StyleGoal)
+    styleGoal?: StyleGoal;
 
     @IsOptional()
     @IsNumberString()

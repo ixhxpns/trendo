@@ -1,8 +1,7 @@
 export enum BodyShape {
+    Pear = 'pear',
     Triangle = 'triangle',
-    InvertedTriangle = 'inverted_triangle',
-    Circle = 'circle',
-    Hourglass = 'hourglass',
     Rectangle = 'rectangle',
-    NotSpecified = 'not_specified',
+    Hourglass = 'hourglass',
+    Apple = 'apple',
 }

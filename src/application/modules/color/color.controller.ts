@@ -15,6 +15,7 @@ import { HttpUser } from '@/common';
 import { User } from '../user/models/user.model';
 
 import { ColorService } from './color.service';
+import { colorOptions } from './static/color-options';
 
 @ApiTags('Color')
 @Controller('color')
@@ -33,6 +34,13 @@ export class ColorController {
     @HttpCode(HttpStatus.OK)
     getUserStyles(@HttpUser() user: User) {
         return this.service.findByUser(user);
+    }
+
+    @Get('/color-types')
+    @ApiOkResponse({ type: User })
+    @HttpCode(HttpStatus.OK)
+    getColorOptions() {
+        return colorOptions;
     }
 
     @Post()

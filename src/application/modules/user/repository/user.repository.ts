@@ -66,11 +66,14 @@ export class UserRepository {
     }
 
     async createAndSave(options: SignUpRequest): Promise<User> {
-        const { fullName, email, password, signupProvider } = options;
+        const { firstName, lastName, gender, email, password, signupProvider } =
+            options;
 
         const user = this.repository.create({
-            fullName,
+            firstName,
+            lastName,
             email,
+            gender,
             password,
             signupProvider,
         });
@@ -93,10 +96,13 @@ export class UserRepository {
         options: SignUpWithouPasswordRequest,
     ): Promise<User> {
         // eslint-disable-next-line @typescript-eslint/naming-convention
-        const { fullName, email, signupProvider, verified } = options;
+        const { firstName, lastName, gender, email, signupProvider, verified } =
+            options;
 
         const user = this.repository.create({
-            fullName,
+            firstName,
+            lastName,
+            gender,
             email,
             signupProvider,
             verified,

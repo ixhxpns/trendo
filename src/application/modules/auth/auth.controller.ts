@@ -26,9 +26,9 @@ export class AuthController {
 
     @AllowUnauthorized()
     @Post('signup')
-    @ApiOkResponse({ type: Boolean })
+    @ApiOkResponse({ type: LoginResponse })
     @HttpCode(HttpStatus.OK)
-    async signup(@Body() dto: SignUpRequest): Promise<boolean> {
+    async signup(@Body() dto: SignUpRequest): Promise<LoginResponse> {
         return this.service.signup(dto);
     }
 

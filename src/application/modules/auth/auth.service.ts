@@ -12,8 +12,6 @@ import { compare, RabbitExchanges } from '@/common';
 import type { User } from '../user/models/user.model';
 import { RmqUserRequests } from '../user/enums/rmqs.enum';
 import { SignupProviders } from '../user/enums/signup.providers.enum';
-import { CodeType, RmqCodeRequests } from '../code/enums';
-import type { CreateCodeRMQ } from '../code/dtos/rmqs/create.rmq';
 
 import type { IJwtPayload } from './interfaces';
 import type { LoginRequestDto, LoginResponse, SignUpRequest } from './dtos';
@@ -32,9 +30,9 @@ export class AuthService {
     /**
      * Perform signup
      * @param {SignUpRequest} dto - The user's credentials.
-     * @returns {Promise<boolean>} - Whether the user was created or not.
+     * @returns {Promise<LoginResponse>}
      */
-    async signup(dto: SignUpRequest): Promise<boolean> {
+    async signup(dto: SignUpRequest): Promise<LoginResponse> {
         if (!dto.acceptedTermsAndConditions) {
             throw new BadRequestException(
                 'We can register user only with accepted of Terms & Conditions',
@@ -43,13 +41,27 @@ export class AuthService {
 
         dto.signupProvider = SignupProviders.Local;
 
-        await this.amqp.request<User>({
+        const user = await this.amqp.request<User>({
             exchange: RabbitExchanges.REQUESTS,
             routingKey: RmqUserRequests.Create,
             payload: { ...dto },
         });
+        //TODO: uncomment this in case of mandatory verification and delete everything before from //-- to //--
+        //return true;
+        //--
+        const payload: IJwtPayload = {
+            sub: user.id,
+            email: user.email,
+            efa: user.efaEnabled,
+        };
+        const accessToken = this.jwtService.accessToken(payload);
+        const refreshToken = this.jwtService.refreshToken(payload);
 
-        return true;
+        return {
+            accessToken,
+            refreshToken,
+        };
+        //--
     }
 
     /**
@@ -72,10 +84,10 @@ export class AuthService {
         if (!compare(dto.password, user.password)) {
             throw new UnauthorizedException('Incorrect E-Mail or password');
         }
-
-        if (!user.verified) {
-            throw new UnauthorizedException('User not verified');
-        }
+        //TODO: uncomment this in case of mandatory verification
+        // if (!user.verified) {
+        //     throw new UnauthorizedException('User not verified');
+        // }
 
         const payload: IJwtPayload = {
             sub: user.id,
@@ -83,21 +95,22 @@ export class AuthService {
             efa: user.efaEnabled,
         };
 
-        if (user.efaEnabled) {
-            const request: CreateCodeRMQ = {
-                type: CodeType.EmailLogin,
-                user,
-                metadata: payload,
-            };
+        //TODO: uncomment this in case of mandatory EFAverification
+        // if (user.efaEnabled) {
+        //     const request: CreateCodeRMQ = {
+        //         type: CodeType.EmailLogin,
+        //         user,
+        //         metadata: payload,
+        //     };
 
-            await this.amqp.request({
-                exchange: RabbitExchanges.REQUESTS,
-                routingKey: RmqCodeRequests.Create,
-                payload: request,
-            });
+        //     await this.amqp.request({
+        //         exchange: RabbitExchanges.REQUESTS,
+        //         routingKey: RmqCodeRequests.Create,
+        //         payload: request,
+        //     });
 
-            throw new UnauthorizedException('Email confirmation required');
-        }
+        //     throw new UnauthorizedException('Email confirmation required');
+        // }
 
         const accessToken = this.jwtService.accessToken(payload);
         const refreshToken = this.jwtService.refreshToken(payload);
@@ -174,6 +187,7 @@ export class AuthService {
         );
         // eslint-disable-next-line @typescript-eslint/naming-convention
         const { email, given_name, family_name, email_verified } = payload;
+        const gender = dto.gender;
 
         if (!email_verified) {
             throw new UnauthorizedException('Google email is not verified');
@@ -186,13 +200,14 @@ export class AuthService {
         });
 
         if (!user) {
-            const fullName = `${given_name || ''}  ${family_name || ''}`;
             user = await this.amqp.request<User>({
                 exchange: RabbitExchanges.REQUESTS,
                 routingKey: RmqUserRequests.CreateWithoutPassword,
                 payload: {
                     email,
-                    fullName,
+                    firstName: `${given_name || ''}`,
+                    lastName: `${family_name || ''}`,
+                    gender,
                     signupProvider: SignupProviders.Google,
                     verified: true,
                 },

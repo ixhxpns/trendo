@@ -25,11 +25,21 @@ import { Outfit } from '../../outfit/models/outfit.model';
 import { ItemWear } from '../../wear/models/item-wears.model';
 import { OutfitWear } from '../../wear/models/outfit-wears.model';
 import { Calendar } from '../../calendar/models/calendar.model';
+import {
+    EyeColors,
+    SkinColors,
+    HairColors,
+} from '../../color/enums/color-types.enum';
+import { Aesthetic } from '../../aesthetic/models/aesthetic.model';
+import { Brand } from '../../brand/models/brand.model';
 
 @Entity('users')
 export class User extends AbstractEntity {
     @Column({ type: 'varchar' })
-    fullName: string;
+    firstName: string;
+
+    @Column({ type: 'varchar' })
+    lastName: string;
 
     @Column('varchar', { nullable: true })
     username: string;
@@ -64,9 +74,27 @@ export class User extends AbstractEntity {
 
     @Column({
         type: 'varchar',
-        default: BodyShape.NotSpecified,
+        default: BodyShape.Rectangle,
     })
     bodyShape: string;
+
+    @Column({
+        type: 'varchar',
+        default: EyeColors.Brown,
+    })
+    eyeColor: string;
+
+    @Column({
+        type: 'varchar',
+        default: SkinColors.Brown,
+    })
+    skinColor: string;
+
+    @Column({
+        type: 'varchar',
+        default: HairColors.Brown,
+    })
+    hairColor: string;
 
     @Column('varchar', { nullable: true })
     gender: string;
@@ -113,6 +141,31 @@ export class User extends AbstractEntity {
         },
     })
     styles: Style[];
+
+    @ManyToMany(() => Aesthetic, (aesthetic) => aesthetic.users, {
+        cascade: true,
+        eager: true,
+    })
+    @JoinTable({
+        name: 'aesthetics_users',
+        joinColumn: {
+            name: 'user_id',
+            referencedColumnName: 'id',
+        },
+        inverseJoinColumn: {
+            name: 'aesthetic_id',
+            referencedColumnName: 'id',
+        },
+    })
+    aesthetics: Aesthetic[];
+
+    @ManyToMany(() => Brand, (brand) => brand.users)
+    @JoinTable({
+        name: 'brands_users',
+        joinColumn: { name: 'user_id', referencedColumnName: 'id' },
+        inverseJoinColumn: { name: 'brand_id', referencedColumnName: 'id' },
+    })
+    brands: Brand[];
 
     @ManyToMany(() => Color, (color) => color.users, {
         cascade: true,

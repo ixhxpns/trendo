@@ -11,6 +11,7 @@ import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { HttpUser } from '@/common';
 
 import { User } from '../user/models/user.model';
+import { BodyShape } from '../user/enums/body.shape.enum';
 
 import { BodyMeasurementService } from './body-measurement.service';
 import { UpdateBodyMeasurementDto } from './dtos/update-body-measurement.dto';
@@ -25,6 +26,12 @@ export class BodyMeasurementController {
     @HttpCode(HttpStatus.OK)
     getMeasurements(@HttpUser() user: User) {
         return this.service.getMeasurements(user);
+    }
+
+    @Get('body-types')
+    @ApiOkResponse({ type: Body })
+    getBodyTypes() {
+        return Object.values(BodyShape);
     }
 
     @Post()
