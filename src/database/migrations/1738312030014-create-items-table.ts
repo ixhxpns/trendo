@@ -49,6 +49,7 @@ export class CreateItemsTable1738312030014 implements MigrationInterface {
                         name: 'brand',
                         type: 'varchar',
                         isNullable: true,
+                        default: 'unknown',
                     }),
                     new TableColumn({
                         name: 'description',

@@ -18,6 +18,18 @@ import type { UpdateOutfitDto } from './dtos/update.outfit.dto';
 import type { IFindOptions } from './repository/outfit.repository';
 import { OutfitRepository } from './repository/outfit.repository';
 
+interface IOutfitItem {
+    name: string;
+    id: string;
+}
+
+interface IOutfit {
+    headwear: IOutfitItem;
+    top: IOutfitItem;
+    outer_layer: IOutfitItem;
+    bottom: IOutfitItem;
+    footwear: IOutfitItem;
+}
 @Injectable()
 export class OutfitService {
     constructor(
@@ -33,21 +45,37 @@ export class OutfitService {
             routingKey: RmqOccasionRequests.GetOneById,
             payload: { id },
         });
+
         const items = await this.amqp.request<Item[]>({
             exchange: RabbitExchanges.REQUESTS,
             routingKey: RmqItemRequests.GetAll,
             payload: { user },
         });
+
         const aiApiUrl = this.config.aiApiConfig.recommendationUrl;
         const data = {
             event: occasion.name,
             sex: user.gender || 'man',
             items,
+            color_of_eyes: user.eyeColor,
+            color_of_hair: user.hairColor,
+            skin_tone: user.skinColor,
         };
+
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
 
-        //TODO: after update on AI backend write the code to return it as outfit entity
-        return response.data;
+        const message = response.data.message as IOutfit;
+        const ids = Object.values(message)
+            .map((item) => item.id)
+            .filter((itemId) => itemId);
+
+        const resItems = await this.amqp.request<Item[]>({
+            exchange: RabbitExchanges.REQUESTS,
+            routingKey: RmqItemRequests.GetManyByIds,
+            payload: { ids, user },
+        });
+
+        return resItems;
     }
 
     async create(options: CreateOutfitDto, user: User): Promise<Outfit> {

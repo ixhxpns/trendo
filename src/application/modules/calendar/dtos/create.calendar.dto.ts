@@ -1,18 +1,17 @@
-import { IsNotEmpty, IsNumber, IsPositive, IsOptional } from 'class-validator';
+import { IsNotEmpty, IsNumber, IsPositive } from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 
 export class CreateCalendarDto {
-    @IsOptional()
     @IsNumber()
     @IsPositive()
     @Transform(({ value }) => Number(value))
     outfitId?: number;
 
-    @IsOptional()
+    @IsNotEmpty()
     @IsNumber()
     @IsPositive()
     @Transform(({ value }) => Number(value))
-    occasionId?: number;
+    occasionId: number;
 
     @IsNotEmpty()
     @Type(() => Date)
