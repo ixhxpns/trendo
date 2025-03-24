@@ -26,6 +26,11 @@ export class CreatePatternsTables1737818512051 implements MigrationInterface {
                         isNullable: false,
                     }),
                     new TableColumn({
+                        name: 'image_url',
+                        type: 'varchar',
+                        isNullable: false,
+                    }),
+                    new TableColumn({
                         name: 'created_at',
                         type: 'timestamp',
                         default: 'CURRENT_TIMESTAMP',
@@ -101,27 +106,75 @@ export class CreatePatternsTables1737818512051 implements MigrationInterface {
                 ],
             }),
         );
+
+        const endpoint = process.env.AWS_ENDPOINT ?? 'http://localhost:9000';
+        const bucket = process.env.AWS_BUCKET ?? 'my-bucket';
         await queryRunner.manager
             .createQueryBuilder()
             .insert()
             .into('patterns')
             .values([
-                { name: 'Solid' },
-                { name: 'Stripes' },
-                { name: 'Polka Dots' },
-                { name: 'Floral' },
-                { name: 'Plaid' },
-                { name: 'Herringbone' },
-                { name: 'Chevron' },
-                { name: 'Ombre' },
-                { name: 'Tie-Dye' },
-                { name: 'Geometric' },
-                { name: 'Checkerboard' },
-                { name: 'Animal Print' },
-                { name: 'Camouflage' },
-                { name: 'Abstract' },
-                { name: 'Paisley' },
-                { name: 'Other' },
+                {
+                    name: 'Solid',
+                    imageUrl: `${endpoint}${bucket}/patterns/solid.png`,
+                },
+                {
+                    name: 'Stripes',
+                    imageUrl: `${endpoint}${bucket}/patterns/stripes.png`,
+                },
+                {
+                    name: 'Polka Dots',
+                    imageUrl: `${endpoint}${bucket}/patterns/polka.png`,
+                },
+                {
+                    name: 'Floral',
+                    imageUrl: `${endpoint}${bucket}/patterns/floral.png`,
+                },
+                {
+                    name: 'Plaid',
+                    imageUrl: `${endpoint}${bucket}/patterns/plaid.png`,
+                },
+                {
+                    name: 'Herringbone',
+                    imageUrl: `${endpoint}${bucket}/patterns/herringbone.png`,
+                },
+                {
+                    name: 'Chevron',
+                    imageUrl: `${endpoint}${bucket}/patterns/chevron.png`,
+                },
+                {
+                    name: 'Tie-Dye',
+                    imageUrl: `${endpoint}${bucket}/patterns/tie_dye.png`,
+                },
+                {
+                    name: 'Leopard',
+                    imageUrl: `${endpoint}${bucket}/patterns/leopard.png`,
+                },
+                {
+                    name: 'Checker',
+                    imageUrl: `${endpoint}${bucket}/patterns/checker.png`,
+                },
+                {
+                    name: 'Zebra',
+                    imageUrl: `${endpoint}${bucket}/patterns/zebra.png`,
+                },
+                {
+                    name: 'Cow',
+                    imageUrl: `${endpoint}${bucket}/patterns/cow.png`,
+                },
+
+                {
+                    name: 'Snake',
+                    imageUrl: `${endpoint}${bucket}/patterns/snake.png`,
+                },
+                {
+                    name: 'Paisley',
+                    imageUrl: `${endpoint}${bucket}/patterns/paisley.png`,
+                },
+                {
+                    name: 'Other',
+                    imageUrl: '',
+                },
             ])
             .execute();
     }

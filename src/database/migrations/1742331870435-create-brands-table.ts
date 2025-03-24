@@ -4,7 +4,7 @@ import { Table, TableColumn, TableForeignKey, TableIndex } from 'typeorm';
 import { BrandCategory } from '@/application/modules/brand/models/brand.category.model';
 import { Brand } from '@/application/modules/brand/models/brand.model';
 
-export class CreateBrandPreferencesTable1671111111111
+export class CreateBrandPreferencesTable1742331870435
     implements MigrationInterface
 {
     public async up(queryRunner: QueryRunner): Promise<void> {
@@ -194,7 +194,12 @@ export class CreateBrandPreferencesTable1671111111111
                     imageUrl: `${endpoint}${bucket}/brands/uniqlo.png`,
                     category: { id: fastCategory.id },
                 },
-
+                {
+                    name: 'Other fast fashion brands',
+                    imageUrl: '',
+                    category: { id: fastCategory.id },
+                },
+                //
                 {
                     name: 'COS',
                     imageUrl: `${endpoint}${bucket}/brands/cos.png`,
@@ -216,7 +221,12 @@ export class CreateBrandPreferencesTable1671111111111
                     imageUrl: `${endpoint}${bucket}/brands/allsaints.png`,
                     category: { id: premiumCategory.id },
                 },
-
+                {
+                    name: 'Other premium brands',
+                    imageUrl: '',
+                    category: { id: premiumCategory.id },
+                },
+                //
                 {
                     name: 'GUCCI',
                     imageUrl: `${endpoint}${bucket}/brands/gucci.png`,
@@ -240,6 +250,11 @@ export class CreateBrandPreferencesTable1671111111111
                 {
                     name: 'LOUIS VUITTON',
                     imageUrl: `${endpoint}${bucket}/brands/louis_vuitton.png`,
+                    category: { id: luxuryCategory.id },
+                },
+                {
+                    name: 'Other luxury brands',
+                    imageUrl: '',
                     category: { id: luxuryCategory.id },
                 },
             ])

@@ -3,7 +3,7 @@ import { Table, TableColumn, TableForeignKey, TableIndex } from 'typeorm';
 
 import { Aesthetic } from '@/application/modules/aesthetic/models/aesthetic.model';
 
-export class CreateAestheticPreferencesTable1670000000000
+export class CreateAestheticPreferencesTable1742324385435
     implements MigrationInterface
 {
     public async up(queryRunner: QueryRunner): Promise<void> {

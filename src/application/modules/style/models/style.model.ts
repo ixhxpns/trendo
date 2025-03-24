@@ -9,6 +9,9 @@ export class Style extends AbstractEntity {
     @Column({ type: 'varchar', length: 255, nullable: false })
     name: string;
 
+    @Column({ type: 'varchar', nullable: false })
+    imageUrl: string;
+
     @ManyToMany(() => User, (user) => user.styles)
     users: User[];
 }

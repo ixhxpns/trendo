@@ -96,26 +96,27 @@ export class CreateColorsTables1737807284376 implements MigrationInterface {
             }),
         );
 
-        //seed values
         await queryRunner.manager
             .createQueryBuilder()
             .insert()
             .into('colors')
             .values([
+                { name: 'Pastel Pink' },
                 { name: 'Black' },
                 { name: 'White' },
-                { name: 'Navy Blue' },
+                { name: 'Red' },
+                { name: 'Blue' },
                 { name: 'Beige' },
-                { name: 'Gray' },
                 { name: 'Olive Green' },
-                { name: 'Pastel Pink' },
-                { name: 'Emerald Green' },
+                { name: 'Orange' },
+                { name: 'Green' },
                 { name: 'Deep Red' },
-                { name: 'Coral' },
-                { name: 'Sky Blue' },
-                { name: 'Mustard Yellow' },
                 { name: 'Lavender' },
-                { name: 'Chocolate Brown' },
+                { name: 'Sky Blue' },
+                { name: 'Violet' },
+                { name: 'Mustard' },
+                { name: 'Gray' },
+                { name: 'Brown' },
                 { name: 'Other' },
             ])
             .execute();

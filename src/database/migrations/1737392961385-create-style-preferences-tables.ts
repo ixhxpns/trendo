@@ -7,6 +7,8 @@ import {
     type QueryRunner,
 } from 'typeorm';
 
+import { Style } from '@/application/modules/style/models/style.model';
+
 export class CreateStylePreferencesTable1737392961385
     implements MigrationInterface
 {
@@ -24,6 +26,11 @@ export class CreateStylePreferencesTable1737392961385
                     }),
                     new TableColumn({
                         name: 'name',
+                        type: 'varchar',
+                        isNullable: false,
+                    }),
+                    new TableColumn({
+                        name: 'image_url',
                         type: 'varchar',
                         isNullable: false,
                     }),
@@ -102,21 +109,54 @@ export class CreateStylePreferencesTable1737392961385
                 ],
             }),
         );
+
+        const endpoint = process.env.AWS_ENDPOINT ?? 'http://localhost:9000';
+        const bucket = process.env.AWS_BUCKET ?? 'my-bucket';
         await queryRunner.manager
             .createQueryBuilder()
             .insert()
-            .into('styles')
+            .into(Style)
             .values([
-                { name: 'Casual' },
-                { name: 'Preppy' },
-                { name: 'Vintage' },
-                { name: 'Minimalist' },
-                { name: 'Streetwear' },
-                { name: 'Bohemian' },
-                { name: 'Classic' },
-                { name: 'Punk' },
-                { name: 'Chic' },
-                { name: 'Grunge' },
+                {
+                    name: 'Casual',
+                    imageUrl: `${endpoint}${bucket}/styles/casual.svg`,
+                },
+                {
+                    name: 'Preppy',
+                    imageUrl: `${endpoint}${bucket}/styles/preppy.svg`,
+                },
+                {
+                    name: 'Vintage',
+                    imageUrl: `${endpoint}${bucket}/styles/vintage.svg`,
+                },
+                {
+                    name: 'Minimalist',
+                    imageUrl: `${endpoint}${bucket}/styles/minimalist.svg`,
+                },
+                {
+                    name: 'Streetwear',
+                    imageUrl: `${endpoint}${bucket}/styles/streetwear.svg`,
+                },
+                {
+                    name: 'Bohemian',
+                    imageUrl: `${endpoint}${bucket}/styles/bohemian.svg`,
+                },
+                {
+                    name: 'Classic',
+                    imageUrl: `${endpoint}${bucket}/styles/classic.svg`,
+                },
+                {
+                    name: 'Punk',
+                    imageUrl: `${endpoint}${bucket}/styles/punk.svg`,
+                },
+                {
+                    name: 'Chic',
+                    imageUrl: `${endpoint}${bucket}/styles/chic.svg`,
+                },
+                {
+                    name: 'Grunge',
+                    imageUrl: `${endpoint}${bucket}/styles/grunge.svg`,
+                },
             ])
             .execute();
     }
