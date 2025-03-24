@@ -22,21 +22,33 @@ export class WearsService {
         private readonly amqp: AmqpConnection,
     ) {}
 
-    async markItemAsWorn(itemId: number, user: User, date: Date) {
+    async markItemAsWorn(
+        itemId: number,
+        user: User,
+        date: Date,
+        calendarId?: number,
+    ) {
         const wear = this.itemWearsRepository.create({
             item: { id: itemId },
             user: { id: user.id },
             wornAt: date,
+            calendarId,
         });
 
         return this.itemWearsRepository.save(wear);
     }
 
-    async markOutfitAsWorn(outfitId: number, user: User, date: Date) {
+    async markOutfitAsWorn(
+        outfitId: number,
+        user: User,
+        date: Date,
+        calendarId?: number,
+    ) {
         const outfitWear = this.outfitWearsRepository.create({
             outfit: { id: outfitId },
             user: { id: user.id },
             wornAt: date,
+            calendarId,
         });
 
         await this.outfitWearsRepository.save(outfitWear);
@@ -48,8 +60,13 @@ export class WearsService {
         });
         await Promise.all(
             outfit.items.map(async (item) =>
-                this.markItemAsWorn(item.id, user, date),
+                this.markItemAsWorn(item.id, user, date, calendarId),
             ),
         );
+    }
+
+    async deleteWearsForCalendar(calendarId: number) {
+        await this.itemWearsRepository.delete({ calendarId });
+        await this.outfitWearsRepository.delete({ calendarId });
     }
 }

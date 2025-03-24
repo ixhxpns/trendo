@@ -4,6 +4,7 @@ import type { FindOptionsWhere } from 'typeorm';
 import { MoreThan, Repository } from 'typeorm';
 
 import type { User } from '../user/models/user.model';
+import { WearsService } from '../wear/wear.service';
 
 import { Calendar } from './models/calendar.model';
 import type { CreateCalendarDto } from './dtos/create.calendar.dto';
@@ -14,6 +15,7 @@ export class CalendarService {
     constructor(
         @InjectRepository(Calendar)
         private readonly calendarRepository: Repository<Calendar>,
+        private readonly wearsService: WearsService,
     ) {}
 
     async create(dto: CreateCalendarDto, user: User): Promise<Calendar> {
@@ -24,9 +26,16 @@ export class CalendarService {
             wearAt: dto.wearAt,
         });
 
-        const res = this.calendarRepository.save(calendar);
+        const savedCalendar = await this.calendarRepository.save(calendar);
 
-        return res;
+        await this.wearsService.markOutfitAsWorn(
+            dto.outfitId,
+            user,
+            dto.wearAt,
+            calendar.id,
+        );
+
+        return savedCalendar;
     }
 
     async findAll(user: User, filterDate?: number): Promise<Calendar[]> {
@@ -57,15 +66,41 @@ export class CalendarService {
         return calendarItem;
     }
 
+    // async update(
+    //     id: number,
+    //     dto: UpdateCalendarDto,
+    //     user: User,
+    // ): Promise<Calendar> {
+    //     const calendarItem = await this.findOne(id, user);
+    //     Object.assign(calendarItem, dto);
+
+    //     return this.calendarRepository.save(calendarItem);
+    // }
+
     async update(
         id: number,
         dto: UpdateCalendarDto,
         user: User,
     ): Promise<Calendar> {
-        const calendarItem = await this.findOne(id, user);
-        Object.assign(calendarItem, dto);
+        const calendar = await this.findOne(id, user);
 
-        return this.calendarRepository.save(calendarItem);
+        if (calendar.outfit.id !== dto.outfitId) {
+            await this.wearsService.deleteWearsForCalendar(calendar.id);
+            calendar.outfit.id = dto.outfitId;
+
+            await this.wearsService.markOutfitAsWorn(
+                dto.outfitId,
+                user,
+                dto.wearAt,
+                calendar.id,
+            );
+        }
+
+        Object.assign(calendar, dto);
+
+        const updatedCalendar = await this.calendarRepository.save(calendar);
+
+        return updatedCalendar;
     }
 
     async delete(id: number, user: User): Promise<void> {

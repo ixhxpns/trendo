@@ -10,5 +10,6 @@ import { WearsService } from './wear.service';
     imports: [TypeOrmModule.forFeature([ItemWear, OutfitWear])],
     controllers: [WearsController],
     providers: [WearsService],
+    exports: [WearsService],
 })
 export class WearsModule {}

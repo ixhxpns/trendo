@@ -31,6 +31,11 @@ export class CreateWearTables1741087599320 implements MigrationInterface {
                         isNullable: false,
                     }),
                     new TableColumn({
+                        name: 'calendar_id',
+                        type: 'int',
+                        isNullable: true,
+                    }),
+                    new TableColumn({
                         name: 'worn_at',
                         type: 'timestamp',
                         default: 'CURRENT_TIMESTAMP',
@@ -96,6 +101,11 @@ export class CreateWearTables1741087599320 implements MigrationInterface {
                         name: 'user_id',
                         type: 'int',
                         isNullable: false,
+                    }),
+                    new TableColumn({
+                        name: 'calendar_id',
+                        type: 'int',
+                        isNullable: true,
                     }),
                     new TableColumn({
                         name: 'worn_at',

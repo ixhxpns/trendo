@@ -17,6 +17,9 @@ export class ItemWear extends AbstractEntity {
     })
     user: User;
 
+    @Column({ nullable: true })
+    calendarId?: number;
+
     @Column({ type: 'timestamp', nullable: false })
     wornAt: Date;
 }
