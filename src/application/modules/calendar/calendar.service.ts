@@ -1,7 +1,11 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+    BadRequestException,
+    Injectable,
+    NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { FindOptionsWhere } from 'typeorm';
-import { MoreThan, Repository } from 'typeorm';
+import { Between, LessThan, MoreThan, Repository } from 'typeorm';
 
 import type { User } from '../user/models/user.model';
 import { WearsService } from '../wear/wear.service';
@@ -9,6 +13,7 @@ import { WearsService } from '../wear/wear.service';
 import { Calendar } from './models/calendar.model';
 import type { CreateCalendarDto } from './dtos/create.calendar.dto';
 import type { UpdateCalendarDto } from './dtos/update.calendar.dto';
+import type { CalendarFilterDto } from './dtos/filter.calendar.dto';
 
 @Injectable()
 export class CalendarService {
@@ -38,11 +43,16 @@ export class CalendarService {
         return savedCalendar;
     }
 
-    async findAll(user: User, filterDate?: number): Promise<Calendar[]> {
+    async findAll(
+        user: User,
+        filters?: CalendarFilterDto,
+    ): Promise<Calendar[]> {
         const where: FindOptionsWhere<Calendar> = {};
 
-        if (filterDate) {
-            where.wearAt = MoreThan(new Date(filterDate));
+        const dateFilter = this.createDateFilter(filters.from, filters.to);
+
+        if (dateFilter) {
+            where.wearAt = dateFilter;
         }
 
         where.user = { id: user.id };
@@ -65,17 +75,6 @@ export class CalendarService {
 
         return calendarItem;
     }
-
-    // async update(
-    //     id: number,
-    //     dto: UpdateCalendarDto,
-    //     user: User,
-    // ): Promise<Calendar> {
-    //     const calendarItem = await this.findOne(id, user);
-    //     Object.assign(calendarItem, dto);
-
-    //     return this.calendarRepository.save(calendarItem);
-    // }
 
     async update(
         id: number,
@@ -107,5 +106,21 @@ export class CalendarService {
         const calendarItem = await this.findOne(id, user);
 
         await this.calendarRepository.remove(calendarItem);
+    }
+
+    createDateFilter(from?: number, to?: number) {
+        if (from && to) {
+            if (from > to) {
+                throw new BadRequestException(
+                    "'from' cannot be greater than 'to'",
+                );
+            }
+
+            return Between(new Date(from), new Date(to));
+        } else if (from) {
+            return MoreThan(new Date(from));
+        } else if (to) {
+            return LessThan(new Date(to));
+        }
     }
 }

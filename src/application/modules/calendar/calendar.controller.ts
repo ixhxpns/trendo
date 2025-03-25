@@ -20,6 +20,7 @@ import { CalendarService } from './calendar.service';
 import { CreateCalendarDto } from './dtos/create.calendar.dto';
 import { UpdateCalendarDto } from './dtos/update.calendar.dto';
 import { Calendar } from './models/calendar.model';
+import { CalendarFilterDto } from './dtos/filter.calendar.dto';
 
 @ApiTags('Calendar')
 @Controller('calendar')
@@ -41,9 +42,9 @@ export class CalendarController {
     @HttpCode(HttpStatus.OK)
     async findAll(
         @HttpUser() user: User,
-        @Query('dateFilter', new ParseIntPipe()) dateFilter?: number,
+        @Query() filters: CalendarFilterDto = {},
     ): Promise<Calendar[]> {
-        return this.calendarService.findAll(user, dateFilter);
+        return this.calendarService.findAll(user, filters);
     }
 
     @Get(':id')
