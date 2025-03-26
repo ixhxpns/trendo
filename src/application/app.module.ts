@@ -27,6 +27,7 @@ import { WearsModule } from './modules/wear/wear.module';
 import { AestheticModule } from './modules/aesthetic/aesthetic.module';
 import { BrandModule } from './modules/brand/brand.module';
 import { CalendarModule } from './modules/calendar/calendar.module';
+import { StatisticsModule } from './modules/statistics/statistics.module';
 
 @Module({
     imports: [
@@ -49,6 +50,7 @@ import { CalendarModule } from './modules/calendar/calendar.module';
         AestheticModule,
         BrandModule,
         CalendarModule,
+        StatisticsModule,
     ],
     controllers: [PublicController],
     providers: [],
