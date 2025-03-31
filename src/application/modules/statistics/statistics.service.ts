@@ -73,7 +73,7 @@ export class StatisticsService {
             .where('item.user_id = :user_id', { user_id: user.id })
             //TODO: refactor this crutch
             .groupBy(
-                'item.id, item__subcategory.id, item__subcategory__category.id, item__wearsHistory.id',
+                'item.id, item__subcategory.id, item__subcategory__category.id, item__subcategory__category__supercategory.id, item__wearsHistory.id',
             )
             .orderBy('"wearCount"', 'DESC')
             .setFindOptions({
@@ -168,6 +168,43 @@ export class StatisticsService {
         return {
             mostWornOccasion,
             leastWornOccasion,
+        };
+    }
+
+    async getForgottenfor60daysItems(user: User): Promise<Item[]> {
+        const forgottenItems = await this.itemRepository
+            .createQueryBuilder('item')
+            .leftJoin('item.wearsHistory', 'wear')
+            .where('item.user_id = :user_id', { user_id: user.id })
+            .andWhere(
+                "(wear.wornAt IS NULL OR wear.wornAt < NOW() - INTERVAL '60 days')",
+            )
+            .getMany();
+
+        return forgottenItems;
+    }
+
+    async getAllStatistics(user: User) {
+        const [
+            colorStatistics,
+            itemsByWearCount,
+            supercategoryStatistics,
+            occasionStatistics,
+            forgottenfor60daysItems,
+        ] = await Promise.all([
+            this.getColorStatistics(user),
+            this.getItemsByWearCount(user),
+            this.getSupercategoryStatistics(user),
+            this.getOccasionStatistics(user),
+            this.getForgottenfor60daysItems(user),
+        ]);
+
+        return {
+            colorStatistics,
+            itemsByWearCount,
+            supercategoryStatistics,
+            occasionStatistics,
+            forgottenfor60daysItems,
         };
     }
 }

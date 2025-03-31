@@ -12,6 +12,12 @@ import { StatisticsService } from './statistics.service';
 export class StatisticsController {
     constructor(private readonly statisticsService: StatisticsService) {}
 
+    @Get('all')
+    @ApiOkResponse({ type: Body })
+    async getAllStatistics(@HttpUser() user: User) {
+        return this.statisticsService.getAllStatistics(user);
+    }
+
     @Get('colors')
     @ApiOkResponse({ type: Body })
     async getColorStatistics(@HttpUser() user: User) {
@@ -34,5 +40,11 @@ export class StatisticsController {
     @ApiOkResponse({ type: Body })
     async getOccasionStatistics(@HttpUser() user: User) {
         return this.statisticsService.getOccasionStatistics(user);
+    }
+
+    @Get('forgotten')
+    @ApiOkResponse({ type: Body })
+    async getforgottenfor60daysItems(@HttpUser() user: User) {
+        return this.statisticsService.getForgottenfor60daysItems(user);
     }
 }
