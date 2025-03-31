@@ -23,4 +23,16 @@ export class StatisticsController {
     async getItemsByWearCount(@HttpUser() user: User) {
         return this.statisticsService.getItemsByWearCount(user);
     }
+
+    @Get('supercategories')
+    @ApiOkResponse({ type: Body })
+    async getSupercategoryStatistics(@HttpUser() user: User) {
+        return this.statisticsService.getSupercategoryStatistics(user);
+    }
+
+    @Get('occasions')
+    @ApiOkResponse({ type: Body })
+    async getOccasionStatistics(@HttpUser() user: User) {
+        return this.statisticsService.getOccasionStatistics(user);
+    }
 }

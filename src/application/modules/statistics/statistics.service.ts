@@ -6,6 +6,8 @@ import { Repository } from 'typeorm';
 import { ItemWear } from '../wear/models/item-wears.model';
 import type { User } from '../user/models/user.model';
 import { Item } from '../item/models/item.model';
+import type { Occasion } from '../occasion/models/occasion.model';
+import { Calendar } from '../calendar/models/calendar.model';
 
 @Injectable()
 export class StatisticsService {
@@ -14,6 +16,9 @@ export class StatisticsService {
         private readonly itemRepository: Repository<Item>,
         @InjectRepository(ItemWear)
         private readonly itemWearRepository: Repository<ItemWear>,
+
+        @InjectRepository(Calendar)
+        private readonly calendarRepository: Repository<Calendar>,
     ) {}
 
     async getColorStatistics(user: User): Promise<{
@@ -81,6 +86,88 @@ export class StatisticsService {
         return {
             mostWornItems,
             leastWornItems,
+        };
+    }
+
+    async getSupercategoryStatistics(user: User): Promise<{
+        totalItems: number;
+        supercategories: Array<{
+            supercategory: string;
+            count: number;
+            percentage: number;
+        }>;
+    }> {
+        const totalItems = await this.itemRepository
+            .createQueryBuilder('item')
+            .where('item.user_id = :user_id', { user_id: user.id })
+            .getCount();
+
+        const supercategoryCounts = await this.itemRepository
+            .createQueryBuilder('item')
+            .select('supercategory.name', 'supercategory')
+            .addSelect('COUNT(*)', 'count')
+            .leftJoin('item.subcategory', 'subcategory')
+            .leftJoin('subcategory.category', 'category')
+            .leftJoin('category.supercategory', 'supercategory')
+            .where('item.user_id = :user_id', { user_id: user.id })
+            .groupBy('supercategory.name')
+            .getRawMany<{
+                supercategory: string;
+                count: number;
+            }>();
+
+        const res = supercategoryCounts.map(({ supercategory, count }) => ({
+            supercategory,
+            count,
+            percentage:
+                totalItems > 0
+                    ? Number(((count / totalItems) * 100).toFixed(1))
+                    : 0,
+        }));
+
+        return { totalItems, supercategories: res };
+    }
+
+    async getOccasionStatistics(user: User): Promise<{
+        mostWornOccasion: Occasion | null;
+        leastWornOccasion: Occasion | null;
+    }> {
+        const occasionCounts = await this.calendarRepository
+            .createQueryBuilder('calendar')
+            .select('occasion.id', 'id')
+            .addSelect('occasion.name', 'name')
+            .addSelect('COUNT(*)', 'count')
+            .leftJoin('calendar.occasion', 'occasion')
+            .where('calendar.user_id = :user_id', { user_id: user.id })
+            .andWhere('calendar.wear_at < NOW()')
+            .groupBy('occasion.id, occasion.name')
+            .orderBy('count', 'DESC')
+            .getRawMany<{
+                id: number;
+                name: string;
+                count: number;
+            }>();
+
+        if (occasionCounts.length === 0) {
+            return {
+                mostWornOccasion: null,
+                leastWornOccasion: null,
+            };
+        }
+
+        const mostWornOccasion = {
+            id: occasionCounts[0].id,
+            name: occasionCounts[0].name,
+        } as Occasion;
+
+        const leastWornOccasion = {
+            id: occasionCounts[occasionCounts.length - 1].id,
+            name: occasionCounts[occasionCounts.length - 1].name,
+        } as Occasion;
+
+        return {
+            mostWornOccasion,
+            leastWornOccasion,
         };
     }
 }
