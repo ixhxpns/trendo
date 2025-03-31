@@ -1,8 +1,9 @@
-import { Entity, Column, OneToMany } from 'typeorm';
+import { Entity, Column, OneToMany, ManyToOne } from 'typeorm';
 
 import { AbstractEntity } from '@/common/models/abstract.entity';
 
 import { Subcategory } from '../../subcategory/models/subcategory.model';
+import { Supercategory } from '../../supercategory/models/supercategory.model';
 
 @Entity('categories')
 export class Category extends AbstractEntity {
@@ -12,4 +13,13 @@ export class Category extends AbstractEntity {
     // Relations:
     @OneToMany(() => Subcategory, (subcategories) => subcategories.category)
     subcategories: Subcategory[];
+
+    @ManyToOne(
+        () => Supercategory,
+        (supercategory) => supercategory.categories,
+        {
+            eager: true,
+        },
+    )
+    supercategory: Supercategory;
 }

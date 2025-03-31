@@ -3,14 +3,15 @@ import { Table, TableColumn, TableForeignKey, TableIndex } from 'typeorm';
 
 import { Category } from '@/application/modules/category/models/category.model';
 import { Subcategory } from '@/application/modules/subcategory/models/subcategory.model';
+import { Supercategory } from '@/application/modules/supercategory/models/supercategory.model';
 
-export class CreateCategoryAndSubcategoryTables1738083165454
+export class CreateAndSeedCategoriesTables1738083165454
     implements MigrationInterface
 {
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.createTable(
             new Table({
-                name: 'categories',
+                name: 'supercategories',
                 columns: [
                     new TableColumn({
                         name: 'id',
@@ -39,24 +40,83 @@ export class CreateCategoryAndSubcategoryTables1738083165454
                 ],
             }),
         );
-        await queryRunner.manager.save(Category, [
-            { name: 'T-Shirt' },
-            { name: 'Long Sleeve' },
-            { name: 'Pants' },
+
+        await queryRunner.manager.save(Supercategory, [
+            { name: 'Tops' },
+            { name: 'Bottoms' },
             { name: 'Shoes' },
-            { name: 'Shirt' },
-            { name: 'Dress' },
-            { name: 'Outwear' },
-            { name: 'Shorts' },
-            { name: 'Hat' },
-            { name: 'Skirt' },
-            { name: 'Polo' },
-            { name: 'Undershirt' },
-            { name: 'Blazer' },
-            { name: 'Hoodie' },
-            { name: 'Body' },
-            { name: 'Top' },
-            { name: 'Blouse' },
+            { name: 'Coats' },
+            { name: 'Accessories' },
+        ]);
+        await queryRunner.createTable(
+            new Table({
+                name: 'categories',
+                columns: [
+                    new TableColumn({
+                        name: 'id',
+                        type: 'int',
+                        isPrimary: true,
+                        isGenerated: true,
+                        generationStrategy: 'increment',
+                    }),
+                    new TableColumn({
+                        name: 'name',
+                        type: 'varchar',
+                        isNullable: false,
+                    }),
+                    new TableColumn({
+                        name: 'supercategory_id',
+                        type: 'int',
+                        isNullable: false,
+                    }),
+                    new TableColumn({
+                        name: 'created_at',
+                        type: 'timestamp',
+                        default: 'CURRENT_TIMESTAMP',
+                        isNullable: false,
+                    }),
+                    new TableColumn({
+                        name: 'updated_at',
+                        type: 'timestamp',
+                        default: 'CURRENT_TIMESTAMP',
+                        isNullable: false,
+                    }),
+                ],
+                foreignKeys: [
+                    new TableForeignKey({
+                        columnNames: ['supercategory_id'],
+                        referencedColumnNames: ['id'],
+                        referencedTableName: 'supercategories',
+                        onDelete: 'CASCADE',
+                    }),
+                ],
+                indices: [
+                    new TableIndex({
+                        name: 'idx_category_supercategory_id',
+                        columnNames: ['supercategory_id'],
+                    }),
+                ],
+            }),
+        );
+
+        await queryRunner.manager.save(Category, [
+            { name: 'T-Shirt', supercategory: { id: 1 } },
+            { name: 'Long Sleeve', supercategory: { id: 1 } },
+            { name: 'Pants', supercategory: { id: 2 } },
+            { name: 'Shoes', supercategory: { id: 3 } },
+            { name: 'Shirt', supercategory: { id: 1 } },
+            { name: 'Dress', supercategory: { id: 1 } },
+            { name: 'Outwear', supercategory: { id: 4 } },
+            { name: 'Shorts', supercategory: { id: 2 } },
+            { name: 'Hat', supercategory: { id: 5 } },
+            { name: 'Skirt', supercategory: { id: 2 } },
+            { name: 'Polo', supercategory: { id: 1 } },
+            { name: 'Undershirt', supercategory: { id: 1 } },
+            { name: 'Blazer', supercategory: { id: 1 } },
+            { name: 'Hoodie', supercategory: { id: 1 } },
+            { name: 'Body', supercategory: { id: 1 } },
+            { name: 'Top', supercategory: { id: 1 } },
+            { name: 'Blouse', supercategory: { id: 1 } },
         ]);
         await queryRunner.createTable(
             new Table({

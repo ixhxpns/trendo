@@ -28,6 +28,7 @@ import { AestheticModule } from './modules/aesthetic/aesthetic.module';
 import { BrandModule } from './modules/brand/brand.module';
 import { CalendarModule } from './modules/calendar/calendar.module';
 import { StatisticsModule } from './modules/statistics/statistics.module';
+import { SupercategoryModule } from './modules/supercategory/supercategory.module';
 
 @Module({
     imports: [
@@ -43,6 +44,7 @@ import { StatisticsModule } from './modules/statistics/statistics.module';
         PatternModule,
         ExpectationModule,
         ItemModule,
+        SupercategoryModule,
         CategoryModule,
         SubcategoryModule,
         OutfitModule,
