@@ -1,6 +1,6 @@
 import { Column, Entity, ManyToOne } from 'typeorm';
 
-import { alphanumericNanoid } from '@/common';
+import { numericNanoid } from '@/common';
 import { AbstractEntity } from '@/common/models/abstract.entity';
 
 import { CodeType } from '../enums/code-type.enum';
@@ -26,7 +26,7 @@ export class Code extends AbstractEntity {
 
     // Methods:
     generateCode(): void {
-        this.value = alphanumericNanoid();
+        this.value = numericNanoid();
     }
 
     calculateExpiresAt(): void {
