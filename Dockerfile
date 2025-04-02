@@ -1,26 +1,12 @@
-    FROM node:20-alpine3.18 AS builder
+FROM node:18-alpine3.18
 
-    WORKDIR /app
-    
-    COPY package.json yarn.lock ./
-    RUN yarn install
-    
-    COPY . .
-    
-    RUN yarn build
-    
-    
+WORKDIR /app
 
-    FROM node:20-alpine3.18
-    
-    WORKDIR /app
-    
-    
-    COPY --from=builder /app/dist ./dist
-    COPY --from=builder /app/node_modules ./node_modules
-    COPY package.json yarn.lock ./
-    
-    EXPOSE 3000
-    
-    CMD ["node", "dist/main.js"]
-    
+COPY package.json yarn.lock ./
+RUN yarn install --production
+
+COPY . /app
+
+EXPOSE 3000
+
+CMD [ "yarn", "start:prod" ]

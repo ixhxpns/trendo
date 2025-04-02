@@ -7,6 +7,8 @@ import {
     type QueryRunner,
 } from 'typeorm';
 
+import { Occasion } from '@/application/modules/occasion/models/occasion.model';
+
 export class CreateOccasionPreferencesTables1737397412862
     implements MigrationInterface
 {
@@ -26,6 +28,16 @@ export class CreateOccasionPreferencesTables1737397412862
                         name: 'name',
                         type: 'varchar',
                         isNullable: false,
+                    }),
+                    new TableColumn({
+                        name: 'description',
+                        type: 'varchar',
+                        isNullable: false,
+                    }),
+                    new TableColumn({
+                        name: 'image_url',
+                        type: 'varchar',
+                        isNullable: true,
                     }),
                     new TableColumn({
                         name: 'created_at',
@@ -103,17 +115,49 @@ export class CreateOccasionPreferencesTables1737397412862
                 ],
             }),
         );
+
+        const endpoint = process.env.AWS_ENDPOINT ?? 'http://localhost:9000/';
+        const bucket = process.env.AWS_BUCKET ?? 'my-bucket';
         await queryRunner.manager
             .createQueryBuilder()
             .insert()
-            .into('occasions')
+            .into(Occasion)
             .values([
-                { name: 'Formal Event' },
-                { name: 'Casual Event' },
-                { name: 'Professional Event' },
-                { name: 'Funeral' },
-                { name: 'School' },
-                { name: 'Shopping Excursion' },
+                {
+                    name: 'Casual',
+                    description: 'everyday wear, errands, brunch',
+                    imageUrl: `${endpoint}${bucket}/occasions/casual.svg`,
+                },
+                {
+                    name: 'Work',
+                    description: 'office, meetings, business casual',
+                    imageUrl: `${endpoint}${bucket}/occasions/work.svg`,
+                },
+                {
+                    name: 'Study',
+                    description: 'school, library',
+                    imageUrl: `${endpoint}${bucket}/occasions/study.svg`,
+                },
+                {
+                    name: 'Party',
+                    description: 'night out, house party, club',
+                    imageUrl: `${endpoint}${bucket}/occasions/party.svg`,
+                },
+                {
+                    name: 'Special Event',
+                    description: 'birthdays, graduations',
+                    imageUrl: `${endpoint}${bucket}/occasions/special_event.svg`,
+                },
+                {
+                    name: 'Sporty',
+                    description: 'gym, yoga, outdoor activities',
+                    imageUrl: `${endpoint}${bucket}/occasions/sporty.svg`,
+                },
+                {
+                    name: 'Travel',
+                    description: 'airport, vacation, sightseeing',
+                    imageUrl: `${endpoint}${bucket}/occasions/travel.svg`,
+                },
             ])
             .execute();
     }

@@ -1,20 +1,59 @@
-image: node:18
+image: docker:latest
+
+variables:
+  ECR_REPOSITORY: $ECR_REPOSITORY
+  IMAGE_TAG: "$CI_COMMIT_SHA"
+  AWS_REGION: $AWS_REGION
+  AWS_ACCOUNT_ID: $AWS_ACCOUNT_ID
+
+services:
+  - docker:dind
 
 stages:
-  - build
-  - deploy
+  - install_dependencies
+  - build_application
+  - build_docker_image
+  - push_docker_image
 
-build:
-  stage: build
+install_dependencies:
+  stage: install_dependencies
   script:
-    - npm install
-    - npm run build
+    - echo "Installing dependencies..."
+    - yarn install --production
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+build_application:
+  stage: build_application
+  script:
+    - echo "Building the application..."
+    - yarn build
   artifacts:
     paths:
       - dist/
+      - .env
+    expire_in: 1 day
+  dependencies:
+    - install_dependencies
 
-deploy:
-  stage: deploy
+build_docker_image:
+  stage: build_docker_image
   script:
-    - echo "Deploying to AWS ECS..."
-    - aws ecs update-service --cluster my-cluster --service my-service --force-new-deployment
+    - echo "Copying environment file..."
+    - cp ${ENV_FILE} .env
+    - echo "Building Docker image..."
+    - docker build -t $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY:$IMAGE_TAG .
+  dependencies:
+    - build_application
+
+push_docker_image:
+  stage: push_docker_image
+  script:
+    - echo "Logging in to Amazon ECR..."
+    - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+    - echo "Pushing Docker image to ECR..."
+    - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY:$IMAGE_TAG
+  dependencies:
+    - build_docker_image

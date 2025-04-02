@@ -11,6 +11,12 @@ export class Occasion extends AbstractEntity {
     @Column({ type: 'varchar', length: 255, nullable: false })
     name: string;
 
+    @Column({ type: 'varchar', length: 255, nullable: false })
+    description: string;
+
+    @Column({ type: 'varchar', length: 255, nullable: true })
+    imageUrl: string;
+
     @ManyToMany(() => User, (user) => user.occasions)
     users: User[];
 
