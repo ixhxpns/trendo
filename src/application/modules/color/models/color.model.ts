@@ -9,6 +9,9 @@ export class Color extends AbstractEntity {
     @Column({ type: 'varchar', length: 255, nullable: false })
     name: string;
 
+    @Column({ type: 'varchar', length: 255, nullable: false })
+    hex: string;
+
     @ManyToMany(() => User, (user) => user.colors)
     users: User[];
 }

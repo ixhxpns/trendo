@@ -1,7 +1,7 @@
 export enum BodyShape {
-    Pear = 'pear',
-    Triangle = 'triangle',
-    Rectangle = 'rectangle',
-    Hourglass = 'hourglass',
-    Apple = 'apple',
+    Pear = 'Pear',
+    Triangle = 'Triangle',
+    Rectangle = 'Rectangle',
+    Hourglass = 'Hourglass',
+    Apple = 'Apple',
 }

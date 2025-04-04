@@ -1,11 +1,26 @@
 import { EyeColors, SkinColors, HairColors } from '../enums/color-types.enum';
 
+const endpoint = process.env.AWS_ENDPOINT ?? 'http://localhost:9000';
+const bucket = process.env.AWS_BUCKET ?? 'my-bucket';
+
 export const colorOptions = {
     eyes: [
-        { name: EyeColors.Blue },
-        { name: EyeColors.Green },
-        { name: EyeColors.Brown },
-        { name: EyeColors.Gray },
+        {
+            name: EyeColors.Blue,
+            imageUrl: `${endpoint}${bucket}/eye_colors/eye_blue.svg`,
+        },
+        {
+            name: EyeColors.Green,
+            imageUrl: `${endpoint}${bucket}/eye_colors/eye_green.svg`,
+        },
+        {
+            name: EyeColors.Brown,
+            imageUrl: `${endpoint}${bucket}/eye_colors/eye_brown.svg`,
+        },
+        {
+            name: EyeColors.Gray,
+            imageUrl: `${endpoint}${bucket}/eye_colors/eye_gray.svg`,
+        },
     ],
     skins: [
         { name: SkinColors.Pale, hex: '#F7D1B2' },

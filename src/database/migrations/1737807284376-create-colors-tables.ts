@@ -1,6 +1,8 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 import { Table, TableColumn, TableForeignKey, TableIndex } from 'typeorm';
 
+import { Color } from '@/application/modules/color/models/color.model';
+
 export class CreateColorsTables1737807284376 implements MigrationInterface {
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.createTable(
@@ -16,6 +18,11 @@ export class CreateColorsTables1737807284376 implements MigrationInterface {
                     }),
                     new TableColumn({
                         name: 'name',
+                        type: 'varchar',
+                        isNullable: false,
+                    }),
+                    new TableColumn({
+                        name: 'hex',
                         type: 'varchar',
                         isNullable: false,
                     }),
@@ -99,25 +106,25 @@ export class CreateColorsTables1737807284376 implements MigrationInterface {
         await queryRunner.manager
             .createQueryBuilder()
             .insert()
-            .into('colors')
+            .into(Color)
             .values([
-                { name: 'Pastel Pink' },
-                { name: 'Black' },
-                { name: 'White' },
-                { name: 'Red' },
-                { name: 'Blue' },
-                { name: 'Beige' },
-                { name: 'Olive Green' },
-                { name: 'Orange' },
-                { name: 'Green' },
-                { name: 'Deep Red' },
-                { name: 'Lavender' },
-                { name: 'Sky Blue' },
-                { name: 'Violet' },
-                { name: 'Mustard' },
-                { name: 'Gray' },
-                { name: 'Brown' },
-                { name: 'Other' },
+                { name: 'Pastel Pink', hex: '#FFD1DC' },
+                { name: 'Black', hex: '#1E1E1E' },
+                { name: 'White', hex: '#FFFFFF' },
+                { name: 'Red', hex: '#FF0000' },
+                { name: 'Blue', hex: '#0000FF' },
+                { name: 'Beige', hex: '#F5F5DC' },
+                { name: 'Olive Green', hex: '#808000' },
+                { name: 'Orange', hex: '#FFC045' },
+                { name: 'Green', hex: '#008000' },
+                { name: 'Deep Red', hex: '#D50505' },
+                { name: 'Lavender', hex: '#E6E6FA' },
+                { name: 'Sky Blue', hex: '#87CEEB' },
+                { name: 'Violet', hex: '#8F00FF' },
+                { name: 'Mustard', hex: '#FFDB58' },
+                { name: 'Gray', hex: '#808080' },
+                { name: 'Brown', hex: '#D2691E' },
+                { name: 'Other', hex: '#F2F2F2' },
             ])
             .execute();
     }
