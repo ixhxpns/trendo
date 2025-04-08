@@ -21,7 +21,8 @@ build:
 
     # (Optional) .env for server_app
     - echo "${ENV_FILE}" > ./server_app/.env
-  
+    - cat ./server_app/.env  # <-- debug to see what's actually there
+
   script:
     # Build & push image: domain + repository path
     - echo "Building image for ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:latest"
