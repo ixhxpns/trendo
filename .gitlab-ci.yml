@@ -17,10 +17,20 @@ build:
   before_script:
     # Install AWS CLI
     - apk add --no-cache aws-cli
-    # Set up AWS credentials
-    - aws configure set aws_access_key_id ${AWS_ACCESS_KEY_ID}
-    - aws configure set aws_secret_access_key ${AWS_SECRET_ACCESS_KEY}
-    - aws configure set region ${AWS_DEFAULT_REGION}
+    # Create AWS credentials file
+    - mkdir -p ~/.aws
+    - |
+      cat > ~/.aws/credentials << EOF
+      [default]
+      aws_access_key_id = ${AWS_ACCESS_KEY_ID}
+      aws_secret_access_key = ${AWS_SECRET_ACCESS_KEY}
+      EOF
+    - |
+      cat > ~/.aws/config << EOF
+      [default]
+      region = ${AWS_DEFAULT_REGION}
+      output = json
+      EOF
     # Login to ECR
     - aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --username AWS --password-stdin ${AWS_ECR_REGISTRY}
     # Create .env file
@@ -37,9 +47,20 @@ deploy:
   stage: deploy
   before_script:
     - apk add --no-cache aws-cli
-    - aws configure set aws_access_key_id ${AWS_ACCESS_KEY_ID}
-    - aws configure set aws_secret_access_key ${AWS_SECRET_ACCESS_KEY}
-    - aws configure set region ${AWS_DEFAULT_REGION}
+    # Create AWS credentials file
+    - mkdir -p ~/.aws
+    - |
+      cat > ~/.aws/credentials << EOF
+      [default]
+      aws_access_key_id = ${AWS_ACCESS_KEY_ID}
+      aws_secret_access_key = ${AWS_SECRET_ACCESS_KEY}
+      EOF
+    - |
+      cat > ~/.aws/config << EOF
+      [default]
+      region = ${AWS_DEFAULT_REGION}
+      output = json
+      EOF
   
   script:
     # Update ECS service with new deployment
