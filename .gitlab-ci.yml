@@ -1,0 +1,35 @@
+variables:
+  AWS_DEFAULT_REGION: us-east-1  # Change to your region
+
+stages:
+  # - test
+  - build
+  - deploy
+
+# test:
+#   stage: test
+#   image: python:3.9
+#   script:
+#     - pip install -r requirements.txt
+#     - python -m pytest
+
+build:
+  stage: build
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - docker build -t fashion-ai .
+    - docker tag fashion-ai:latest $AWS_ECR_REGISTRY/fashion-ai:latest
+    - aws ecr get-login-password | docker login --username AWS --password-stdin $AWS_ECR_REGISTRY
+    - docker push $AWS_ECR_REGISTRY/fashion-ai:latest
+
+deploy:
+  stage: deploy
+  image: 
+    name: amazon/aws-cli
+    entrypoint: [""]
+  script:
+    - aws ecs update-service --cluster fashion-ai-cluster --service fashion-ai-service --force-new-deployment
+  only:
+    - main
