@@ -18,4 +18,4 @@ COPY streamlit ./streamlit
 EXPOSE 8000 8501
 
 # Start both services
-CMD ["sh", "-c", "cd server_app && uvicorn main:app --host 0.0.0.0 --port 8000 & cd ../streamlit && streamlit run main.py --server.port 8501 --server.address 0.0.0.0"]
+CMD ["sh", "-c", "cd server_app && uvicorn main:app --host 0.0.0.0 --port 8000"]
