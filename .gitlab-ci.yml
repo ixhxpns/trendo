@@ -16,21 +16,32 @@ build:
   stage: build
   before_script:
     # Install AWS CLI
-    - apk add --no-cache aws-cli
-    # Configure AWS credentials using environment variables
-    - export AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
-    - export AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
-    - export AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION}
-    # Login to ECR with explicit region
-    - aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --username AWS --password-stdin ${AWS_ECR_REGISTRY}
+    - apk add --no-cache aws-cli curl
+    
+    # Debug info
+    - echo "AWS Region: ${AWS_DEFAULT_REGION}"
+    - echo "ECR Registry: ${AWS_ECR_REGISTRY}"
+    
+    # Create AWS config directory
+    - mkdir -p ~/.aws
+    
+    # Create AWS credentials file
+    - |
+      echo "[default]
+      aws_access_key_id = ${AWS_ACCESS_KEY_ID}
+      aws_secret_access_key = ${AWS_SECRET_ACCESS_KEY}
+      region = ${AWS_DEFAULT_REGION}" > ~/.aws/credentials
+    
+    # Login to ECR
+    - aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin ${AWS_ECR_REGISTRY}
+    
     # Create .env file
     - echo "$ENV_FILE" > ./server_app/.env
   
   script:
-    # Build and push Docker image with explicit tags
-    - echo "Building image for ${AWS_ECR_REGISTRY}/${ECR_REPOSITORY}:latest"
-    - docker build -t ${AWS_ECR_REGISTRY}/${ECR_REPOSITORY}:latest .
-    - docker push ${AWS_ECR_REGISTRY}/${ECR_REPOSITORY}:latest
+    # Build and push Docker image
+    - docker build -t ${AWS_ECR_REGISTRY}:latest .
+    - docker push ${AWS_ECR_REGISTRY}:latest
   only:
     - develop
 
@@ -38,9 +49,12 @@ deploy:
   stage: deploy
   before_script:
     - apk add --no-cache aws-cli
-    - export AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
-    - export AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
-    - export AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION}
+    - mkdir -p ~/.aws
+    - |
+      echo "[default]
+      aws_access_key_id = ${AWS_ACCESS_KEY_ID}
+      aws_secret_access_key = ${AWS_SECRET_ACCESS_KEY}
+      region = ${AWS_DEFAULT_REGION}" > ~/.aws/credentials
   
   script:
     - aws ecs update-service --cluster fashion-ai-cluster --service fashion-ai-service --force-new-deployment
