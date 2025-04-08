@@ -15,7 +15,7 @@ COPY server_app/.env server_app/.env
 WORKDIR /app/server_app
 
 # Expose ports for FastAPI & Streamlit
-EXPOSE 8000 8501
+EXPOSE 8000
 
 # Start service
-CMD ["sh", "-c", "export $(cat server_app/.env | xargs) && uvicorn main:app --host 127.0.0.1 --port 8000 --reload"]
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port 8000 --reload"]
