@@ -12,6 +12,8 @@ RUN pip install --no-cache-dir -r server_app/requirements.txt
 COPY server_app ./server_app
 COPY server_app/.env server_app/.env
 
+WORKDIR /app/server_app
+
 # Expose ports for FastAPI & Streamlit
 EXPOSE 8000 8501
 
