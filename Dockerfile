@@ -16,5 +16,4 @@ COPY server_app/.env server_app/.env
 EXPOSE 8000 8501
 
 # Start service
-CMD ["sh", "-c", "export $(cat server_app/.env | xargs) && uvicorn server_app.main:app --host 0.0.0.0 --port 8000
-"]
+CMD ["sh", "-c", "export $(cat server_app/.env | xargs) && uvicorn server_app.main:app --host 0.0.0.0 --port 8000"]
