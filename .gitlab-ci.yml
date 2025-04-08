@@ -8,8 +8,6 @@ variables:
   DOCKER_TLS_CERTDIR: "/certs"
   
   # Define or override in GitLab → Settings → CI/CD → Variables
-  AWS_DEFAULT_REGION: "us-east-1"
-  ECR_REPOSITORY: "fashion-ai"
   IMAGE_TAG: "${CI_COMMIT_SHA}"
 
 stages:
@@ -26,6 +24,7 @@ build:
     - echo "AWS_ACCESS_KEY_ID $AWS_ACCESS_KEY_ID"
     - echo "AWS_SECRET_ACCESS_KEY $AWS_SECRET_ACCESS_KEY"
     - echo "AWS_DEFAULT_REGION $AWS_DEFAULT_REGION"
+    - echo "AWS_ECR_REGISTRY $AWS_ECR_REGISTRY"
 
     # Login to ECR (note quotes around region to avoid YAML parsing issues)
     - aws ecr get-login-password --region "$AWS_DEFAULT_REGION" | docker login \
@@ -36,9 +35,9 @@ build:
   
   script:
     # Build and push Docker image
-    - echo "Building image for $AWS_ECR_REGISTRY/$ECR_REPOSITORY:latest"
-    - docker build -t "$AWS_ECR_REGISTRY/$ECR_REPOSITORY:latest" .
-    - docker push "$AWS_ECR_REGISTRY/$ECR_REPOSITORY:latest"
+    - echo "Building image for $AWS_ECR_REGISTRY:latest"
+    - docker build -t "$AWS_ECR_REGISTRY:latest" .
+    - docker push "$AWS_ECR_REGISTRY:latest"
   only:
     - develop
 
