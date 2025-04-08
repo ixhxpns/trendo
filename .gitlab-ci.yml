@@ -1,9 +1,15 @@
+# .gitlab-ci.yml
+
+# Use Docker image that has the docker CLI installed
 image: docker:20.10.16
 
 variables:
+  # Docker in Docker
   DOCKER_TLS_CERTDIR: "/certs"
+  # (Optional) Hardcode the region here, or define in GitLab CI Variables
+  AWS_DEFAULT_REGION: "us-east-1"
   ECR_REPOSITORY: "fashion-ai"
-  IMAGE_TAG: ${CI_COMMIT_SHA}
+  IMAGE_TAG: "${CI_COMMIT_SHA}"
 
 services:
   - docker:20.10.16-dind
@@ -16,47 +22,50 @@ build:
   stage: build
   before_script:
     # Install AWS CLI
-    - apk add --no-cache aws-cli curl
-    
-    # Debug info
-    - echo "AWS Region: ${AWS_DEFAULT_REGION}"
-    - echo "ECR Registry: ${AWS_ECR_REGISTRY}"
-    
-    # Create AWS config directory
-    - mkdir -p ~/.aws
-    
-    # Create AWS credentials file
-    - |
-      echo "[default]
-      aws_access_key_id = ${AWS_ACCESS_KEY_ID}
-      aws_secret_access_key = ${AWS_SECRET_ACCESS_KEY}
-      region = ${AWS_DEFAULT_REGION}" > ~/.aws/credentials
-    
+    - apk add --no-cache aws-cli
+
+    # Debug: print out region to confirm it's not empty
+    - echo "AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID"
+    - echo "AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY"
+    - echo "AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION"
+
     # Login to ECR
-    - aws ecr get-login-password --region us-east-2 | docker login --username AWS --password-stdin ${AWS_ECR_REGISTRY}
-    
-    # Create .env file
+    - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" \
+      | docker login --username AWS --password-stdin "${AWS_ECR_REGISTRY}"
+
+    # Create .env (if needed for your server_app)
     - echo "$ENV_FILE" > ./server_app/.env
   
   script:
-    # Build and push Docker image
-    - docker build -t ${AWS_ECR_REGISTRY}:latest .
-    - docker push ${AWS_ECR_REGISTRY}:latest
+    # Build & push Docker image
+    - echo "Building image for ${AWS_ECR_REGISTRY}/${ECR_REPOSITORY}:latest"
+    - docker build -t "${AWS_ECR_REGISTRY}/${ECR_REPOSITORY}:latest" .
+    - docker push "${AWS_ECR_REGISTRY}/${ECR_REPOSITORY}:latest"
+
   only:
     - develop
 
 deploy:
   stage: deploy
   before_script:
+    # Install AWS CLI
     - apk add --no-cache aws-cli
-    - mkdir -p ~/.aws
-    - |
-      echo "[default]
-      aws_access_key_id = ${AWS_ACCESS_KEY_ID}
-      aws_secret_access_key = ${AWS_SECRET_ACCESS_KEY}
-      region = ${AWS_DEFAULT_REGION}" > ~/.aws/credentials
-  
+
+    # Debug: print out region again
+    - echo "AWS_ACCESS_KEY_ID: $AWS_ACCESS_KEY_ID"
+    - echo "AWS_SECRET_ACCESS_KEY: $AWS_SECRET_ACCESS_KEY"
+    - echo "AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION"
+
+    # (Optional) Login to ECR again if needed
+    - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" \
+      | docker login --username AWS --password-stdin "${AWS_ECR_REGISTRY}"
+
   script:
-    - aws ecs update-service --cluster fashion-ai-cluster --service fashion-ai-service --force-new-deployment
+    # Force a new deployment on ECS
+    - aws ecs update-service \
+        --cluster fashion-ai-cluster \
+        --service fashion-ai-service \
+        --force-new-deployment
+
   only:
     - develop
