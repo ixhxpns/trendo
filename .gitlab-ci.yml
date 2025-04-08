@@ -4,10 +4,7 @@ services:
   - docker:20.10.16-dind
 
 variables:
-  # Docker-in-Docker TLS
   DOCKER_TLS_CERTDIR: "/certs"
-
-  # Optional image tag from commit SHA
   IMAGE_TAG: "${CI_COMMIT_SHA}"
 
 stages:
@@ -17,7 +14,6 @@ stages:
 build:
   stage: build
   before_script:
-    # Install AWS CLI
     - apk add --no-cache aws-cli
 
     # Debug: Show that environment variables are set
@@ -30,7 +26,7 @@ build:
     # Login to ECR using domain only (no slash)
     - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
 
-    # (Optional) If your server_app needs an .env file
+    # (Optional) .env for server_app
     - echo "${ENV_FILE}" > ./server_app/.env
   
   script:
@@ -46,17 +42,12 @@ deploy:
   stage: deploy
   before_script:
     - apk add --no-cache aws-cli
-
-    # Re-confirm region (and re-login if needed)
     - echo "AWS_DEFAULT_REGION ${AWS_DEFAULT_REGION}"
     - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
 
   script:
-    # Force new ECS deployment
-    - aws ecs update-service \
-        --cluster fashion-ai-cluster \
-        --service fashion-ai-service \
-        --force-new-deployment
+    # Force new ECS deployment (single line, no backslashes)
+    - aws ecs update-service --cluster fashion-ai-cluster --service fashion-ai-service --force-new-deployment
 
   only:
     - develop
