@@ -1,12 +1,21 @@
-FROM python:3.9-slim
+FROM python:3.10-slim
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+# Copy requirements files
+COPY server_app/requirements.txt ./server_app/
+COPY streamlit/requirements.txt ./streamlit/
 
-COPY . .
+# Install dependencies
+RUN pip install --no-cache-dir -r server_app/requirements.txt
+RUN pip install --no-cache-dir -r streamlit/requirements.txt
 
-EXPOSE 8000
+# Copy application code
+COPY server_app ./server_app
+COPY streamlit ./streamlit
 
-CMD ["python", "app.py"]
+# Expose ports
+EXPOSE 8000 8501
+
+# Start both services
+CMD ["sh", "-c", "cd server_app && uvicorn main:app --host 0.0.0.0 --port 8000 & cd ../streamlit && streamlit run main.py --server.port 8501 --server.address 0.0.0.0"]
