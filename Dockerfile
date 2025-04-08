@@ -18,4 +18,4 @@ WORKDIR /app/server_app
 EXPOSE 8000 8501
 
 # Start service
-CMD ["sh", "-c", "export $(cat server_app/.env | xargs) && uvicorn server_app.main:app --host 0.0.0.0 --port 8000 --reload"]
+CMD ["sh", "-c", "export $(cat server_app/.env | xargs) && uvicorn main:app --host 127.0.0.1 --port 8000 --reload"]
