@@ -7,8 +7,6 @@ variables:
   # Docker-in-Docker TLS
   DOCKER_TLS_CERTDIR: "/certs"
 
-
-
   # Optional image tag from commit SHA
   IMAGE_TAG: "${CI_COMMIT_SHA}"
 
@@ -23,11 +21,11 @@ build:
     - apk add --no-cache aws-cli
 
     # Debug: Show that environment variables are set
-    - echo "AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}"
-    - echo "AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}"
-    - echo "AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}"
-    - echo "AWS_ECR_DOMAIN: ${AWS_ECR_DOMAIN}"
-    - echo "AWS_ECR_REPOSITORY: ${AWS_ECR_REPOSITORY}"
+    - echo "AWS_ACCESS_KEY_ID ${AWS_ACCESS_KEY_ID}"
+    - echo "AWS_SECRET_ACCESS_KEY ${AWS_SECRET_ACCESS_KEY}"
+    - echo "AWS_DEFAULT_REGION ${AWS_DEFAULT_REGION}"
+    - echo "AWS_ECR_DOMAIN ${AWS_ECR_DOMAIN}"
+    - echo "AWS_ECR_REPOSITORY ${AWS_ECR_REPOSITORY}"
 
     # Login to ECR using domain only (no slash)
     - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login \
@@ -51,7 +49,7 @@ deploy:
     - apk add --no-cache aws-cli
 
     # Re-confirm region (and re-login if needed)
-    - echo "AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION}"
+    - echo "AWS_DEFAULT_REGION ${AWS_DEFAULT_REGION}"
     - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login \
         --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
 
