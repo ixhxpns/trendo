@@ -17,17 +17,18 @@ build:
   before_script:
     # Install AWS CLI
     - apk add --no-cache aws-cli
-    # Configure AWS credentials using environment variables directly
+    # Configure AWS credentials using environment variables
     - export AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
     - export AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
     - export AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION}
-    # Login to ECR using environment variables
-    - aws ecr get-login-password | docker login --username AWS --password-stdin ${AWS_ECR_REGISTRY}
+    # Login to ECR with explicit region
+    - aws ecr get-login-password --region ${AWS_DEFAULT_REGION} | docker login --username AWS --password-stdin ${AWS_ECR_REGISTRY}
     # Create .env file
     - echo "$ENV_FILE" > ./server_app/.env
   
   script:
-    # Build and push Docker image
+    # Build and push Docker image with explicit tags
+    - echo "Building image for ${AWS_ECR_REGISTRY}/${ECR_REPOSITORY}:latest"
     - docker build -t ${AWS_ECR_REGISTRY}/${ECR_REPOSITORY}:latest .
     - docker push ${AWS_ECR_REGISTRY}/${ECR_REPOSITORY}:latest
   only:
@@ -36,15 +37,12 @@ build:
 deploy:
   stage: deploy
   before_script:
-    # Install AWS CLI
     - apk add --no-cache aws-cli
-    # Configure AWS credentials using environment variables directly
     - export AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
     - export AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
     - export AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION}
   
   script:
-    # Update ECS service with new deployment
     - aws ecs update-service --cluster fashion-ai-cluster --service fashion-ai-service --force-new-deployment
   only:
     - develop
