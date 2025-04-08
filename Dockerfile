@@ -4,15 +4,13 @@ WORKDIR /app
 
 # Copy requirements
 COPY server_app/requirements.txt ./server_app/
-COPY streamlit/requirements.txt ./streamlit/
 
 # Install dependencies
 RUN pip install --no-cache-dir -r server_app/requirements.txt
-RUN pip install --no-cache-dir -r streamlit/requirements.txt
 
 # Copy source code
 COPY server_app ./server_app
-COPY streamlit ./streamlit
+COPY server_app/.env server_app/.env
 
 # Expose ports for FastAPI & Streamlit
 EXPOSE 8000 8501
