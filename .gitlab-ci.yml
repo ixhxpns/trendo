@@ -20,8 +20,7 @@ build:
     - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
 
     # (Optional) .env for server_app
-    - echo "${ENV_FILE}" > ./server_app/.env
-    - cat ./server_app/.env  # <-- debug to see what's actually there
+    - cp "$ENV_FILE" ./server_app/.env
 
   script:
     # Build & push image: domain + repository path
