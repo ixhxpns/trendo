@@ -15,15 +15,10 @@ build:
   stage: build
   before_script:
     - apk add --no-cache aws-cli
-
-    # Login to ECR using domain only (no slash)
     - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
-
-    # (Optional) .env for server_app
     - cp "$ENV_FILE" ./server_app/.env
 
   script:
-    # Build & push image: domain + repository path
     - echo "Building image for ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:latest"
     - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:latest" .
     - docker push "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:latest"
@@ -38,7 +33,6 @@ deploy:
     - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
 
   script:
-    # Force new ECS deployment (single line, no backslashes)
     - aws ecs update-service --cluster fashion-ai-cluster --service fashion-ai-service --force-new-deployment
 
   only:
