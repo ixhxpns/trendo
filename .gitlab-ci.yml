@@ -85,6 +85,7 @@ build_app:
       - tsconfig.json
       - docker-compose.yml
       - Dockerfile
+      - yarn.lock
     expire_in: 1 day
   dependencies:
     - prepare_config_dev
