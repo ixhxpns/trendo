@@ -101,7 +101,7 @@ build_push_image_dev:
     # If needed, copy the appropriate environment file (or use the one built in artifacts)
     - cp ${ENV_DEV} .env
   script:
-    - echo "Building Docker image for DEV: ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:${DEV_TAG}"
+    - echo "Building Docker image for DEV ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:${DEV_TAG}"
     - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:${DEV_TAG}" .
     - echo "Pushing Docker image to AWS ECR for DEV..."
     - docker push "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:${DEV_TAG}"
@@ -125,7 +125,7 @@ build_push_image_prod:
     # If needed, copy the appropriate production environment configuration:
     - cp ${ENV_PROD} .env
   script:
-    - echo "Building Docker image for PROD: ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:${PRODUCTION_TAG}"
+    - echo "Building Docker image for PROD ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:${PRODUCTION_TAG}"
     - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:${PRODUCTION_TAG}" .
     - echo "Pushing Docker image to AWS ECR for PROD..."
     - docker push "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:${PRODUCTION_TAG}"
