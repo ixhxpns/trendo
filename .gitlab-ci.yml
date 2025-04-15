@@ -3,7 +3,7 @@ image: docker:latest
 variables:
   ECR_REPOSITORY: $ECR_REPOSITORY
   IMAGE_TAG: "$CI_COMMIT_SHA"
-  AWS_REGION: $AWS_REGION
+  S3_REGION: $S3_REGION
   AWS_ACCOUNT_ID: $AWS_ACCOUNT_ID
 
 services:
@@ -44,7 +44,7 @@ build_docker_image:
     - echo "Copying environment file..."
     - cp ${ENV_FILE} .env
     - echo "Building Docker image..."
-    - docker build -t $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY:$IMAGE_TAG .
+    - docker build -t $AWS_ACCOUNT_ID.dkr.ecr.$S3_REGION.amazonaws.com/$ECR_REPOSITORY:$IMAGE_TAG .
   dependencies:
     - build_application
 
@@ -52,8 +52,8 @@ push_docker_image:
   stage: push_docker_image
   script:
     - echo "Logging in to Amazon ECR..."
-    - aws ecr get-login-password --region $AWS_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com
+    - aws ecr get-login-password --region $S3_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$S3_REGION.amazonaws.com
     - echo "Pushing Docker image to ECR..."
-    - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com/$ECR_REPOSITORY:$IMAGE_TAG
+    - docker push $AWS_ACCOUNT_ID.dkr.ecr.$S3_REGION.amazonaws.com/$ECR_REPOSITORY:$IMAGE_TAG
   dependencies:
     - build_docker_image

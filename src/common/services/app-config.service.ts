@@ -205,11 +205,11 @@ export class AppConfigService {
 
     get awsConfig() {
         return {
-            accessKeyId: this.getString('AWS_ACCESS_KEY_ID'),
-            secretAccessKey: this.getString('AWS_SECRET_ACCESS_KEY'),
-            region: this.getString('AWS_REGION'),
-            bucket: this.getString('AWS_BUCKET'),
-            endpoint: this.getString('AWS_ENDPOINT'),
+            accessKeyId: this.getString('S3_ACCESS_KEY_ID'),
+            secretAccessKey: this.getString('S3_SECRET_ACCESS_KEY'),
+            region: this.getString('S3_REGION'),
+            bucket: this.getString('S3_BUCKET'),
+            endpoint: this.getString('S3_ENDPOINT'),
         };
     }
 

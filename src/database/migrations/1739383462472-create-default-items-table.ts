@@ -74,8 +74,8 @@ export class CreateDefaultItemsTable1739383462472
             true,
         );
 
-        const endpoint = process.env.AWS_ENDPOINT ?? 'http://localhost:9000';
-        const bucket = process.env.AWS_BUCKET ?? 'my-bucket';
+        const endpoint = process.env.S3_ENDPOINT ?? 'http://localhost:9000';
+        const bucket = process.env.S3_BUCKET ?? 'my-bucket';
 
         await queryRunner.manager
             .createQueryBuilder()

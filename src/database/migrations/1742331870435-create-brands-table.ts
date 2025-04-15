@@ -161,8 +161,8 @@ export class CreateBrandPreferencesTable1742331870435
             name: 'Luxury',
         });
 
-        const endpoint = process.env.AWS_ENDPOINT ?? 'http://localhost:9000/';
-        const bucket = process.env.AWS_BUCKET ?? 'my-bucket';
+        const endpoint = process.env.S3_ENDPOINT ?? 'http://localhost:9000/';
+        const bucket = process.env.S3_BUCKET ?? 'my-bucket';
 
         await queryRunner.manager
             .createQueryBuilder()
