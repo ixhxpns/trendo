@@ -1,59 +1,137 @@
 stages:
-  - install_dependencies
-  - build_application
-  - build_docker_image
-  - push_docker_image
+  - install
+  - preparation
+  - build_app
+  - build_push_image
+
+variables:
+  IMAGE_NODE: node:18-alpine3.18
+  DOCKER_IMAGE: docker:20.10.16
+
+  PRODUCTION: /v\.[0-9]+\.[0-9]+\.[0-9]+$/
+  PRODUCTION_TAG: $CI_COMMIT_REF_SLUG
+  PRODUCTION_BRANCH: master
+
+  DEV_TAG: latest
+  DEV_BRANCH: develop
+
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
+      when: always
+    - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
+      when: always
 
 install_dependencies:
-  stage: install_dependencies
-  image: node:20-alpine
+  stage: install
+  image: $IMAGE_NODE
   script:
     - echo "Installing dependencies..."
-    - yarn install --production
+    - yarn install
   artifacts:
     paths:
       - node_modules/
-    expire_in: 1 hour
+    expire_in: 30 mins
 
-build_application:
-  stage: build_application
-  image: node:20-alpine
+prepare_config_dev:
+  stage: preparation
+  image: $IMAGE_NODE
   script:
-    - echo "Building the application..."
-    - yarn build
+    - echo "Setting up development configuration"
+    - cp ${ENV_DEV} .env
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
+  variables:
+    GIT_STRATEGY: none
   artifacts:
     paths:
-      - dist/
       - .env
-    expire_in: 1 day
+    expire_in: 30 mins
   dependencies:
     - install_dependencies
 
-build_docker_image:
-  stage: build_docker_image
-  image: docker:latest
-  services:
-    - docker:dind
+prepare_config_prod:
+  stage: preparation
+  image: $IMAGE_NODE
   script:
-    - echo "Copying environment file..."
-    - cp ${ENV_FILE} .env
-    - echo "Building Docker image..."
-    - docker build -t $AWS_ACCOUNT_ID.dkr.ecr.$S3_REGION.amazonaws.com/$ECR_REPOSITORY:$IMAGE_TAG .
+    - echo "Setting up production configuration"
+    - cp ${ENV_PROD} .env
+  rules:
+    - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
+  artifacts:
+    paths:
+      - .env
+    expire_in: 30 mins
+  variables:
+    GIT_STRATEGY: none
   dependencies:
-    - build_application
+    - install_dependencies
 
-push_docker_image:
-  stage: push_docker_image
-  image: docker:latest
-  services:
-    - docker:dind
+build_app:
+  stage: build_app
+  image: $IMAGE_NODE
   script:
-    - echo "Installing AWS CLI..."
-    - apk update && apk add --no-cache py3-pip
-    - pip3 install awscli --upgrade
-    - echo "Logging in to Amazon ECR..."
-    - aws ecr get-login-password --region $S3_REGION | docker login --username AWS --password-stdin $AWS_ACCOUNT_ID.dkr.ecr.$S3_REGION.amazonaws.com
-    - echo "Pushing Docker image to ECR..."
-    - docker push $AWS_ACCOUNT_ID.dkr.ecr.$S3_REGION.amazonaws.com/$ECR_REPOSITORY:$IMAGE_TAG
+    - echo "Building application..."
+    - yarn build
+  artifacts:
+    paths:
+      - .env
+      - node_modules/
+      - dist/
+      - package.json
+      - tsconfig.json
+      - docker-compose.yml
+      - Dockerfile
+    expire_in: 1 day
   dependencies:
-    - build_docker_image
+    - prepare_config_dev
+    - prepare_config_prod
+    - install_dependencies
+
+build_push_image_dev:
+  stage: build_push_image
+  image: $DOCKER_IMAGE
+  services:
+    - docker:20.10.16-dind
+  before_script:
+    - echo "Installing AWS CLI..."
+    - apk add --no-cache aws-cli
+    - echo "Logging in to AWS ECR..."
+    - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
+    # If needed, copy the appropriate environment file (or use the one built in artifacts)
+    - cp ${ENV_DEV} .env
+  script:
+    - echo "Building Docker image for DEV: ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:${DEV_TAG}"
+    - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:${DEV_TAG}" .
+    - echo "Pushing Docker image to AWS ECR for DEV..."
+    - docker push "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:${DEV_TAG}"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
+  variables:
+    GIT_STRATEGY: none
+  dependencies:
+    - build_app
+
+build_push_image_prod:
+  stage: build_push_image
+  image: $DOCKER_IMAGE
+  services:
+    - docker:20.10.16-dind
+  before_script:
+    - echo "Installing AWS CLI..."
+    - apk add --no-cache aws-cli
+    - echo "Logging in to AWS ECR..."
+    - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
+    # If needed, copy the appropriate production environment configuration:
+    - cp ${ENV_PROD} .env
+  script:
+    - echo "Building Docker image for PROD: ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:${PRODUCTION_TAG}"
+    - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:${PRODUCTION_TAG}" .
+    - echo "Pushing Docker image to AWS ECR for PROD..."
+    - docker push "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:${PRODUCTION_TAG}"
+  rules:
+    - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
+  variables:
+    GIT_STRATEGY: none
+  dependencies:
+    - build_app
