@@ -104,7 +104,7 @@ build_push_image_dev:
     # Ensure the dev environment file is ready
     - echo "$ENV_DEV" > .env
   script:
-    - echo "Building Docker image for DEV: ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest"
+    - echo "Building Docker image for DEV ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest"
     - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest" .
     - echo "Pushing Docker image to AWS ECR for DEV..."
     - docker push "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest"
@@ -128,7 +128,7 @@ build_push_image_prod:
     # Ensure the production environment file is ready
     - echo "$ENV_PROD" > .env
   script:
-    - echo "Building Docker image for PROD: ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_PROD}:latest"
+    - echo "Building Docker image for PROD ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_PROD}:latest"
     - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_PROD}:latest" .
     - echo "Pushing Docker image to AWS ECR for PROD..."
     - docker push "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_PROD}:latest"
