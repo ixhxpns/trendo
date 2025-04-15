@@ -3,6 +3,7 @@ stages:
   - preparation
   - build_app
   - build_push_image
+  - deploy
 
 variables:
   IMAGE_NODE: node:20-alpine
@@ -38,7 +39,8 @@ prepare_config_dev:
   image: $IMAGE_NODE
   script:
     - echo "Setting up development configuration"
-    - cp ${ENV_DEV} .env
+    # Write the content of ENV_DEV to .env (assumes ENV_DEV is a multiline variable)
+    - echo "$ENV_DEV" > .env
   rules:
     - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
   variables:
@@ -55,7 +57,8 @@ prepare_config_prod:
   image: $IMAGE_NODE
   script:
     - echo "Setting up production configuration"
-    - cp ${ENV_PROD} .env
+    # Write the content of ENV_PROD to .env
+    - echo "$ENV_PROD" > .env
   rules:
     - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
   artifacts:
@@ -98,10 +101,10 @@ build_push_image_dev:
     - apk add --no-cache aws-cli
     - echo "Logging in to AWS ECR..."
     - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
-    # If needed, copy the appropriate environment file (or use the one built in artifacts)
-    - cp ${ENV_DEV} .env
+    # Ensure the dev environment file is ready
+    - echo "$ENV_DEV" > .env
   script:
-    - echo "Building Docker image for DEV ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest"
+    - echo "Building Docker image for DEV: ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest"
     - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest" .
     - echo "Pushing Docker image to AWS ECR for DEV..."
     - docker push "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest"
@@ -122,10 +125,10 @@ build_push_image_prod:
     - apk add --no-cache aws-cli
     - echo "Logging in to AWS ECR..."
     - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
-    # If needed, copy the appropriate production environment configuration:
-    - cp ${ENV_PROD} .env
+    # Ensure the production environment file is ready
+    - echo "$ENV_PROD" > .env
   script:
-    - echo "Building Docker image for PROD ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_PROD}:latest"
+    - echo "Building Docker image for PROD: ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_PROD}:latest"
     - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_PROD}:latest" .
     - echo "Pushing Docker image to AWS ECR for PROD..."
     - docker push "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_PROD}:latest"
@@ -135,3 +138,43 @@ build_push_image_prod:
     GIT_STRATEGY: none
   dependencies:
     - build_app
+
+deploy_dev:
+  stage: deploy
+  image: $DOCKER_IMAGE
+  services:
+    - docker:20.10.16-dind
+  before_script:
+    - echo "Installing AWS CLI..."
+    - apk add --no-cache aws-cli
+    - echo "Logging in to AWS ECR..."
+    - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
+  script:
+    - echo "Deploying to development ECS cluster..."
+    - aws ecs update-service --cluster "${AWS_ECS_CLUSTER_DEV}" --service "${AWS_ECS_SERVICE_DEV}" --force-new-deployment
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
+  variables:
+    GIT_STRATEGY: none
+  dependencies:
+    - build_push_image_dev
+
+deploy_prod:
+  stage: deploy
+  image: $DOCKER_IMAGE
+  services:
+    - docker:20.10.16-dind
+  before_script:
+    - echo "Installing AWS CLI..."
+    - apk add --no-cache aws-cli
+    - echo "Logging in to AWS ECR..."
+    - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
+  script:
+    - echo "Deploying to production ECS cluster..."
+    - aws ecs update-service --cluster "${AWS_ECS_CLUSTER_PROD}" --service "${AWS_ECS_SERVICE_PROD}" --force-new-deployment
+  rules:
+    - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
+  variables:
+    GIT_STRATEGY: none
+  dependencies:
+    - build_push_image_prod
