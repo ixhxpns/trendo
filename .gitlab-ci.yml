@@ -33,7 +33,7 @@ deploy:
     - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
 
   script:
-    - aws ecs update-service --cluster fashion-ai-cluster --service fashion-ai-service --force-new-deployment
+    - aws ecs update-service --cluster fashion-app-backend-ecs-cluster --service fashion-app-backend-ai-service --force-new-deployment
 
   only:
     - develop
