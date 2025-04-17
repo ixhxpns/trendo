@@ -5,7 +5,9 @@ WORKDIR /app
 COPY package.json yarn.lock ./
 RUN yarn install --production
 
-COPY . /app
+COPY .env .env
+
+COPY . .
 
 EXPOSE 3000
 
