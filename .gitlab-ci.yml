@@ -81,6 +81,7 @@ build_app:
       - .env
       - node_modules/
       - dist/
+      - templates/
       - package.json
       - tsconfig.json
       - docker-compose.yml
