@@ -86,6 +86,7 @@ build_app:
       - docker-compose.yml
       - Dockerfile
       - yarn.lock
+      - src/certs/
     expire_in: 1 day
   dependencies:
     - prepare_config_dev
