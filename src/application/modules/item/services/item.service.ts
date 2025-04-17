@@ -36,10 +36,9 @@ export class ItemService {
 
     //TODO Uncomment this before AWS deploy
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    public async recognizeAi(file: Express.Multer.File) {
-        //const url = await this.fileService.uploadImage(file, 'items', user.id);
-        const url =
-            'https://www.universalstandard.com/cdn/shop/products/US20093L_LIGHT_BLUE_0007.jpg?v=1695482960&width=1000';
+    public async recognizeAi(file: Express.Multer.File, user: User) {
+        const url = await this.fileService.uploadImage(file, 'items', user.id);
+
         const aiApiUrl = this.config.aiApiConfig.recognitionUrl;
         const data = {
             url,
