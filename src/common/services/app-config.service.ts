@@ -1,3 +1,7 @@
+import { readFileSync } from 'fs';
+// eslint-disable-next-line unicorn/import-style
+import { join } from 'path';
+
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
@@ -83,6 +87,7 @@ export class AppConfigService {
         const migrations = [
             __dirname + '/../../database/migrations/*{.ts,.js}',
         ];
+        const isSslEnabled = this.getBoolean('DB_SSL');
 
         return {
             entities,
@@ -98,7 +103,14 @@ export class AppConfigService {
             password: this.getString('DB_PASSWORD'),
             database: this.getString('DB_DATABASE'),
             migrationsRun: true,
-            ssl: this.getBoolean('DB_SSL'),
+            ssl: isSslEnabled
+                ? {
+                      ca: readFileSync(
+                          join(__dirname, '../../certs/us-east-2-bundle.pem'),
+                      ).toString(),
+                      rejectUnauthorized: true,
+                  }
+                : false,
             logging: this.getBoolean('ENABLE_ORM_LOGS'),
             namingStrategy: new SnakeNamingStrategy(),
         };
