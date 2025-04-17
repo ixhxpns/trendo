@@ -8,6 +8,7 @@ RUN yarn install --production
 COPY .env .env
 
 COPY . .
+COPY src/certs/ dist/certs/
 
 EXPOSE 3000
 
