@@ -98,6 +98,7 @@ export class AppConfigService {
             password: this.getString('DB_PASSWORD'),
             database: this.getString('DB_DATABASE'),
             migrationsRun: true,
+            ssl: this.getBoolean('DB_SSL'),
             logging: this.getBoolean('ENABLE_ORM_LOGS'),
             namingStrategy: new SnakeNamingStrategy(),
         };
