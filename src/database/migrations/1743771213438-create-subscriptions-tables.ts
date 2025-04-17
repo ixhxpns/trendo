@@ -7,7 +7,7 @@ import {
     type QueryRunner,
 } from 'typeorm';
 
-import { Subscription } from '@/subscriptions/entities/subscription.model';
+import { Subscription } from '@/application/modules/subscription/models/subscription.model';
 
 export class CreateSubscriptionsTables1743771213438
     implements MigrationInterface
