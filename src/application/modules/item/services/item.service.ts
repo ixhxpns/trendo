@@ -34,8 +34,6 @@ export class ItemService {
         return res;
     }
 
-    //TODO Uncomment this before AWS deploy
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     public async recognizeAi(file: Express.Multer.File, user: User) {
         const url = await this.fileService.uploadImage(file, 'items', user.id);
 
