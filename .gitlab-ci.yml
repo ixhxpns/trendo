@@ -102,8 +102,7 @@ build_push_image_dev:
     - apk add --no-cache aws-cli
     - echo "Logging in to AWS ECR..."
     - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
-    # Ensure the dev environment file is ready
-    - echo "$ENV_DEV" > .env
+    - cp "$ENV_DEV" .env
   script:
     - echo "Building Docker image for DEV ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest"
     - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest" .
@@ -126,8 +125,7 @@ build_push_image_prod:
     - apk add --no-cache aws-cli
     - echo "Logging in to AWS ECR..."
     - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
-    # Ensure the production environment file is ready
-    - echo "$ENV_PROD" > .env
+    - cp "$ENV_PROD" .env
   script:
     - echo "Building Docker image for PROD ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_PROD}:latest"
     - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_PROD}:latest" .
