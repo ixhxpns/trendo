@@ -171,22 +171,20 @@ export class AppConfigService {
 
     get amqpConfig(): RabbitMQConfig {
         const secure = this.getBoolean('AMQP_SECURE') ? 'amqps' : 'amqp';
-
-        const credentials = `${this.getString('AMQP_USER')}:${this.getString(
-            'AMQP_PASS',
-        )}`;
-
+        const user = this.getString('AMQP_USER');
+        const pass = this.getString('AMQP_PASS');
         const host = this.getString('AMQP_HOST');
-
-        const vhost = this.getString('AMQP_VHOST');
+        const port = this.getNumber('AMQP_PORT');
+        const rawVhost = this.getString('AMQP_VHOST');
+        const vhost = encodeURIComponent(rawVhost); // "/" → "%2F"
 
         return {
-            uri: `${secure}://${credentials}@${host}/${vhost}`,
-            connectionInitOptions: { wait: false },
+            uri: `${secure}://${user}:${pass}@${host}:${port}/${vhost}`,
             exchanges: [
                 { name: RabbitExchanges.EVENTS, type: 'topic' },
                 { name: RabbitExchanges.REQUESTS, type: 'direct' },
             ],
+            connectionInitOptions: { wait: false },
             defaultRpcTimeout: 30_000,
         };
     }
