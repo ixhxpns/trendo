@@ -1,8 +1,14 @@
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
-import { Injectable } from '@nestjs/common';
+import {
+    Injectable,
+    Logger,
+    BadRequestException,
+    ServiceUnavailableException,
+} from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import type { Pagination, IPaginationMeta } from 'nestjs-typeorm-paginate';
 import { lastValueFrom } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 
 import { FileService } from '@/common/services/s3.service';
 import { AppConfigService } from '@/common/services/app-config.service';
@@ -19,6 +25,8 @@ import { RmqSubcategoryRequests } from '../../subcategory/enums/rmqs.enum';
 
 @Injectable()
 export class ItemService {
+    private readonly logger = new Logger(ItemService.name);
+
     constructor(
         private readonly http: HttpService,
         private readonly amqp: AmqpConnection,
@@ -35,23 +43,107 @@ export class ItemService {
     }
 
     public async recognizeAi(file: Express.Multer.File, user: User) {
-        const url = await this.fileService.uploadImage(file, 'items', user.id);
+        try {
+            if (!file) {
+                throw new BadRequestException('Image file is required');
+            }
 
-        const aiApiUrl = this.config.aiApiConfig.recognitionUrl;
-        const data = {
-            url,
-        };
-        const response = await lastValueFrom(this.http.post(aiApiUrl, data));
+            const url = await this.fileService.uploadImage(
+                file,
+                'items',
+                user.id,
+            );
 
-        const subcategory = await this.amqp.request<Subcategory>({
-            exchange: RabbitExchanges.REQUESTS,
-            routingKey: RmqSubcategoryRequests.GetOne,
-            payload: { name: response.data.message.subcategory },
-        });
+            const aiApiUrl = this.config.aiApiConfig.recognitionUrl;
 
-        const res = { ...response.data.message, url, subcategory };
+            if (!aiApiUrl) {
+                throw new ServiceUnavailableException(
+                    'AI service configuration is missing',
+                );
+            }
 
-        return res;
+            this.logger.debug(
+                `Sending recognition request to AI service: ${aiApiUrl}`,
+            );
+
+            const response = await lastValueFrom(
+                this.http
+                    .post(
+                        aiApiUrl,
+                        { url },
+                        {
+                            timeout: 30_000,
+                            headers: {
+                                // eslint-disable-next-line @typescript-eslint/naming-convention
+                                'Content-Type': 'application/json',
+                            },
+                        },
+                    )
+                    .pipe(
+                        catchError((error) => {
+                            this.logger.error(
+                                `AI recognition failed: ${error.message}`,
+                                error.stack,
+                            );
+
+                            if (error.response) {
+                                this.logger.error(
+                                    'AI service response:',
+                                    error.response.data,
+                                );
+                            }
+
+                            throw new ServiceUnavailableException(
+                                'Image recognition service is temporarily unavailable',
+                            );
+                        }),
+                    ),
+            );
+
+            if (!response.data?.message?.subcategory) {
+                throw new BadRequestException(
+                    'Invalid response from AI service',
+                );
+            }
+
+            const subcategory = await this.amqp
+                .request<Subcategory>({
+                    exchange: RabbitExchanges.REQUESTS,
+                    routingKey: RmqSubcategoryRequests.GetOne,
+                    payload: { name: response.data.message.subcategory },
+                })
+                .catch((error) => {
+                    this.logger.error(
+                        `Failed to get subcategory: ${error.message}`,
+                    );
+
+                    throw new BadRequestException(
+                        'Invalid subcategory from AI service',
+                    );
+                });
+
+            return {
+                ...response.data.message,
+                url,
+                subcategory,
+            };
+        } catch (error) {
+            this.logger.error(
+                `Recognition failed: ${error.message}`,
+                error.stack,
+            );
+
+            if (
+                error instanceof BadRequestException ||
+                error instanceof ServiceUnavailableException
+            ) {
+                throw error;
+            }
+
+            throw new ServiceUnavailableException(
+                'Unable to process image recognition request',
+            );
+        }
     }
 
     public async findAll(user: User): Promise<Item[]> {
