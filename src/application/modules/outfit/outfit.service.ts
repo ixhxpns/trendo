@@ -65,9 +65,17 @@ export class OutfitService {
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
 
         const message = response.data.message as IOutfit;
-        const ids = Object.values(message)
-            .map((item) => item.id)
-            .filter((itemId) => itemId);
+
+        const rawIds = Object.values(message).map((item) => item.id);
+
+        const ids = rawIds
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+            .map((itemId) => Number.parseInt(itemId, 10))
+            .filter((n): n is number => !Number.isNaN(n));
+
+        if (ids.length === 0) {
+            return [];
+        }
 
         const resItems = await this.amqp.request<Item[]>({
             exchange: RabbitExchanges.REQUESTS,
