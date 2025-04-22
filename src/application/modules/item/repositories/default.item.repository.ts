@@ -51,13 +51,17 @@ export class DefaultItemRepository {
             ...other,
             where,
             order,
+            relations: ['subcategory', 'colors'],
         };
 
         return paginate(this.repository, paginationOptions, findOptions);
     }
 
     findOneById(id: number): Promise<DefaultItem> {
-        return this.findOne({ where: { id }, relations: ['subcategory'] });
+        return this.findOne({
+            where: { id },
+            relations: ['subcategory', 'colors'],
+        });
     }
 
     findOne(options?: FindOneOptions<DefaultItem>): Promise<DefaultItem> {

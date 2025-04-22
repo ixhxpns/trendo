@@ -3,7 +3,7 @@ import type {
     FindOneOptions,
     FindOptionsWhere,
 } from 'typeorm';
-import { Between, LessThan, MoreThan, Repository } from 'typeorm';
+import { Between, In, LessThan, MoreThan, Repository } from 'typeorm';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
@@ -19,6 +19,7 @@ import type { UpdateItemDto } from '../dtos/update.item.dto';
 import type { CreateItemDto } from '../dtos/create.item.dto';
 import type { User } from '../../user/models/user.model';
 import type { Subcategory } from '../../subcategory/models/subcategory.model';
+import { Color } from '../../color/models/color.model';
 
 export interface IFindOptions<Item> extends FindManyOptions<Item> {
     where?: FindOptionsWhere<Item>;
@@ -34,6 +35,8 @@ export class ItemRepository {
         @InjectRepository(Item)
         public readonly repository: Repository<Item>,
         private readonly amqp: AmqpConnection,
+        @InjectRepository(Color)
+        public readonly colorsRepository: Repository<Color>,
     ) {}
 
     async getNotWearedStatistic(user: User) {
@@ -170,6 +173,13 @@ export class ItemRepository {
             } as Subcategory;
         }
 
+        if (updateItemDto.colorIds) {
+            const colors = await this.colorsRepository.findBy({
+                id: In(updateItemDto.colorIds),
+            });
+            item.colors = colors;
+        }
+
         return this.repository.save(item);
     }
 
@@ -186,12 +196,23 @@ export class ItemRepository {
     async createAndSave(options: CreateItemDto, user: User): Promise<Item> {
         const item = this.repository.create({
             ...options,
-            user,
+            user: { id: user.id },
             subcategory: { id: options.subcategoryId },
         });
-        await this.repository.save(item);
 
-        return item;
+        if (options.colorIds) {
+            const colors = await this.colorsRepository.findBy({
+                id: In(options.colorIds),
+            });
+            item.colors = colors;
+        }
+
+        const savedItem = await this.repository.save(item);
+
+        return this.findOne({
+            where: { id: savedItem.id },
+            relations: ['subcategory', 'colors'],
+        });
     }
 
     async save(item: Item): Promise<Item> {

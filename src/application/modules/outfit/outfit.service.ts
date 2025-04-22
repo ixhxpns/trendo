@@ -55,6 +55,8 @@ export class OutfitService {
         const aiApiUrl = this.config.aiApiConfig.recommendationUrl;
         const data = {
             event: occasion.name,
+            //TODO: Here should be 'simple' or 'advanced'based on user subscription (advanced for subscribed)
+            mods_case: 'advanced',
             sex: user.gender || 'man',
             items,
             color_of_eyes: user.eyeColor,
@@ -63,15 +65,14 @@ export class OutfitService {
         };
 
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
+        const outfitJson = String(response.data.message.outfit_obj);
 
-        const message = response.data.message as IOutfit;
+        const outfitItems: IOutfit = JSON.parse(outfitJson);
+        const outfitUrl = response.data.message.url_image as string;
 
-        const rawIds = Object.values(message).map((item) => item.id);
-
-        const ids = rawIds
-            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-            .map((itemId) => Number.parseInt(itemId, 10))
-            .filter((n): n is number => !Number.isNaN(n));
+        const ids = Object.values(outfitItems)
+            .map((item) => Number.parseInt(String(item.id), 10))
+            .filter((n) => !Number.isNaN(n));
 
         if (ids.length === 0) {
             return [];
@@ -83,7 +84,7 @@ export class OutfitService {
             payload: { ids, user },
         });
 
-        return resItems;
+        return { items: resItems, outfitUrl };
     }
 
     async create(options: CreateOutfitDto, user: User): Promise<Outfit> {

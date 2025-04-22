@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import {
+    IsArray,
     IsEnum,
     IsInt,
     IsNotEmpty,
@@ -8,7 +9,6 @@ import {
     MaxLength,
 } from 'class-validator';
 
-import { Colors } from '../../color/enums/colors.enum';
 import { Patterns } from '../../patterns/enums/patterns.enum';
 
 export class CreateItemDto {
@@ -17,9 +17,23 @@ export class CreateItemDto {
     @MaxLength(255)
     name: string;
 
+    @IsArray()
     @IsNotEmpty()
-    @IsEnum(Colors, { message: 'Wrong color value ' })
-    color: string;
+    @Transform(({ value }) => {
+        if (Array.isArray(value)) {
+            return value.map((v) => Number(v)).filter((n) => !Number.isNaN(n));
+        }
+
+        if (typeof value === 'string') {
+            return value
+                .split(',')
+                .map((v) => Number(v.trim()))
+                .filter((n) => !Number.isNaN(n));
+        }
+
+        return [];
+    })
+    colorIds: number[];
 
     @IsNotEmpty()
     @IsEnum(Patterns, { message: 'Wrong pattern value ' })

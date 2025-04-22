@@ -28,6 +28,7 @@ import { Item } from './models/item.model';
 import { CreateItemDto } from './dtos/create.item.dto';
 import { DefaultItemService } from './services/default.item.service';
 import { DefaultItem } from './models/default.item.model';
+import { CreateItemFromDefaultDto } from './dtos/create.item.from.default.dto';
 
 @ApiTags('Item')
 @Controller('item')
@@ -96,6 +97,19 @@ export class ItemController {
         @Param('id', ParseIntPipe) id: number,
     ): Promise<Item> {
         return this.defaultItemService.saveToWardrobe(id, user);
+    }
+
+    @Post('defaultArray')
+    @ApiOkResponse({ type: Item })
+    @HttpCode(HttpStatus.OK)
+    public saveDefaultAsItemArray(
+        @Body() createOutfitDto: CreateItemFromDefaultDto,
+        @HttpUser() user: User,
+    ): Promise<Item[]> {
+        return this.defaultItemService.saveToWardrobeArray(
+            createOutfitDto.defaultItemIds,
+            user,
+        );
     }
 
     @Post()

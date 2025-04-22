@@ -5,6 +5,8 @@ import {
     PutObjectCommand,
     S3Client,
 } from '@aws-sdk/client-s3';
+import type { Sharp } from 'sharp';
+import sharp from 'sharp';
 
 import { AppConfigService } from './app-config.service';
 
@@ -33,12 +35,22 @@ export class FileService {
         folder: string,
         userId: number,
     ): Promise<string> {
+        const transformer: Sharp = sharp(file.buffer)
+            .resize(512, 512, {
+                fit: 'inside',
+                withoutEnlargement: true,
+            })
+            .flatten({ background: { r: 255, g: 255, b: 255 } })
+            .jpeg({ quality: 80 });
+
+        const resizedBuffer = await transformer.toBuffer();
+
         const fileKey = `users/${userId}/${folder}/${Date.now()}_${
             file.originalname
         }`;
         const fileUrl = await this.uploadFile(
             fileKey,
-            file.buffer,
+            resizedBuffer,
             file.mimetype,
         );
 

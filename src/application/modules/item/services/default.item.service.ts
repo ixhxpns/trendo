@@ -18,12 +18,23 @@ export class DefaultItemService {
         private readonly itemRepostitory: ItemRepository,
     ) {}
 
+    public async saveToWardrobeArray(
+        ids: number[],
+        user: User,
+    ): Promise<Item[]> {
+        const items = await Promise.all(
+            ids.map((id) => this.saveToWardrobe(id, user)),
+        );
+
+        return items;
+    }
+
     public async saveToWardrobe(id: number, user: User): Promise<Item> {
         const defaultItem = await this.findOneById(id);
 
         const itemDto: CreateItemDto = {
             name: defaultItem.name,
-            color: defaultItem.color,
+            colorIds: defaultItem.colors.map((c) => c.id),
             pattern: defaultItem.pattern,
             brand: defaultItem.brand,
             image: defaultItem.image,
