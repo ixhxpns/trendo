@@ -1,4 +1,6 @@
 import { Injectable } from '@nestjs/common';
+import { HttpService } from '@nestjs/axios';
+import { firstValueFrom } from 'rxjs';
 import type { PutObjectCommandInput } from '@aws-sdk/client-s3';
 import {
     DeleteObjectCommand,
@@ -16,7 +18,10 @@ export class FileService {
 
     public readonly bucket: string;
 
-    constructor(private readonly config: AppConfigService) {
+    constructor(
+        private readonly config: AppConfigService,
+        private readonly http: HttpService,
+    ) {
         this.s3 = new S3Client({
             credentials: {
                 accessKeyId: this.config.awsConfig.accessKeyId,
@@ -30,12 +35,27 @@ export class FileService {
         this.bucket = this.config.awsConfig.bucket;
     }
 
+    async downloadImageFromUrl(imageUrl: string): Promise<Buffer> {
+        const response = await firstValueFrom(
+            this.http.get(imageUrl, {
+                responseType: 'arraybuffer',
+            }),
+        );
+
+        return Buffer.from(response.data as ArrayBuffer);
+    }
+
     async uploadImage(
-        file: Express.Multer.File,
+        input: Express.Multer.File | Buffer,
         folder: string,
         userId: number,
+        filename?: string,
     ): Promise<string> {
-        const transformer: Sharp = sharp(file.buffer)
+        const buffer = Buffer.isBuffer(input) ? input : input.buffer;
+        const mimetype = Buffer.isBuffer(input) ? 'image/jpeg' : input.mimetype;
+        const originalname = filename || `image_${Date.now()}.jpg`;
+
+        const transformer: Sharp = sharp(buffer)
             .resize(512, 512, {
                 fit: 'inside',
                 withoutEnlargement: true,
@@ -45,14 +65,8 @@ export class FileService {
 
         const resizedBuffer = await transformer.toBuffer();
 
-        const fileKey = `users/${userId}/${folder}/${Date.now()}_${
-            file.originalname
-        }`;
-        const fileUrl = await this.uploadFile(
-            fileKey,
-            resizedBuffer,
-            file.mimetype,
-        );
+        const fileKey = `users/${userId}/${folder}/${Date.now()}_${originalname}`;
+        const fileUrl = await this.uploadFile(fileKey, resizedBuffer, mimetype);
 
         return fileUrl;
     }

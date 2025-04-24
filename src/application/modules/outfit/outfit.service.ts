@@ -1,12 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
 import { lastValueFrom } from 'rxjs';
 import { HttpService } from '@nestjs/axios';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
 import { RabbitExchanges } from '@/common';
 import { AppConfigService } from '@/common/services/app-config.service';
+import { FileService } from '@/common/services/s3.service';
 
-import type { User } from '../user/models/user.model';
+import { User } from '../user/models/user.model';
 import { RmqItemRequests } from '../item/enums/rmqs.enum';
 import type { Item } from '../item/models/item.model';
 import type { Occasion } from '../occasion/models/occasion.model';
@@ -37,6 +40,10 @@ export class OutfitService {
         private readonly http: HttpService,
         private readonly amqp: AmqpConnection,
         private readonly config: AppConfigService,
+        private readonly fileService: FileService,
+
+        @InjectRepository(User)
+        private readonly userRepository: Repository<User>,
     ) {}
 
     async getRecommendation(id: number, user: User) {
@@ -88,7 +95,47 @@ export class OutfitService {
     }
 
     async create(options: CreateOutfitDto, user: User): Promise<Outfit> {
+        if (options.occasionId) {
+            await this.ensureUserHasOccasion(user.id, options.occasionId);
+        }
+
+        if (options.image) {
+            const imageBuffer = await this.fileService.downloadImageFromUrl(
+                options.image,
+            );
+            const imageUrl = await this.fileService.uploadImage(
+                imageBuffer,
+                'outfits',
+                user.id,
+            );
+
+            options.image = imageUrl;
+        }
+
         return this.repository.create(options, user);
+    }
+
+    private async ensureUserHasOccasion(
+        userId: number,
+        occasionId: number,
+    ): Promise<void> {
+        const user = await this.userRepository.findOne({
+            where: { id: userId },
+            relations: ['occasions'],
+        });
+
+        if (!user) {
+            throw new NotFoundException('User not found');
+        }
+
+        const hasOccasion = user.occasions.some(
+            (occasion) => occasion.id === occasionId,
+        );
+
+        if (!hasOccasion) {
+            user.occasions.push({ id: occasionId } as Occasion);
+            await this.userRepository.save(user);
+        }
     }
 
     async update(

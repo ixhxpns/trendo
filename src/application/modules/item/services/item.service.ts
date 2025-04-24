@@ -9,6 +9,8 @@ import { HttpService } from '@nestjs/axios';
 import type { Pagination, IPaginationMeta } from 'nestjs-typeorm-paginate';
 import { lastValueFrom } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
 import { FileService } from '@/common/services/s3.service';
 import { AppConfigService } from '@/common/services/app-config.service';
@@ -22,6 +24,7 @@ import type { UpdateItemDto } from '../dtos/update.item.dto';
 import type { CreateItemDto } from '../dtos/create.item.dto';
 import type { Subcategory } from '../../subcategory/models/subcategory.model';
 import { RmqSubcategoryRequests } from '../../subcategory/enums/rmqs.enum';
+import { Color } from '../../color/models/color.model';
 
 @Injectable()
 export class ItemService {
@@ -32,8 +35,10 @@ export class ItemService {
         private readonly amqp: AmqpConnection,
         private readonly config: AppConfigService,
         private readonly repository: ItemRepository,
-
         private readonly fileService: FileService,
+
+        @InjectRepository(Color)
+        private readonly colorRepository: Repository<Color>,
     ) {}
 
     async getNotWearedStatistic(user: User) {
@@ -121,10 +126,23 @@ export class ItemService {
                         'Invalid subcategory from AI service',
                     );
                 });
+            let colors: Color[] = await Promise.all(
+                response.data.message.color.map((color) =>
+                    this.colorRepository.findOneBy({ name: color }),
+                ),
+            );
+
+            if (colors.length === 0) {
+                const defaultColor = await this.colorRepository.findOneBy({
+                    name: 'Other',
+                });
+                colors = [defaultColor];
+            }
 
             return {
                 ...response.data.message,
                 url,
+                color: colors,
                 subcategory,
             };
         } catch (error) {

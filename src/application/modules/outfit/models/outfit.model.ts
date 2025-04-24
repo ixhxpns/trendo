@@ -22,6 +22,9 @@ export class Outfit extends AbstractEntity {
     @Column({ type: 'varchar', length: 255, nullable: false })
     name: string;
 
+    @Column({ type: 'varchar', length: 255, nullable: true })
+    image?: string;
+
     @ManyToOne(() => User, (user) => user.outfits, {
         onDelete: 'CASCADE',
     })
@@ -30,6 +33,7 @@ export class Outfit extends AbstractEntity {
     @ManyToOne(() => Occasion, (occasion) => occasion.outfits, {
         nullable: true,
         onDelete: 'SET NULL',
+        eager: true,
     })
     occasion?: Occasion;
 

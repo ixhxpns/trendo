@@ -137,9 +137,12 @@ export class OutfitRepository {
             updatedOutfit.items = items;
         }
 
-        const res = await this.repository.save(updatedOutfit);
+        const savedOutfit = await this.repository.save(updatedOutfit);
 
-        return res;
+        return this.findOne({
+            where: { id: savedOutfit.id },
+            relations: ['user', 'occasion', 'items'],
+        });
     }
 
     createDateFilter(from?: number, to?: number) {
