@@ -1,26 +1,28 @@
-from llama_index.embeddings.openai import OpenAIEmbedding
-from llama_index.core.vector_stores import (
-    MetadataFilter,
-    MetadataFilters,
-    FilterOperator,
-)
-import os
-from openai import OpenAI
 
+import os
 import json
+
+from openai import OpenAI
+from llama_index.embeddings.openai import OpenAIEmbedding
+from llama_index.core.vector_stores import ( MetadataFilter, MetadataFilters, FilterOperator)
+
+from core.helpers.img_generation import generate_all_the_outfit, swap_clothes
+from core.helpers.recommendation_tool import llm_tool_recommendation_structure, occasion, mods_conf
 
 from dotenv import load_dotenv
 load_dotenv() 
 
-with open("./core/config/fashion_protocol.txt", "r", encoding="utf-8") as file:
-    fashion_protocol = file.read()
-
 embed_model = OpenAIEmbedding(model="text-embedding-3-small", api_key=os.getenv("OPENAI_KEY"))
+client = OpenAI( api_key=os.getenv('OPENAI_KEY'))
 
 def recommendation_core_v2(index, input, is_prod):
 
-    event = input.event
+    state_config = mods_conf[input.mods_case]
 
+    event = input.event 
+    new_events = occasion[event]
+
+    # i have structured data, i need to convert it into string for semantic search
     clothes_list_str = ''
     if is_prod:
         for clothes_item in input.items:
@@ -30,26 +32,34 @@ def recommendation_core_v2(index, input, is_prod):
     
     filters = MetadataFilters(
         filters=[
+            MetadataFilter( key="data_source", operator=FilterOperator.IN, value=state_config['data_source']), 
             MetadataFilter( key="sex", operator=FilterOperator.IN, value=[input.sex, "both"]), 
-            MetadataFilter( key="event", operator=FilterOperator.EQ, value=input.event),
+            MetadataFilter( key="event", operator=FilterOperator.IN, value=new_events),
         ]
     )
-    retriever = index.as_retriever(retriever_mode='embedding', similarity_top_k=30, filters=filters)
+    
+    retriever = index.as_retriever(retriever_mode='embedding', similarity_top_k=state_config['num_retriver'], filters=filters)
     response = retriever.retrieve(clothes_list_str)
     
     sorted_data = sorted(response, key=lambda x: x.node.metadata['likes'], reverse=True)
-    sorted_data_response = sorted_data[:15] # select top result sorted by number of likes
+    #sorted_data_response = sorted_data[:15] # select top result sorted by number of likes
 
+    # handling the case when we do not have the clothes (edge case)
     list_of_clothes = ''
     if len(response) > 0:
-        for node in sorted_data_response:
+        for node in sorted_data:
             list_of_clothes += node.node.text + '\n'
     else:
         list_of_clothes = 'no clothing combinations'
         
+    # fromation request to the LLM (recommendation system)    
     skin_tone = input.skin_tone
     hair_color = input.color_of_hair
     eye_color = input.color_of_eyes
+    
+    url_protocol = state_config['fashion_prtl_url']
+    with open(url_protocol, "r", encoding="utf-8") as file:
+        fashion_protocol = file.read()
     
     prompt = f"""
        Context:
@@ -71,82 +81,102 @@ def recommendation_core_v2(index, input, is_prod):
         - Eye color: {eye_color}
         
         Recommend clothes only from user clothes, return none in ID if you can not recommend something 
-        
     """
-    # Recommend clothes only from user clothes, return none in ID if you can not recommend something 
-    # Do not generate items that the user does not own.
-    #- If no suitable item exists, return `"id": "none"`.
-    
-    client = OpenAI(
-        api_key=os.getenv('OPENAI_KEY'),  
-    )
     
     response = client.chat.completions.create(
-        model="gpt-4o-mini",
+        model=state_config['model'],
         messages=[{"role": "user", "content": prompt}],
-        tools=[
-            {
-                "type": "function",
-                "function": {
-                    "name": "fashion_recommendation",
-                    "description": "Recommended Outfit for set of clothes",
-                    "parameters": {
-                        "type": "object",
-                        "properties": {
-                            "headwear": {
-                                "type": "object", 
-                                "description": "The item from user wardrobe that your recommend for headwear",
-                                "properties": {
-                                    "name": {"type": "string", "description": "Name of the recommended headwear item"},
-                                    "id": {"type": "string", "description": "ID of the recommended headwear item"}
-                                },
-                                "required": ["name", "id"]
-                            },
-                            "top": {
-                                "type": "object", 
-                                "description": "The item from user wardrobe that your recommend for top",
-                                "properties": {
-                                    "name": {"type": "string", "description": "Name of the recommended top item"},
-                                    "id": {"type": "string", "description": "ID of the recommended top item"}
-                                },
-                                "required": ["name", "id"]
-                            },
-                            "outer_layer": {
-                                "type": "object", 
-                                "description": "The item  from user wardrobe that your recommend for outer Layer",
-                                "properties": {
-                                    "name": {"type": "string", "description": "Name of the recommended outer layer item"},
-                                    "id": {"type": "string", "description": "ID of the recommended outer layer item"}
-                                },
-                                "required": ["name", "id"]
-                            },
-                            "bottom": {
-                                "type": "object", 
-                                "description": "The item  from user wardrobe that your recommend for bottom",
-                                "properties": {
-                                    "name": {"type": "string", "description": "Name of the recommended bottom item"},
-                                    "id": {"type": "string", "description": "ID of the recommended bottom item"}
-                                },
-                                "required": ["name", "id"]
-                            },
-                            "footwear": {
-                                "type": "object", 
-                                "description": "The item  from user wardrobe that your recommend for footwear",
-                                "properties": {
-                                    "name": {"type": "string", "description": "Name of the recommended footwear item"},
-                                    "id": {"type": "string", "description": "ID of the recommended footwear item"}
-                                },
-                                "required": ["name", "id"]
-                            },
-                        },
-                        "required": ["headwear", "top", "outer_layer", "bottom", "footwear"]
-                    }
-                }
-            }
-        ],
+        tools=[ llm_tool_recommendation_structure],
         tool_choice={"type": "function", "function": {"name": "fashion_recommendation"}}
     )
+    
+    llm_response = response.choices[0].message.tool_calls[0].function.arguments
+    items_for_generation = json.loads(llm_response) 
+    
+    # outfit image generation block
+    items_by_id = {str(item.id): item for item in input.items}
 
-    return json.loads(response.choices[0].message.tool_calls[0].function.arguments)
+    for key, value in items_for_generation.items():
+        item_id = value.get("id")
+        if item_id and item_id in items_by_id: 
+            selected_item = items_by_id[item_id]
+            value.update({
+                "details": " ".join([
+                    selected_item.name,
+                    selected_item.color,
+                    selected_item.pattern,
+                    selected_item.brand,
+                    selected_item.description,
+                    selected_item.subcategory.name,
+                    selected_item.subcategory.category.name
+                ]),
+                "url": selected_item.image
+            })
+    
+    if state_config['outfit_img'] == 'generation':
+        outfit = [
+            "Headwear: " + items_for_generation['headwear']['details'] if 'details' in items_for_generation['headwear'] else "Headwear is absent",
+            "Top: " + items_for_generation['top']['details'] if 'details' in items_for_generation['top'] else "Top is absent",
+            "Outer layer: " + items_for_generation['outer_layer']['details'] if 'details' in items_for_generation['outer_layer'] else "Outer layer is absent",
+            "Bottom: " + items_for_generation['bottom']['details'] if 'details' in items_for_generation['bottom'] else "Bottom is absent",
+            "Footwear: " + items_for_generation['footwear']['details'] if 'details' in items_for_generation['footwear'] else "Footwear is absent"
+        ]
+        
+        outfit_img_generated = generate_all_the_outfit(eye_color, hair_color, skin_tone, outfit)
+        url_image = outfit_img_generated['images'][0]['url']
+    else:
+        
+        outfit = [
+            "Headwear: " + items_for_generation['headwear']['details'] if 'details' in items_for_generation['headwear'] else "Headwear is absent",
+            "Top: " + items_for_generation['top']['details'] if 'details' in items_for_generation['top'] else "Top is absent",
+            "Bottom: " + items_for_generation['bottom']['details'] if 'details' in items_for_generation['bottom'] else "Bottom is absent",
+            "Footwear: " + items_for_generation['footwear']['details'] if 'details' in items_for_generation['footwear'] else "Footwear is absent"
+        ]
+        # so for advanced version we will not generate bottom part (we will swap)
+        # we will swap top is outter layer is absent, if it presented we will swap the outer layer (top will be generated)
+        if 'details' in items_for_generation['outer_layer']:
+            # here we swap only outer_layer and bottom
+            
+            outfit_img_generated = generate_all_the_outfit(eye_color, hair_color, skin_tone, outfit)
+            
+            if 'url' in items_for_generation['outer_layer']:
+                img_swap_1_url = swap_clothes(outfit_img_generated['images'][0]['url'], items_for_generation['outer_layer']['url'], 'tops') 
+                
+                if 'url' in items_for_generation['bottom']:
+                    img_swap_2_url = swap_clothes(img_swap_1_url, items_for_generation['bottom']['url'], 'bottoms') 
+                    url_image = img_swap_2_url
+                else:
+                    url_image = img_swap_1_url
+            else:
+                if 'url' in items_for_generation['bottom']:
+                    img_swap_2_url = swap_clothes(img_swap_1_url, items_for_generation['bottom']['url'], 'bottoms') 
+                    url_image = img_swap_2_url
+                else:
+                    url_image = outfit_img_generated['images'][0]['url']
+            
+        else:
+            # here we swap only top and bottom
+            
+                outfit_img_generated = generate_all_the_outfit(eye_color, hair_color, skin_tone, outfit)
+                
+                if 'url' in items_for_generation['top']:
+                    img_swap_1_url = swap_clothes(outfit_img_generated['images'][0]['url'], items_for_generation['top']['url'], 'tops') 
+                    
+                    if 'url' in items_for_generation['bottom']:
+                        img_swap_2_url = swap_clothes(img_swap_1_url, items_for_generation['bottom']['url'], 'bottoms') 
+                        url_image = img_swap_2_url
+                    else:
+                        url_image = img_swap_1_url
+                else:
+                    if 'url' in items_for_generation['bottom']:
+                        img_swap_2_url = swap_clothes(img_swap_1_url, items_for_generation['bottom']['url'], 'bottoms') 
+                        url_image = img_swap_2_url
+                    else:
+                        url_image = outfit_img_generated['images'][0]['url']
+                
+        
+        
+
+    return {  "outfit_obj": llm_response, "url_image": url_image  }
 
 

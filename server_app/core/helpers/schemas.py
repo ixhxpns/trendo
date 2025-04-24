@@ -35,7 +35,8 @@ class ClothesItem(BaseModel):
 
     
 class RecommendationInput(BaseModel):
-    event: str = "Smart Casual"
+    event: str = "Casual"
+    mods_case: str = "simple"
     sex: str = "man"
     items: List[ClothesItem]
     color_of_eyes: str = "blue"

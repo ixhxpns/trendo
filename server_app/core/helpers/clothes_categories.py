@@ -19,129 +19,193 @@ class CategoryEnum(str, Enum):
     TOP = "Top"
     BLOUSE = "Blouse"
 
-class SubcategoryEnumTShirts(str, Enum):
-    GRAPHIC_T_SHIRTS = "Graphic T-Shirts"
-    PLAIN_T_SHIRTS = "Plain T-Shirts"
-    OVERSIZED_T_SHIRTS = "Oversized T-Shirts"
-    FITTED_T_SHIRTS = "Fitted T-Shirts"
-    CROPPED_T_SHIRTS = "Cropped T-Shirts"
-    HENLEY_T_SHIRTS = "Henley T-Shirts"
-class SubcategoryEnumLongSleeve(str, Enum):
-    CASUAL_LONG_SLEEVE = "Casual Long Sleeve"
-    FORMAL_LONG_SLEEVE = "Formal Long Sleeve"
-    THERMAL_LONG_SLEEVE = "Thermal Long Sleeve"
-    OVERSIZED_LONG_SLEEVE = "Oversized Long Sleeve"
-    FITTED_LONG_SLEEVE = "Fitted Long Sleeve"
-    LONG_SLEEVE_TUNICS = "Long Sleeve Tunics"
-class SubcategoryEnumPants(str, Enum):
-    JEANS = "Jeans (Skinny, Bootcut, Wide-leg, Relaxed Fit)"
-    CHINOS = "Chinos"
-    JOGGERS = "Joggers"
-    CARGO_PANTS = "Cargo Pants"
-    LEGGINGS = "Leggings"
-    FORMAL_TROUSERS = "Formal Trousers"
-    CULOTTES = "Culottes"
-class SubcategoryEnumShoes(str, Enum):
-    SNEAKERS = "Sneakers"
-    LOAFERS = "Loafers"
-    SANDALS = "Sandals"
-    BOOTS = "Boots (Ankle, Knee-high, Combat)"
-    HEELS = "Heels (Stilettos, Block Heels, Kitten Heels)"
-    FLETS = "Flats (Ballet Flats, Espadrilles)"
-    ATHLETIC_SHOES = "Athletic Shoes"
-    OXFORDS = "Oxfords"
-class SubcategoryEnumShirt(str, Enum):
-    CASUAL_SHIRTS = "Casual Shirts"
-    FORMAL_SHIRTS = "Formal Shirts"
-    DENIM_SHIRTS = "Denim Shirts"
-    FLANNEL_SHIRTS = "Flannel Shirts"
-    PRINTED_SHIRTS = "Printed Shirts"
-    LINEN_SHIRTS = "Linen Shirts"
-    POLO_SHIRTS = "Polo Shirts (Short Sleeve, Long Sleeve)"
-class SubcategoryEnumDress(str, Enum):
-    CASUAL_DRESSES = "Casual Dresses"
-    FORMAL_DRESSES = "Formal Dresses"
-    MAXI_DRESSES = "Maxi Dresses"
-    MINI_DRESSES = "Mini Dresses"
-    MIDI_DRESSES = "Midi Dresses"
-    BODYCON_DRESSES = "Bodycon Dresses"
-    SHIFT_DRESSES = "Shift Dresses"
-    WRAP_DRESSES = "Wrap Dresses"
-    COCKTAIL_DRESSES = "Cocktail Dresses"
-class SubcategoryEnumOutwear(str, Enum):
-    JACKETS = "Jackets (Bomber, Denim, Puffer)"
-    COATS = "Coats (Trench, Parka, Overcoat)"
-    BLAZERS = "Blazers"
-    CARDIGANS = "Cardigans"
-    VESTS = "Vests"
-    PONCHOS = "Ponchos"
-    RAINCOATS = "Raincoats"
-class SubcategoryEnumShorts(str, Enum):
-    DENIM_SHORTS = "Denim Shorts"
-    CARGO_SHORTS = "Cargo Shorts"
-    ATHLETIC_SHORTS = "Athletic Shorts"
-    CHINO_SHORTS = "Chino Shorts"
-    HIGH_WAISTED_SHORTS = "High-Waisted Shorts"
-    BERMUDA_SHORTS = "Bermuda Shorts"
-class SubcategoryEnumHat(str, Enum):
-    BASEBALL_CAPS = "Baseball Caps"
-    BEANIES = "Beanies"
-    Fedoras = "Fedoras"
-    SUN_HATS = "Sun Hats"
-    BUCKET_HATS = "Bucket Hats"
-    VISORS = "Visors"
-class SubcategoryEnumSkirt(str, Enum):
-    MINI_SKIRTS = "Mini Skirts"
-    MIDI_SKIRTS = "Midi Skirts"
-    MAXI_SKIRTS = "Maxi Skirts"
-    PLEATED_SKIRTS = "Pleated Skirts"
-    PENCIL_SKIRTS = "Pencil Skirts"
-    WRAP_SKIRTS = "Wrap Skirts"
-    A_LINE_SKIRTS = "A-line Skirts"
-class SubcategoryEnumPolo(str, Enum):
-    CASUAL_POLOS = "Casual Polos"
-    FORMAL_POLOS = "Formal Polos"
-    STRIPED_POLOS = "Striped Polos"
-    SOLID_COLOR_POLOS = "Solid Color Polos"
-    LONG_SLEEVE_POLOS = "Long Sleeve Polos"
-    SLIM_FIT_POLOS = "Slim Fit Polos"
-class SubcategoryEnumUndershirt(str, Enum):
-    SLEEVELESS_UNDERSHIRTS = "Sleeveless Undershirts"
-    SHORT_SLEEVE_UNDERSHIRTS = "Short Sleeve Undershirts"
-    LONG_SLEEVE_UNDERSHIRTS = "Long Sleeve Undershirts"
-    THERMAL_UNDERSHIRTS = "Thermal Undershirts"
-    COMPRESSION_UNDERSHIRTS = "Compression Undershirts"
-class SubcategoryEnumBlazer(str, Enum):
-    CASUAL_BLAZERS = "Casual Blazers"
-    FORMAL_BLAZERS = "Formal Blazers"
-    SINGLE_BREASTED_BLAZERS = "Single-Breasted Blazers"
-    DOUBLE_BREASTED_BLAZERS = "Double-Breasted Blazers"
-    SLIM_FIT_BLAZERS = "Slim Fit Blazers"
-    OVERSIZED_BLAZERS = "Oversized Blazers"
-class SubcategoryEnumHoodie(str, Enum):
-    PULLOVER_HOODIES = "Pullover Hoodies"
-    ZIP_UP_HOODIES = "Zip-Up Hoodies"
-    OVERSIZED_HOODIES = "Oversized Hoodies"
-    FITTED_HOODIES = "Fitted Hoodies"
-    GRAPHIC_HOODIES = "Graphic Hoodies"
-    SLEEVELESS_HOODIES = "Sleeveless Hoodies"
-class SubcategoryEnumBody(str, Enum):
-    BODYSUITS_CASUAL = "Bodysuits (Casual, Formal)"
-    LINGERIE_BODYSUITS = "Lingerie Bodysuits"
-    RIBBED_BODYSUITS = "Ribbed Bodysuits"
-    MESH_BODYSUITS = "Mesh Bodysuits"
-    TURTLENECK_BODYSUITS = "Turtleneck Bodysuits"
-class SubcategoryEnumTop(str, Enum):
-    TANK_TOPS = "Tank Tops"
-    CAMISOLES = "Camisoles"
-    CROP_TOPS = "Crop Tops"
-    HALTER_TOPS = "Halter Tops"
-    OFF_SHOULDER_TOPS = "Off-Shoulder Tops"
-    PEPLUM_TOPS = "Peplum Tops"
-class SubcategoryEnumBlouse(str, Enum):
-    CASUAL_BLOUSES = "Casual Blouses"
-    FORMAL_BLOUSES = "Formal Blouses"
-    SLEEVELESS_BLOUSES = "Sleeveless Blouses"
-    LONG_SLEEVE_BLOUSES = "Long Sleeve Blouses"
-    WRAP_BLOUSES = "Wrap Blouses"
-    RUFFLED_BLOUSES = "Ruffled Blouses"
+colors_categories = [
+    'Pastel Pink', 'Black', 'White', 'Red', 'Blue', 'Beige', 'Olive Green', 'Orange', 'Green', 'Deep Red', 'Lavender', 'Sky Blue', 'Violet', 'Mustard', 'Gray', 'Brown', 'Other'
+]
+
+arr_categories = [
+     "T-Shirts", 
+     "Long Sleeve", 
+     "Pants", 
+     "Shoes", 
+     "Shirt", 
+     "Dress", 
+     "Outwear", 
+     "Shorts", 
+     "Hat",
+     "Skirt", 
+    "Polo", 
+    "Undershirt", 
+    "Blazer",
+    "Hoodie", 
+    "Body", 
+    "Top",
+    "Blouse"
+]
+
+arr_pattern = [
+    "Solid", 
+    "Stripes", 
+    "Polka Dots", 
+    "Floral", 
+    "Plaid", 
+    "Herringbone", 
+    "Chevron",
+    "Ombre", 
+    "Tie-Dye", 
+    "Geometric", 
+    "Checkerboard", 
+    "Animal Print", 
+    "Camouflage",
+    "Abstract", 
+    "Paisley", 
+    "Other"
+]
+
+
+
+arr_subcategories = [
+    
+    # T-Shirts
+    "Graphic T-Shirts",
+    "Plain T-Shirts",
+    "Oversized T-Shirts",
+    "Fitted T-Shirts",
+    "Cropped T-Shirts",
+    "Henley T-Shirts",
+
+    # Long Sleeve
+    "Casual Long Sleeve",
+    "Formal Long Sleeve",
+    "Thermal Long Sleeve",
+    "Oversized Long Sleeve",
+    "Fitted Long Sleeve",
+    "Long Sleeve Tunics",
+
+    # Pants
+    "Jeans",
+    "Chinos",
+    "Joggers",
+    "Cargo Pants",
+    "Leggings",
+    "Formal Trousers",
+    "Culottes"
+
+    # Shoes
+    "Sneakers",
+    "Loafers",
+    "Sandals",
+    "Boots",
+    "Heels",
+    "Flats",
+    "Athletic Shoes",
+    "Oxfords",
+
+    # Shirt
+    "Casual Shirts",
+    "Formal Shirts",
+    "Denim Shirts",
+    "Flannel Shirts",
+    "Printed Shirts",
+    "Linen Shirts",
+    "Polo Shirts",
+
+    # Dress
+    "Casual Dresses",
+    "Formal Dresses",
+    "Maxi Dresses",
+    "Mini Dresses",
+    "Midi Dresses",
+    "Bodycon Dresses",
+    "Shift Dresses",
+    "Wrap Dresses",
+    "Cocktail Dresses",
+
+    # Outwear
+    "Jackets (Bomber, Denim, Puffer)", # лишаємо :) 
+    "Coats (Trench, Parka, Overcoat)", # лишаємо :)
+    "Blazers",
+    "Cardigans",
+    "Vests",
+    "Ponchos",
+    "Raincoats",
+
+    # Shorts
+    "Denim Shorts",
+    "Cargo Shorts",
+    "Athletic Shorts",
+    "Chino Shorts",
+    "High-Waisted Shorts",
+    "Bermuda Shorts",
+
+    # Hat
+    "Baseball Caps",
+    "Beanies",
+    "Fedoras",
+    "Sun Hats",
+    "Bucket Hats",
+    "Visors",
+
+    # Skirt
+    "Mini Skirts",
+    "Midi Skirts",
+    "Maxi Skirts",
+    "Pleated Skirts",
+    "Pencil Skirts",
+    "Wrap Skirts",
+    "A-line Skirts",
+
+    # Polo
+    "Casual Polos",
+    "Formal Polos",
+    "Striped Polos",
+    "Solid Color Polos",
+    "Long Sleeve Polos",
+    "Slim Fit Polos",
+
+    # Undershirt
+    "Sleeveless Undershirts",
+    "Short Sleeve Undershirts",
+    "Long Sleeve Undershirts",
+    "Thermal Undershirts",
+    "Compression Undershirts",
+
+    # Blazer
+    "Casual Blazers",
+    "Formal Blazers",
+    "Single-Breasted Blazers",
+    "Double-Breasted Blazers",
+    "Slim Fit Blazers",
+    "Oversized Blazers",
+
+    # Hoodie
+    "Pullover Hoodies",
+    "Zip-Up Hoodies",
+    "Oversized Hoodies",
+    "Fitted Hoodies",
+    "Graphic Hoodies",
+    "Sleeveless Hoodies",
+
+    # Body
+    "Bodysuits (Casual, Formal)", # лишаємо
+    "Lingerie Bodysuits",
+    "Ribbed Bodysuits",
+    "Mesh Bodysuits",
+    "Turtleneck Bodysuits",
+
+    # Top
+    "Tank Tops",
+    "Camisoles",
+    "Crop Tops",
+    "Halter Tops",
+    "Off-Shoulder Tops",
+    "Peplum Tops",
+
+    # Blouse
+    "Casual Blouses",
+    "Formal Blouses",
+    "Sleeveless Blouses",
+    "Long Sleeve Blouses",
+    "Wrap Blouses",
+    "Ruffled Blouses"
+]

@@ -10,3 +10,4 @@ llama-index-llms-cohere
 llama-index-embeddings-cohere
 openai
 pandas
+fal-client
