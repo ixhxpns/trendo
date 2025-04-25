@@ -46,7 +46,7 @@ export class OutfitService {
         private readonly userRepository: Repository<User>,
     ) {}
 
-    async getRecommendation(id: number, user: User) {
+    async getRecommendationForAllItems(id: number, user: User) {
         const occasion = await this.amqp.request<Occasion>({
             exchange: RabbitExchanges.REQUESTS,
             routingKey: RmqOccasionRequests.GetOneById,
@@ -59,11 +59,48 @@ export class OutfitService {
             payload: { user },
         });
 
+        const res = await this.getRecommendationFromAi(occasion, items, user);
+
+        return res;
+    }
+
+    async getRecommendationForSelectedItems(
+        occasionId: number,
+        itemIds: number[],
+        user: User,
+    ) {
+        const occasion = await this.amqp.request<Occasion>({
+            exchange: RabbitExchanges.REQUESTS,
+            routingKey: RmqOccasionRequests.GetOneById,
+            payload: { id: occasionId },
+        });
+
+        const items = await this.amqp.request<Item[]>({
+            exchange: RabbitExchanges.REQUESTS,
+            routingKey: RmqItemRequests.GetManyByIds,
+            payload: { ids: itemIds, user },
+        });
+
+        // Only pass the found items to AI
+        if (!items || items.length === 0) {
+            return { items: [], outfitUrl: undefined };
+        }
+
+        const res = await this.getRecommendationFromAi(occasion, items, user);
+
+        return res;
+    }
+
+    async getRecommendationFromAi(
+        occasion: Occasion,
+        items: Item[],
+        user: User,
+    ) {
         const aiApiUrl = this.config.aiApiConfig.recommendationUrl;
         const data = {
             event: occasion.name,
             //TODO: Here should be 'simple' or 'advanced'based on user subscription (advanced for subscribed)
-            mods_case: 'advanced',
+            mods_case: 'simple',
             sex: user.gender || 'man',
             items,
             color_of_eyes: user.eyeColor,

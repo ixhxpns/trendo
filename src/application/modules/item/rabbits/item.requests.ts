@@ -22,7 +22,10 @@ export class ItemRequests {
     })
     async getItemsByIds(payload: { ids: number[]; user: User }) {
         const items = await this.items.findPaginated(
-            { where: { id: In(payload.ids) } },
+            {
+                where: { id: In(payload.ids) },
+                relations: ['subcategory', 'subcategory.category'],
+            },
             payload.user,
         );
 

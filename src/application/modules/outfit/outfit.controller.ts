@@ -6,6 +6,7 @@ import {
     Param,
     Post,
     Query,
+    ParseArrayPipe,
 } from '@nestjs/common';
 import { ApiTags, ApiOkResponse } from '@nestjs/swagger';
 
@@ -30,10 +31,25 @@ export class OutfitController {
         return this.outfitService.create(createOutfitDto, user);
     }
 
+    @Get('recommendation/selected/:occasionId')
+    @ApiOkResponse({ type: Body })
+    getRecommendationForSelectedItems(
+        @HttpUser() user: User,
+        @Param('occasionId') id: number,
+        @Query('itemIds', new ParseArrayPipe({ items: Number, separator: ',' }))
+        itemIds: number[],
+    ) {
+        return this.outfitService.getRecommendationForSelectedItems(
+            id,
+            itemIds,
+            user,
+        );
+    }
+
     @Get('recommendation/:occasionId')
     @ApiOkResponse({ type: Body })
     getRecommendation(@HttpUser() user: User, @Param('occasionId') id: number) {
-        return this.outfitService.getRecommendation(id, user);
+        return this.outfitService.getRecommendationForAllItems(id, user);
     }
 
     @Get('not-weared')
