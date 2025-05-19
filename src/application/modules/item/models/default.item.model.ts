@@ -22,7 +22,7 @@ export class DefaultItem extends AbstractEntity {
     @Column({ type: 'varchar', length: 255, nullable: true })
     image?: string;
 
-    @Column({ type: 'varchar', length: 255, nullable: true })
+    @Column({ type: 'text', nullable: true })
     description?: string;
 
     // Relations:

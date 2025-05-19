@@ -49,16 +49,19 @@ export class FileService {
         input: Express.Multer.File | Buffer,
         folder: string,
         userId: number,
+        sizeOptions?: { width: number; height: number },
         filename?: string,
     ): Promise<string> {
         const buffer = Buffer.isBuffer(input) ? input : input.buffer;
         const mimetype = Buffer.isBuffer(input) ? 'image/jpeg' : input.mimetype;
         const originalname = filename || `image_${Date.now()}.jpg`;
+        const width = sizeOptions?.width ? sizeOptions.width : undefined;
+        const height = sizeOptions?.height ? sizeOptions.height : undefined;
 
         const transformer: Sharp = sharp(buffer)
-            .resize(512, 512, {
+            .resize(width, height, {
                 fit: 'inside',
-                withoutEnlargement: true,
+                //withoutEnlargement: true,
             })
             .flatten({ background: { r: 255, g: 255, b: 255 } })
             .jpeg({ quality: 80 });
@@ -69,6 +72,23 @@ export class FileService {
         const fileUrl = await this.uploadFile(fileKey, resizedBuffer, mimetype);
 
         return fileUrl;
+    }
+
+    async uploadImage512x512(
+        input: Express.Multer.File | Buffer,
+        folder: string,
+        userId: number,
+        filename?: string,
+    ) {
+        const res = await this.uploadImage(
+            input,
+            folder,
+            userId,
+            { width: 512, height: 512 },
+            filename,
+        );
+
+        return res;
     }
 
     async deleteOldImage(imageUrl: string): Promise<void> {

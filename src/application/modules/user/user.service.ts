@@ -33,7 +33,7 @@ export class UserService {
                 await this.fileService.deleteOldImage(user.profileImage);
             }
 
-            const profileImageUrl = await this.fileService.uploadImage(
+            const profileImageUrl = await this.fileService.uploadImage512x512(
                 file,
                 'profile',
                 user.id,

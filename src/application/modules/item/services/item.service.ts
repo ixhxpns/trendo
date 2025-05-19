@@ -53,7 +53,7 @@ export class ItemService {
                 throw new BadRequestException('Image file is required');
             }
 
-            const url = await this.fileService.uploadImage(
+            const url = await this.fileService.uploadImage512x512(
                 file,
                 'items',
                 user.id,
@@ -189,7 +189,7 @@ export class ItemService {
         file?: Express.Multer.File,
     ): Promise<Item> {
         if (file) {
-            const imageUrl = await this.fileService.uploadImage(
+            const imageUrl = await this.fileService.uploadImage512x512(
                 file,
                 'items',
                 user.id,
@@ -214,7 +214,7 @@ export class ItemService {
                 await this.fileService.deleteOldImage(item.image);
             }
 
-            const imageUrl = await this.fileService.uploadImage(
+            const imageUrl = await this.fileService.uploadImage512x512(
                 file,
                 'items',
                 user.id,
