@@ -52,6 +52,7 @@ export class CreateItemDto {
 
     @IsOptional()
     @IsString()
+    @MaxLength(1500)
     description?: string;
 
     @Transform(

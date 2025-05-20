@@ -4,6 +4,7 @@ import { lastValueFrom } from 'rxjs';
 import { HttpService } from '@nestjs/axios';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import isEqual from 'lodash/isEqual';
 
 import { RabbitExchanges } from '@/common';
 import { AppConfigService } from '@/common/services/app-config.service';
@@ -95,7 +96,7 @@ export class OutfitService {
         occasion: Occasion,
         items: Item[],
         user: User,
-    ) {
+    ): Promise<{ items: Item[]; outfitUrl: string } | []> {
         const aiApiUrl = this.config.aiApiConfig.recommendationUrl;
         const data = {
             event: occasion.name,
@@ -180,6 +181,39 @@ export class OutfitService {
         options: CreateOutfitDto | UpdateOutfitDto,
         user: User,
     ): Promise<Outfit> {
+        if (options.itemIds && !options.image) {
+            const oldOutfit = await this.repository.findOneById(id, user);
+            const itemIds = oldOutfit.items.map((item) => item.id);
+
+            if (!isEqual([...options.itemIds].sort(), [...itemIds].sort())) {
+                if (oldOutfit.image) {
+                    await this.fileService.deleteOldImage(oldOutfit.image);
+                }
+
+                const recommendation =
+                    await this.getRecommendationForSelectedItems(
+                        options.occasionId ?? oldOutfit.occasion.id,
+                        itemIds,
+                        user,
+                    );
+                const newImage = Array.isArray(recommendation)
+                    ? undefined
+                    : recommendation.outfitUrl;
+
+                if (newImage) {
+                    const imageBuffer =
+                        await this.fileService.downloadImageFromUrl(newImage);
+                    const imageUrl = await this.fileService.uploadImage(
+                        imageBuffer,
+                        'outfits',
+                        user.id,
+                    );
+
+                    options.image = imageUrl;
+                }
+            }
+        }
+
         return this.repository.update(id, options, user);
     }
 
