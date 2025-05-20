@@ -18,6 +18,7 @@ def generate_all_the_outfit(color_of_eye, color_of_hair, skin_tone, outfit_combi
         #"fal-ai/stable-diffusion-v35-medium",
         arguments={
             "prompt": prompt,
+            "aspect_ratio": "9:16",
             "negative_prompt": """
               duplicate people, group, multiple humans, woman, mannequin, dummy, crowd, side-by-side, collage, extra limbs, extra faces, sketch, cartoon, 3D model, unrealistic, blurry, watermark, logo, back view, side view, duplicate angles, catalog layout, fashion lineup
             """
