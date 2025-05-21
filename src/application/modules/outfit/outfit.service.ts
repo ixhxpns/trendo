@@ -108,7 +108,6 @@ export class OutfitService {
             color_of_hair: user.hairColor,
             skin_tone: user.skinColor,
         };
-
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
         const outfitJson = String(response.data.message.outfit_obj);
 

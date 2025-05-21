@@ -3,6 +3,7 @@ import {
     Entity,
     JoinTable,
     ManyToMany,
+    ManyToOne,
     OneToMany,
     OneToOne,
 } from 'typeorm';
@@ -32,6 +33,7 @@ import {
 } from '../../color/enums/color-types.enum';
 import { Aesthetic } from '../../aesthetic/models/aesthetic.model';
 import { Brand } from '../../brand/models/brand.model';
+import { ChildTheme } from '../../child-theme/models/child-theme.model';
 
 @Entity('users')
 export class User extends AbstractEntity {
@@ -108,7 +110,16 @@ export class User extends AbstractEntity {
     @Column({ type: 'varchar', nullable: true })
     profileImage?: string;
 
+    @Column({ type: 'boolean', default: false })
+    isChild: boolean;
+
     // Relations:
+    @ManyToOne(() => User, (user) => user.children)
+    parent: User;
+
+    @OneToMany(() => User, (user) => user.parent)
+    children: User[];
+
     @OneToMany(() => Code, (code) => code.user)
     codes: Code[];
 
@@ -124,6 +135,23 @@ export class User extends AbstractEntity {
         { eager: true },
     )
     bodyMeasurement: BodyMeasurement;
+
+    @ManyToMany(() => ChildTheme, (childTheme) => childTheme.users, {
+        cascade: true,
+        eager: true,
+    })
+    @JoinTable({
+        name: 'child_themes_users',
+        joinColumn: {
+            name: 'user_id',
+            referencedColumnName: 'id',
+        },
+        inverseJoinColumn: {
+            name: 'child_theme_id',
+            referencedColumnName: 'id',
+        },
+    })
+    childThemes: ChildTheme[];
 
     @ManyToMany(() => Style, (style) => style.users, {
         cascade: true,

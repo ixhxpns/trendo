@@ -12,6 +12,7 @@ import { ApiTags, ApiOkResponse } from '@nestjs/swagger';
 
 import { HttpUser } from '@/common';
 import { AbstractFilterDto } from '@/common/dtos/abstract-filter.dto';
+import { AllowChild } from '@/common/decorators/allow-child.decorator';
 
 import { User } from '../user/models/user.model';
 
@@ -20,6 +21,7 @@ import { UpdateOutfitDto } from './dtos/update.outfit.dto';
 import { OutfitService } from './outfit.service';
 import type { Outfit } from './models/outfit.model';
 
+@AllowChild()
 @ApiTags('Outfit')
 @Controller('outfit')
 export class OutfitController {

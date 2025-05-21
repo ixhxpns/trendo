@@ -15,11 +15,12 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { HttpUser } from '@/common';
 import { AppConfigService } from '@/common/services/app-config.service';
 import { multerOptions } from '@/common/multer.config';
+import { AllowChild } from '@/common/decorators/allow-child.decorator';
 
-import { User } from './models/user.model';
-import { UserService } from './user.service';
-import { UpdateUserDto } from './dtos/update.user.dto';
-import { ProfileChangeEmailDto } from './dtos/change.email.dto';
+import { User } from '../models/user.model';
+import { UserService } from '../services/user.service';
+import { UpdateUserDto } from '../dtos/update.user.dto';
+import { ProfileChangeEmailDto } from '../dtos/change.email.dto';
 
 @ApiTags('Profile')
 @Controller('profile')
@@ -29,6 +30,7 @@ export class UserController {
         private readonly config: AppConfigService,
     ) {}
 
+    @AllowChild()
     @Get('/me')
     @ApiOkResponse({ type: User })
     @HttpCode(HttpStatus.OK)

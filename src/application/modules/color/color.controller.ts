@@ -11,12 +11,14 @@ import {
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
 import { HttpUser } from '@/common';
+import { AllowChild } from '@/common/decorators/allow-child.decorator';
 
 import { User } from '../user/models/user.model';
 
 import { ColorService } from './color.service';
 import { colorOptions } from './static/color-options';
 
+@AllowChild()
 @ApiTags('Color')
 @Controller('color')
 export class ColorController {

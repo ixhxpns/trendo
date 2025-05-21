@@ -13,6 +13,7 @@ import {
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
 import { HttpUser } from '@/common';
+import { AllowChild } from '@/common/decorators/allow-child.decorator';
 
 import { User } from '../user/models/user.model';
 
@@ -22,6 +23,7 @@ import { UpdateCalendarDto } from './dtos/update.calendar.dto';
 import { Calendar } from './models/calendar.model';
 import { CalendarFilterDto } from './dtos/filter.calendar.dto';
 
+@AllowChild()
 @ApiTags('Calendar')
 @Controller('calendar')
 export class CalendarController {

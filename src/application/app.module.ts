@@ -29,6 +29,7 @@ import { BrandModule } from './modules/brand/brand.module';
 import { CalendarModule } from './modules/calendar/calendar.module';
 import { StatisticsModule } from './modules/statistics/statistics.module';
 import { SupercategoryModule } from './modules/supercategory/supercategory.module';
+import { ChildThemeModule } from './modules/child-theme/child-theme.module';
 
 @Module({
     imports: [
@@ -39,6 +40,7 @@ import { SupercategoryModule } from './modules/supercategory/supercategory.modul
         CodeModule,
         BodyMeasurementModule,
         StyleModule,
+        ChildThemeModule,
         OccasionModule,
         ColorModule,
         PatternModule,
