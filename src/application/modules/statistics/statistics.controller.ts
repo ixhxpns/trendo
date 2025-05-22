@@ -2,11 +2,13 @@ import { Body, Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
 import { HttpUser } from '@/common';
+import { AllowChild } from '@/common/decorators/allow-child.decorator';
 
 import { User } from '../user/models/user.model';
 
 import { StatisticsService } from './statistics.service';
 
+@AllowChild()
 @ApiTags('Statistics')
 @Controller('statistics')
 export class StatisticsController {

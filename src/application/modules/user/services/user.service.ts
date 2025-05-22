@@ -4,12 +4,11 @@ import { Injectable } from '@nestjs/common';
 import { FileService } from '@/common/services/s3.service';
 import { RabbitExchanges } from '@/common';
 
-import type { CreateCodeRMQ } from '../code/dtos/rmqs/create.rmq';
-import { CodeType, RmqCodeRequests } from '../code/enums';
-
-import { UserRepository } from './repository/user.repository';
-import type { UpdateUserDto } from './dtos/update.user.dto';
-import type { User } from './models/user.model';
+import type { CreateCodeRMQ } from '../../code/dtos/rmqs/create.rmq';
+import { CodeType, RmqCodeRequests } from '../../code/enums';
+import { UserRepository } from '../repository/user.repository';
+import type { UpdateUserDto } from '../dtos/update.user.dto';
+import type { User } from '../models/user.model';
 
 @Injectable()
 export class UserService {
