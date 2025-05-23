@@ -21,47 +21,51 @@ export class StatisticsService {
         private readonly calendarRepository: Repository<Calendar>,
     ) {}
 
-    async getColorStatistics(user: User): Promise<{
-        mostWornColor: string | null;
-        favouriteColorRecently: string | null;
-    }> {
+    async getColorStatistics(user: User) {
         const mostWornQuery = this.itemWearRepository
             .createQueryBuilder('wear')
-            .select('item.color', 'color')
+            .select('color.name', 'color')
+            .addSelect('color.hex', 'hex')
             .addSelect('COUNT(*)', 'wearCount')
             .leftJoin('wear.item', 'item')
+            .leftJoin('item.colors', 'color')
             .where('wear.user_id = :user_id', { user_id: user.id })
             .andWhere('wear.wornAt < now()')
-            .groupBy('item.color')
+            .groupBy('color.name, color.hex')
             .orderBy('"wearCount"', 'DESC')
             .limit(1);
 
         const favRecentQuery = this.itemWearRepository
             .createQueryBuilder('wear')
-            .select('item.color', 'color')
+            .select('color.name', 'color')
+            .addSelect('color.hex', 'hex')
             .addSelect('COUNT(*)', 'wearCount')
             .leftJoin('wear.item', 'item')
+            .leftJoin('item.colors', 'color')
             .where('wear.user_id = :user_id', { user_id: user.id })
             .andWhere(
                 "wear.wornAt BETWEEN now() - INTERVAL '1 month' AND now()",
             )
-            .groupBy('item.color')
+            .groupBy('color.name, color.hex')
             .orderBy('"wearCount"', 'DESC')
             .limit(1);
+
         const [favRecent, mostWorn] = await Promise.all([
             favRecentQuery.getRawOne<{
                 color: string;
+                hex: string;
                 wearCount: string;
             }>(),
             mostWornQuery.getRawOne<{
                 color: string;
+                hex: string;
                 wearCount: string;
             }>(),
         ]);
 
         return {
-            mostWornColor: mostWorn ? mostWorn.color : null,
-            favouriteColorRecently: favRecent ? favRecent.color : null,
+            mostWornColor: mostWorn ? mostWorn : null,
+            favouriteColorRecently: favRecent ? favRecent : null,
         };
     }
 
@@ -73,7 +77,14 @@ export class StatisticsService {
             .where('item.user_id = :user_id', { user_id: user.id })
             //TODO: refactor this crutch
             .groupBy(
-                'item.id, item__subcategory.id, item__subcategory__category.id, item__subcategory__category__supercategory.id, item__wearsHistory.id',
+                [
+                    'item.id',
+                    'item__colors.id',
+                    'item__subcategory.id',
+                    'item__subcategory__category.id',
+                    'item__subcategory__category__supercategory.id',
+                    'item__wearsHistory.id',
+                ].join(', '),
             )
             .orderBy('"wearCount"', 'DESC')
             .setFindOptions({
@@ -179,6 +190,7 @@ export class StatisticsService {
             .andWhere(
                 "(wear.wornAt IS NULL OR wear.wornAt < NOW() - INTERVAL '60 days')",
             )
+            .limit(10)
             .getMany();
 
         return forgottenItems;
