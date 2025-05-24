@@ -230,4 +230,18 @@ export class AppConfigService {
             recognitionUrl: this.getString('AI_RECOGNITION_URL'),
         };
     }
+
+    get bigDataCloudGeoApiConfig() {
+        return {
+            apiKey: this.getString('BIGDATACLOUD_API_KEY'),
+            endpoint: this.getString('BIGDATACLOUD_ENDPOINT'),
+        };
+    }
+
+    get weatherApiConfig() {
+        return {
+            apiKey: this.getString('WEATHERAPI_API_KEY'),
+            endpoint: this.getString('WEATHERAPI_ENDPOINT'),
+        };
+    }
 }
