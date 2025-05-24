@@ -30,6 +30,8 @@ import { CalendarModule } from './modules/calendar/calendar.module';
 import { StatisticsModule } from './modules/statistics/statistics.module';
 import { SupercategoryModule } from './modules/supercategory/supercategory.module';
 import { ChildThemeModule } from './modules/child-theme/child-theme.module';
+import { GeocodingModule } from './modules/geocoding/gecoding.module';
+import { WeatherModule } from './modules/weather/weather.module';
 
 @Module({
     imports: [
@@ -55,6 +57,8 @@ import { ChildThemeModule } from './modules/child-theme/child-theme.module';
         BrandModule,
         CalendarModule,
         StatisticsModule,
+        GeocodingModule,
+        WeatherModule,
     ],
     controllers: [PublicController],
     providers: [],
