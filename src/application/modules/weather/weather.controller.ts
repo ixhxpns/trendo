@@ -16,8 +16,6 @@ export class WeatherController {
     @Get('forecast')
     @ApiOkResponse({ description: 'Weather forecast', type: Object })
     async forecast(@Query() query: GetWeatherDto, @HttpUser() user: User) {
-        const { lat, lon } = query;
-
-        return this.weatherService.getForecast(lat, lon, user);
+        return this.weatherService.getForecast(query, user);
     }
 }
