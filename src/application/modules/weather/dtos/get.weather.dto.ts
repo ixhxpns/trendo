@@ -1,6 +1,11 @@
-// src/weather/dtos/get-weather.dto.ts
-import { Type } from 'class-transformer';
-import { IsLatitude, IsLongitude } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import {
+    IsInt,
+    IsLatitude,
+    IsLongitude,
+    IsOptional,
+    Min,
+} from 'class-validator';
 
 export class GetWeatherDto {
     @Type(() => Number)
@@ -10,4 +15,16 @@ export class GetWeatherDto {
     @Type(() => Number)
     @IsLongitude()
     lon: number;
+
+    @IsOptional()
+    @Transform(({ value }) => Number(value))
+    @IsInt()
+    @Min(0)
+    from?: number;
+
+    @IsOptional()
+    @Transform(({ value }) => Number(value))
+    @IsInt()
+    @Min(0)
+    to?: number;
 }
