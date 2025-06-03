@@ -147,6 +147,7 @@ export class StatisticsService {
             .createQueryBuilder('calendar')
             .select('occasion.id', 'id')
             .addSelect('occasion.name', 'name')
+            .addSelect('occasion.image_url', 'imageUrl')
             .addSelect('COUNT(*)', 'count')
             .leftJoin('calendar.occasion', 'occasion')
             .where('calendar.user_id = :user_id', { user_id: user.id })
@@ -156,6 +157,7 @@ export class StatisticsService {
             .getRawMany<{
                 id: number;
                 name: string;
+                imageUrl: string;
                 count: number;
             }>();
 
@@ -169,11 +171,13 @@ export class StatisticsService {
         const mostWornOccasion = {
             id: occasionCounts[0].id,
             name: occasionCounts[0].name,
+            imageUrl: occasionCounts[0].imageUrl,
         } as Occasion;
 
         const leastWornOccasion = {
             id: occasionCounts[occasionCounts.length - 1].id,
             name: occasionCounts[occasionCounts.length - 1].name,
+            imageUrl: occasionCounts[occasionCounts.length - 1].imageUrl,
         } as Occasion;
 
         return {
