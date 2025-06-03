@@ -187,7 +187,9 @@ export class User extends AbstractEntity {
     })
     aesthetics: Aesthetic[];
 
-    @ManyToMany(() => Brand, (brand) => brand.users)
+    @ManyToMany(() => Brand, (brand) => brand.users, {
+        eager: true,
+    })
     @JoinTable({
         name: 'brands_users',
         joinColumn: { name: 'user_id', referencedColumnName: 'id' },
