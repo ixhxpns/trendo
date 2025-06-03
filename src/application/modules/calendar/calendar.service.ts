@@ -4,8 +4,8 @@ import {
     NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import type { FindOptionsWhere } from 'typeorm';
-import { Between, LessThan, MoreThan, Repository } from 'typeorm';
+import type { SelectQueryBuilder } from 'typeorm';
+import { Repository } from 'typeorm';
 
 import type { User } from '../user/models/user.model';
 import { WearsService } from '../wear/wear.service';
@@ -47,26 +47,25 @@ export class CalendarService {
         user: User,
         filters?: CalendarFilterDto,
     ): Promise<Calendar[]> {
-        const where: FindOptionsWhere<Calendar> = {};
+        const qb = this.calendarRepository
+            .createQueryBuilder('calendar')
+            .leftJoinAndSelect('calendar.outfit', 'outfit')
+            .leftJoinAndSelect('calendar.occasion', 'occasion')
+            .where('calendar.user_id = :userId', { userId: user.id });
 
-        const dateFilter = this.createDateFilter(filters.from, filters.to);
+        const filteredQb = this.createDateFilter(
+            qb,
+            filters?.from,
+            filters?.to,
+        );
 
-        if (dateFilter) {
-            where.wearAt = dateFilter;
-        }
-
-        where.user = { id: user.id };
-
-        return this.calendarRepository.find({
-            where,
-            relations: ['outfit', 'occasion', 'user'],
-        });
+        return filteredQb.getMany();
     }
 
     async findOne(id: number, user: User): Promise<Calendar | null> {
         const calendarItem = await this.calendarRepository.findOne({
             where: { id, user: { id: user.id } },
-            relations: ['outfit', 'occasion', 'user'],
+            relations: ['outfit', 'occasion'],
         });
 
         if (!calendarItem) {
@@ -108,7 +107,11 @@ export class CalendarService {
         await this.calendarRepository.remove(calendarItem);
     }
 
-    createDateFilter(from?: number, to?: number) {
+    createDateFilter(
+        qb: SelectQueryBuilder<Calendar>,
+        from?: number,
+        to?: number,
+    ) {
         if (from && to) {
             if (from > to) {
                 throw new BadRequestException(
@@ -116,11 +119,20 @@ export class CalendarService {
                 );
             }
 
-            return Between(new Date(from), new Date(to));
+            qb.andWhere('calendar.wearAt BETWEEN :from AND :to', {
+                from: new Date(from),
+                to: new Date(to),
+            });
         } else if (from) {
-            return MoreThan(new Date(from));
+            qb.andWhere('calendar.wearAt > :from', {
+                from: new Date(from),
+            });
         } else if (to) {
-            return LessThan(new Date(to));
+            qb.andWhere('calendar.wearAt < :to', {
+                to: new Date(to),
+            });
         }
+
+        return qb;
     }
 }
