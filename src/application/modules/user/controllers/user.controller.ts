@@ -21,6 +21,7 @@ import { User } from '../models/user.model';
 import { UserService } from '../services/user.service';
 import { UpdateUserDto } from '../dtos/update.user.dto';
 import { ProfileChangeEmailDto } from '../dtos/change.email.dto';
+import { ProfileChangePasswordRequestDto } from '../dtos/change-password.dto';
 
 @ApiTags('Profile')
 @Controller('profile')
@@ -55,6 +56,20 @@ export class UserController {
     @HttpCode(HttpStatus.OK)
     changeEmail(@HttpUser() user: User, @Body() dto: ProfileChangeEmailDto) {
         return this.service.changeEmail(user, dto.email);
+    }
+
+    @Post('/change-password')
+    @ApiOkResponse({ type: User })
+    @HttpCode(HttpStatus.OK)
+    changePassword(
+        @HttpUser() user: User,
+        @Body() dto: ProfileChangePasswordRequestDto,
+    ) {
+        return this.service.changePassword(
+            user,
+            dto.oldPassword,
+            dto.newPassword,
+        );
     }
 
     @Delete('/me')

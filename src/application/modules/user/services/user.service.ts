@@ -1,5 +1,6 @@
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
-import { Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { compare } from 'bcrypt';
 
 import { FileService } from '@/common/services/s3.service';
 import { RabbitExchanges } from '@/common';
@@ -64,6 +65,28 @@ export class UserService {
             routingKey: RmqCodeRequests.Create,
             payload,
         });
+
+        return true;
+    }
+
+    /**
+     * Change profile password
+     * @param {User} user
+     * @param {string} password
+     * @returns {Promise<boolean>}
+     */
+    async changePassword(
+        user: User,
+        oldPassword: string,
+        newPassword: string,
+    ): Promise<boolean> {
+        const isCompared = await compare(oldPassword, user.password);
+
+        if (!isCompared) {
+            throw new BadRequestException('Old password is not correct');
+        }
+
+        await this.users.repository.update(user.id, { password: newPassword });
 
         return true;
     }
