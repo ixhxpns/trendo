@@ -11,6 +11,7 @@ import { CodeService } from './code.service';
 import { ResetRequest, SignUpVerifyRequest } from './dtos';
 import { LoginEmailRequest } from './dtos/requests/login-email.request';
 import { ChangeEmailRequest } from './dtos/requests/change-email.request';
+import { ChangePasswordRequest } from './dtos/requests/change-password.request';
 
 @ApiTags('Code')
 @Controller('code')
@@ -51,15 +52,15 @@ export class CodeController {
         return this.service.changeEmail(user, dto.code);
     }
 
-    // @Post('change-password')
-    // @ApiOkResponse({ type: ResponseFormat })
-    // @HttpCode(HttpStatus.OK)
-    // async changePassword(
-    //     @HttpUser() user: User,
-    //     @Body() dto: ChangePasswordRequest,
-    // ): Promise<boolean> {
-    //     return this.service.changePassword(user, dto.code);
-    // }
+    @Post('change-password')
+    @ApiOkResponse({ type: ResponseFormat })
+    @HttpCode(HttpStatus.OK)
+    async changePassword(
+        @HttpUser() user: User,
+        @Body() dto: ChangePasswordRequest,
+    ): Promise<boolean> {
+        return this.service.changePassword(user, dto.code);
+    }
 
     // @Get('public')
     // @ApiOkResponse({ type: ResponseFormat })

@@ -1,4 +1,5 @@
 import {
+    IsEmail,
     IsEnum,
     IsNumberString,
     IsOptional,
@@ -16,6 +17,9 @@ import {
 } from '../../color/enums/color-types.enum';
 
 export class UpdateUserDto {
+    @IsEmail()
+    email: string;
+
     @IsOptional()
     @IsString()
     @Length(1, 255)
