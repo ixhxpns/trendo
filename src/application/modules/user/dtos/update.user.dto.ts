@@ -17,6 +17,7 @@ import {
 } from '../../color/enums/color-types.enum';
 
 export class UpdateUserDto {
+    @IsOptional()
     @IsEmail()
     email: string;
 
