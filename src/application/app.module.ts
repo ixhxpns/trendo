@@ -32,6 +32,7 @@ import { SupercategoryModule } from './modules/supercategory/supercategory.modul
 import { ChildThemeModule } from './modules/child-theme/child-theme.module';
 import { GeocodingModule } from './modules/geocoding/gecoding.module';
 import { WeatherModule } from './modules/weather/weather.module';
+import { OutfitCheckModule } from './modules/ai-stylist/outfit-check.module';
 
 @Module({
     imports: [
@@ -59,6 +60,7 @@ import { WeatherModule } from './modules/weather/weather.module';
         StatisticsModule,
         GeocodingModule,
         WeatherModule,
+        OutfitCheckModule,
     ],
     controllers: [PublicController],
     providers: [],
