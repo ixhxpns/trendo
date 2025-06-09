@@ -49,6 +49,7 @@ export class FileService {
         input: Express.Multer.File | Buffer,
         folder: string,
         userId: number,
+        temporary = false,
         sizeOptions?: { width: number; height: number },
         filename?: string,
     ): Promise<string> {
@@ -69,7 +70,12 @@ export class FileService {
         const resizedBuffer = await transformer.toBuffer();
 
         const fileKey = `users/${userId}/${folder}/${Date.now()}_${originalname}`;
-        const fileUrl = await this.uploadFile(fileKey, resizedBuffer, mimetype);
+        const fileUrl = await this.uploadFile(
+            fileKey,
+            resizedBuffer,
+            mimetype,
+            temporary,
+        );
 
         return fileUrl;
     }
@@ -78,12 +84,14 @@ export class FileService {
         input: Express.Multer.File | Buffer,
         folder: string,
         userId: number,
+        temporary = false,
         filename?: string,
     ) {
         const res = await this.uploadImage(
             input,
             folder,
             userId,
+            temporary,
             { width: 512, height: 512 },
             filename,
         );
@@ -102,6 +110,7 @@ export class FileService {
         Key: string,
         Body: Buffer,
         ContentType: string,
+        temporary = false,
         Bucket?: string,
     ): Promise<string> {
         const params: PutObjectCommandInput = {
@@ -109,6 +118,7 @@ export class FileService {
             Key,
             Body,
             ContentType,
+            Tagging: `temporary=${temporary}`,
         };
 
         const command = new PutObjectCommand(params);
