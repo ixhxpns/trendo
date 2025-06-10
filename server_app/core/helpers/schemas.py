@@ -38,10 +38,19 @@ class RecommendationInput(BaseModel):
     event: str = "Casual"
     mods_case: str = "simple"
     sex: str = "man"
+    age: int = 33
     items: List[ClothesItem]
     color_of_eyes: str = "blue"
     color_of_hair: str = "black"
     skin_tone: str = "white"
     
+class InspirationInput(BaseModel):
+    items: List[ClothesItem]
+    sex: str = "man"
+    
 class ClothesRecognition(BaseModel):
     url: str
+    
+class AIStylist(BaseModel):
+    url: str
+    event: str = "Casual"

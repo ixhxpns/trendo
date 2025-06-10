@@ -1,9 +1,10 @@
 import fal_client
 
-def generate_all_the_outfit(color_of_eye, color_of_hair, skin_tone, outfit_combination):
+def generate_all_the_outfit(age, color_of_eye, color_of_hair, skin_tone, outfit_combination, sex):
     outfit_description = ", ".join(outfit_combination)
     prompt = f"""
-        A full-body, single photorealistic human male model standing against a neutral gray background.
+        A full-body, single photorealistic {sex} standing against a neutral gray background.
+        Age: {age} years
         Eye color: {color_of_eye}, 
         Hair color: {color_of_hair}, 
         Skin tone: {skin_tone}. 
@@ -11,7 +12,6 @@ def generate_all_the_outfit(color_of_eye, color_of_hair, skin_tone, outfit_combi
         Realistic human proportions. Natural pose. High detail.
         Show only one person, standing alone, clearly in the center.
     """
-    
     
     result = fal_client.subscribe(
         "fal-ai/minimax-image",

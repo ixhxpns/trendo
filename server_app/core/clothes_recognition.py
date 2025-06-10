@@ -47,6 +47,34 @@ class ClothingItem(BaseModel):
         description="Describe the pattern on fabric",
         enum=arr_pattern
     )
+    
+class AIStylistStructure(BaseModel):
+    general_feedback: Optional[str] = Field(
+        None, 
+        title="general_feedback", 
+        description="Provide feneral feedback"
+    )
+    style: Optional[str] = Field(
+        None, 
+        title="style", 
+        description="Provide style feedback"
+    )
+    color_pattern: Optional[str] = Field(
+        None, 
+        title="color_pattern", 
+        description="Provide color and pattern insights"
+    )
+    clothes_match: Optional[str] = Field(
+        None, 
+        title="clothes_match", 
+        description="Provide clothes match feedback"
+    )
+    tips_tricks: Optional[str] = Field(
+        None, 
+        title="tips_tricks", 
+        description="Provide tips and tricks"
+    )
+
         
 def clothes_recognition_openai(image_url: str):
     prompt = """
@@ -62,7 +90,7 @@ def clothes_recognition_openai(image_url: str):
     )
         
     response = client.beta.chat.completions.parse(
-        model="gpt-4o",
+        model="gpt-4.1-mini", #gpt-4.1-mini #gpt-4o
         messages=[
             {"role": "system", "content": "You are an AI that identifies clothing items in images."},
             {
@@ -75,6 +103,49 @@ def clothes_recognition_openai(image_url: str):
         ],
         max_tokens=3000,
         response_format=ClothingItem,
+    )
+    
+    return json.loads(response.choices[0].message.content)
+
+def ai_stylist_openai(item):
+    
+    url_protocol = './core/config/fashion_protocol.txt'
+    with open(url_protocol, "r", encoding="utf-8") as file:
+        fashion_protocol = file.read()
+    
+    event = item.event
+    prompt = f"""
+        You are a professional fashion stylist for this event: {event}. 
+        Analyze the provided outfit or wardrobe selection and give structured feedback in the following format:
+        General Style Feedback: Briefly describe the overall style (e.g., casual, chic, streetwear, business formal) and how cohesive the outfit looks. Mention if the outfit aligns with current fashion trends or has a timeless appeal.
+        Color Coordination: Evaluate the color scheme. Are the colors complementary, analogous, neutral, or clashing? Suggest improvements if the color palette lacks harmony or balance.
+        Pattern Matching: If the outfit contains patterns (e.g., stripes, florals, checks), assess how well they work together. Highlight whether the combination is visually appealing or overly busy.
+        Clothing Match & Fit: Examine how the clothing pieces pair with each other — do the cuts, silhouettes, and fabrics work well together? Does the outfit enhance the body shape or create imbalance?
+        Tips & Tricks: Provide 2–3 actionable suggestions. These may include styling tips (e.g., tucking in the shirt, adding a belt), accessory recommendations, or substitutions to improve the outfit's appeal.
+        
+        Do this analysation and recommendation with using this protocol: {fashion_protocol}
+    """
+    
+    print('prompt: ', prompt)
+    
+    client = OpenAI(
+        api_key=os.getenv('OPENAI_KEY'),  
+    )
+        
+    response = client.beta.chat.completions.parse(
+        model="gpt-4.1-mini", #gpt-4.1-mini #gpt-4o
+        messages=[
+            {"role": "system", "content": "You are an AI stylist"},
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": prompt},
+                    {"type": "image_url", "image_url": {"url": item.url}}
+                ]
+            }
+        ],
+        max_tokens=3000,
+        response_format=AIStylistStructure,
     )
     
     return json.loads(response.choices[0].message.content)

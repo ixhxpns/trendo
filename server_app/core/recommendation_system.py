@@ -8,6 +8,7 @@ from llama_index.core.vector_stores import ( MetadataFilter, MetadataFilters, Fi
 
 from core.helpers.img_generation import generate_all_the_outfit, swap_clothes
 from core.helpers.recommendation_tool import llm_tool_recommendation_structure, occasion, mods_conf
+from core.helpers.pinterest_parser import scrape_pinterest_image_urls
 
 from dotenv import load_dotenv
 load_dotenv() 
@@ -56,6 +57,7 @@ def recommendation_core_v2(index, input, is_prod):
     skin_tone = input.skin_tone
     hair_color = input.color_of_hair
     eye_color = input.color_of_eyes
+    sex = input.sex
     
     url_protocol = state_config['fashion_prtl_url']
     with open(url_protocol, "r", encoding="utf-8") as file:
@@ -79,6 +81,7 @@ def recommendation_core_v2(index, input, is_prod):
         - Skin tone: {skin_tone}
         - Hair color: {hair_color}
         - Eye color: {eye_color}
+        - Gender: {sex}
         
         Recommend clothes only from user clothes, return none in ID if you can not recommend something 
     """
@@ -122,7 +125,7 @@ def recommendation_core_v2(index, input, is_prod):
             "Footwear: " + items_for_generation['footwear']['details'] if 'details' in items_for_generation['footwear'] else "Footwear is absent"
         ]
         
-        outfit_img_generated = generate_all_the_outfit(eye_color, hair_color, skin_tone, outfit)
+        outfit_img_generated = generate_all_the_outfit(input.age, eye_color, hair_color, skin_tone, outfit, sex)
         url_image = outfit_img_generated['images'][0]['url']
     else:
         
@@ -137,7 +140,7 @@ def recommendation_core_v2(index, input, is_prod):
         if 'details' in items_for_generation['outer_layer']:
             # here we swap only outer_layer and bottom
             
-            outfit_img_generated = generate_all_the_outfit(eye_color, hair_color, skin_tone, outfit)
+            outfit_img_generated = generate_all_the_outfit(input.age, eye_color, hair_color, skin_tone, outfit, sex)
             
             if 'url' in items_for_generation['outer_layer']:
                 img_swap_1_url = swap_clothes(outfit_img_generated['images'][0]['url'], items_for_generation['outer_layer']['url'], 'tops') 
@@ -157,7 +160,7 @@ def recommendation_core_v2(index, input, is_prod):
         else:
             # here we swap only top and bottom
             
-                outfit_img_generated = generate_all_the_outfit(eye_color, hair_color, skin_tone, outfit)
+                outfit_img_generated = generate_all_the_outfit(input.age, eye_color, hair_color, skin_tone, outfit, sex)
                 
                 if 'url' in items_for_generation['top']:
                     img_swap_1_url = swap_clothes(outfit_img_generated['images'][0]['url'], items_for_generation['top']['url'], 'tops') 
@@ -174,9 +177,67 @@ def recommendation_core_v2(index, input, is_prod):
                     else:
                         url_image = outfit_img_generated['images'][0]['url']
                 
-        
-        
-
     return {  "outfit_obj": llm_response, "url_image": url_image  }
 
 
+def inspiration_core(index, input, is_prod):
+
+    # i have structured data, i need to convert it into string for semantic search
+    #clothes_list_str = ''
+    wardrobe = ""
+    if is_prod:
+        for clothes_item in input.items:
+            wardrobe += " ".join(["clothes description: ", clothes_item.name, clothes_item.color, clothes_item.pattern, clothes_item.brand, clothes_item.description, clothes_item.subcategory.name, clothes_item.subcategory.category.name]) + ' \n ' 
+    else:
+        wardrobe = input.clothes
+    
+    retriever_limit = 20
+    
+    retriever = index.as_retriever(retriever_mode='embedding', similarity_top_k=retriever_limit)
+    response = retriever.retrieve(wardrobe)
+    
+    sorted_data = sorted(response, key=lambda x: x.node.metadata['likes'], reverse=True)
+
+    # handling the case when we do not have the clothes (edge case)
+    list_of_fashion_clothes = ''
+    if len(response) > 0:
+        for node in sorted_data:
+            list_of_fashion_clothes += node.node.text + '\n'
+    else:
+        list_of_fashion_clothes = 'no clothing combinations'
+        
+    # fromation request to the LLM (recommendation system)    
+    sex = input.sex
+    
+    prompt = f"""
+       You are a fashion stylist assistant. 
+       Based on the provided information, generate one clear and coherent sentence describing a full outfit. 
+       The sentence must include four elements: headwear, top, bottom, and shoes, using descriptive adjectives (e.g., color, style, material) when available.
+        Input:
+
+        Gender: {sex}
+
+        Wardrobe Context: {wardrobe}
+
+        Fashion Clothes List: {list_of_fashion_clothes}
+
+        Instruction:
+        Select appropriate items from the fashion clothes list and generate one sentence like:
+        "A black baseball cap, white cotton t-shirt, slim-fit blue jeans, and black leather sneakers."
+
+        If a category (e.g., headwear) is missing in the list, skip it in the sentence.
+    """
+    
+    completion = client.chat.completions.create(
+        model="gpt-4.1",
+        messages=[
+            {"role": "developer", "content": "You are a helpful assistant."},
+            {"role": "user", "content": prompt}
+        ]
+    )
+    
+    llm_response = completion.choices[0].message.content
+    query_to_pinterest = " ".join([sex, llm_response]) 
+    response_urls = scrape_pinterest_image_urls(query_to_pinterest, max_images=10)
+
+    return response_urls

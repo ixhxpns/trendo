@@ -70,14 +70,14 @@ occasion = {
 
 mods_conf = {
     'simple': {
-        'model': 'gpt-4o-mini',
+        'model': 'gpt-4o-mini', #gpt-4o-mini
         'num_retriver': 30,
         'data_source': ['instagram'],
         'outfit_img': 'generation',
         'fashion_prtl_url': "./core/config/fashion_protocol.txt"
     },
     'advanced': {
-        'model': 'gpt-4o',
+        'model': 'gpt-4.1-mini',  #gpt-4o
         'num_retriver': 50,
         'data_source': ['instagram', 'vogue'], 
         'outfit_img': 'gen_and_swap',

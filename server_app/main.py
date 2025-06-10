@@ -9,9 +9,9 @@ from llama_index.embeddings.openai import OpenAIEmbedding
 from core.instagram_data_parsing import data_parsing
 from core.instagram_data_analysation import data_analysation_only_img
 from core.instagram_data_vectorization import vectorization
-from core.recommendation_system import recommendation_core_v2
-from core.clothes_recognition import clothes_recognition_openai
-from core.helpers.schemas import Item, RecommendationInput, ClothesRecognition
+from core.recommendation_system import recommendation_core_v2, inspiration_core
+from core.clothes_recognition import clothes_recognition_openai, ai_stylist_openai
+from core.helpers.schemas import Item, RecommendationInput, ClothesRecognition, AIStylist, InspirationInput
 import openai
 import os
 
@@ -63,10 +63,22 @@ def knowledge_base(item: RecommendationInput):
     response = recommendation_core_v2(index, item, True)
     return {"message": response}
 
+@app.post("/inspiration/")
+def inspiration(item: InspirationInput):
+    response = inspiration_core(index, item, True)
+    return {"message": response}
+
 @app.post("/clothes_recognition")
 def clothes_recognition(item: ClothesRecognition):
 
     response = clothes_recognition_openai(item.url)
+    return {"message": response}
+
+@app.post("/ai_stylist")
+def ai_stylist(item: AIStylist):
+
+    #response = clothes_recognition_openai(item.url)
+    response = ai_stylist_openai(item)
     return {"message": response}
 
 if __name__ == "__main__":
