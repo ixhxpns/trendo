@@ -22,6 +22,21 @@ export class CodeService {
     ) {}
 
     /**
+     * verify existing code
+     * @param {String} value - Code value
+     * @param {CodeType} type - Code type
+     * @returns {Promise<Code>}
+     */
+    async verifyExisting(value: string, type: CodeType): Promise<Code> {
+        return this.codes.repository.findOne({
+            where: {
+                value,
+                type,
+            },
+        });
+    }
+
+    /**
      * Return user's public codes
      * @param {User} user - User
      * @returns {Promise<Code[]>}

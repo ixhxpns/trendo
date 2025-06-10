@@ -1,0 +1,79 @@
+import { Injectable } from '@nestjs/common';
+import { lastValueFrom } from 'rxjs';
+import { HttpService } from '@nestjs/axios';
+import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
+
+import { AppConfigService } from '@/common/services/app-config.service';
+import { FileService } from '@/common/services/s3.service';
+import { RabbitExchanges } from '@/common';
+
+import type { User } from '../user/models/user.model';
+import type { Item } from '../item/models/item.model';
+import { RmqItemRequests } from '../item/enums/rmqs.enum';
+
+import type { IFindOptions } from './repository/inspiration.repository';
+import { InspirationRepository } from './repository/inspiration.repository';
+import type { CreateInspirationDto } from './dtos/create.inspiration.dto';
+import type { Inspiration } from './models/inspiration.model';
+
+@Injectable()
+export class InspirationService {
+    constructor(
+        private readonly repository: InspirationRepository,
+        private readonly http: HttpService,
+        private readonly config: AppConfigService,
+        private readonly fileService: FileService,
+        private readonly amqp: AmqpConnection,
+    ) {}
+
+    async getInspirationFromAi(
+        user: User,
+    ): Promise<{ items: Item[]; outfitUrl: string } | []> {
+        const items = await this.amqp.request<Item[]>({
+            exchange: RabbitExchanges.REQUESTS,
+            routingKey: RmqItemRequests.GetAll,
+            payload: { user },
+        });
+        const aiApiUrl = this.config.aiApiConfig.inspirationUrl;
+        const data = {
+            items,
+            sex: user.gender || 'man',
+        };
+        const response = await lastValueFrom(this.http.post(aiApiUrl, data));
+        const inspiration = response.data.message;
+
+        return inspiration;
+    }
+
+    async create(
+        options: CreateInspirationDto,
+        user: User,
+    ): Promise<Inspiration> {
+        const imageBuffer = await this.fileService.downloadImageFromUrl(
+            options.image,
+        );
+        const imageUrl = await this.fileService.uploadImage(
+            imageBuffer,
+            'outfit_checks',
+            user.id,
+        );
+
+        options.image = imageUrl;
+
+        return this.repository.create(options, user);
+    }
+
+    async findPaginated(filter: IFindOptions<Inspiration>, user: User) {
+        return this.repository.findPaginated(filter, user);
+    }
+
+    async findOne(id: number, user: User): Promise<Inspiration> {
+        return this.repository.findOne({
+            where: { id, user: { id: user.id } },
+        });
+    }
+
+    async remove(id: number, user: User): Promise<void> {
+        await this.repository.delete(id, user);
+    }
+}

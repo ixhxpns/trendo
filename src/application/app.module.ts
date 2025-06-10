@@ -33,6 +33,7 @@ import { ChildThemeModule } from './modules/child-theme/child-theme.module';
 import { GeocodingModule } from './modules/geocoding/gecoding.module';
 import { WeatherModule } from './modules/weather/weather.module';
 import { OutfitCheckModule } from './modules/ai-stylist/outfit-check.module';
+import { InspirationModule } from './modules/inspiration/inspiration.module';
 
 @Module({
     imports: [
@@ -61,6 +62,7 @@ import { OutfitCheckModule } from './modules/ai-stylist/outfit-check.module';
         GeocodingModule,
         WeatherModule,
         OutfitCheckModule,
+        InspirationModule,
     ],
     controllers: [PublicController],
     providers: [],
