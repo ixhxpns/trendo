@@ -34,6 +34,7 @@ import {
 import { Aesthetic } from '../../aesthetic/models/aesthetic.model';
 import { Brand } from '../../brand/models/brand.model';
 import { ChildTheme } from '../../child-theme/models/child-theme.model';
+import { OutfitCheck } from '../../ai-stylist/models/outfit-check.model';
 
 @Entity('users')
 export class User extends AbstractEntity {
@@ -128,6 +129,9 @@ export class User extends AbstractEntity {
 
     @OneToMany(() => Outfit, (outfit) => outfit.user)
     outfits: Outfit[];
+
+    @OneToMany(() => OutfitCheck, (outfitChecks) => outfitChecks.user)
+    outfitChecks: OutfitCheck[];
 
     @OneToOne(
         () => BodyMeasurement,

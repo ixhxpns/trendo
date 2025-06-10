@@ -25,7 +25,7 @@ export class OutfitCheck extends AbstractEntity {
     @Column({ type: 'text' })
     tipsTricks: string;
 
-    @ManyToOne(() => User, (user) => user.outfits, {
+    @ManyToOne(() => User, (user) => user.outfitChecks, {
         onDelete: 'CASCADE',
     })
     user: User;

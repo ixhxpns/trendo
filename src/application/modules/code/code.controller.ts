@@ -1,4 +1,12 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+    Body,
+    Controller,
+    Get,
+    HttpCode,
+    HttpStatus,
+    Param,
+    Post,
+} from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
 import { ResponseFormat } from '@/common/interceptors';
@@ -12,6 +20,8 @@ import { ResetRequest, SignUpVerifyRequest } from './dtos';
 import { LoginEmailRequest } from './dtos/requests/login-email.request';
 import { ChangeEmailRequest } from './dtos/requests/change-email.request';
 import { ChangePasswordRequest } from './dtos/requests/change-password.request';
+import { CodeType } from './enums/code-type.enum';
+import type { Code } from './models';
 
 @ApiTags('Code')
 @Controller('code')
@@ -62,6 +72,16 @@ export class CodeController {
         return this.service.changePassword(user, dto.code);
     }
 
+    @AllowUnauthorized()
+    @Get('check/:type/:value')
+    @ApiOkResponse({ type: ResponseFormat })
+    @HttpCode(HttpStatus.OK)
+    async public(
+        @Param('type') type: CodeType,
+        @Param('value') value: string,
+    ): Promise<Code> {
+        return this.service.verifyExisting(value, type);
+    }
     // @Get('public')
     // @ApiOkResponse({ type: ResponseFormat })
     // @HttpCode(HttpStatus.OK)
