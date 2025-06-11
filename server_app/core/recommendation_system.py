@@ -44,7 +44,7 @@ def recommendation_core_v2(index, input, is_prod):
     
     sorted_data = sorted(response, key=lambda x: x.node.metadata['likes'], reverse=True)
     #sorted_data_response = sorted_data[:15] # select top result sorted by number of likes
-
+    #print('sorted_data: ', sorted_data)
     # handling the case when we do not have the clothes (edge case)
     list_of_clothes = ''
     if len(response) > 0:

@@ -80,7 +80,7 @@ def clothes_recognition_openai(image_url: str):
     prompt = """
         Identify the type of clothing in the image. Extract the category, subcategory, color, and brand if possible.
         Format the response as JSON with fields: name, description, subcategory, color (as array), brand. 
-        For property description provide very detailed description
+        For property description provide  detailed description to 200 characters
         If a clothes item has several colours - return several
         Analyse only clothes, not background
     """
