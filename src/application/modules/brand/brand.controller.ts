@@ -11,11 +11,13 @@ import {
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
 import { HttpUser } from '@/common';
+import { AllowChild } from '@/common/decorators/allow-child.decorator';
 
 import { User } from '../user/models/user.model';
 
 import { BrandService } from './brand.service';
 
+@AllowChild()
 @ApiTags('Brand')
 @Controller('brand')
 export class BrandController {
