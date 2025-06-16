@@ -246,4 +246,11 @@ export class AppConfigService {
             endpoint: this.getString('WEATHERAPI_ENDPOINT'),
         };
     }
+
+    get shoppingApiConfig() {
+        return {
+            apiKey: this.getString('SHOPPING_API_KEY'),
+            endpoint: this.getString('SHOPPING_API_ENDPOINT'),
+        };
+    }
 }

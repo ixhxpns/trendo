@@ -34,6 +34,8 @@ import { GeocodingModule } from './modules/geocoding/gecoding.module';
 import { WeatherModule } from './modules/weather/weather.module';
 import { OutfitCheckModule } from './modules/ai-stylist/outfit-check.module';
 import { InspirationModule } from './modules/inspiration/inspiration.module';
+import { ShoppingModule } from './modules/shopping/shopping.module';
+import { WishlistModule } from './modules/wishlist/wishlist.module';
 
 @Module({
     imports: [
@@ -63,6 +65,8 @@ import { InspirationModule } from './modules/inspiration/inspiration.module';
         WeatherModule,
         OutfitCheckModule,
         InspirationModule,
+        ShoppingModule,
+        WishlistModule,
     ],
     controllers: [PublicController],
     providers: [],
