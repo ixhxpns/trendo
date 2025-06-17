@@ -12,10 +12,7 @@ RUN set -eux; \
     echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" \
       > /etc/apt/sources.list.d/google-chrome.list
 
-# 2) Install the latest stable Chrome
-# RUN apt-get update && \
-#     apt-get install -y --no-install-recommends google-chrome-stable && \
-#     rm -rf /var/lib/apt/lists/*
+# 2) Install Chrome
 ENV CHROME_VERSION=114.0.5735.198-1
 RUN wget -q https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${CHROME_VERSION}_amd64.deb
 RUN apt-get -y update

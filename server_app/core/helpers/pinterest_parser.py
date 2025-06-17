@@ -7,6 +7,9 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.keys import Keys
 
+from selenium.webdriver.chrome.service import Service
+from webdriver_manager.chrome import ChromeDriverManager
+
 def extract_original_from_srcset(img_tag: "bs4.element.Tag") -> Optional[str]:
     """
     From an <img> tag’s srcset, pick the URL under /originals/.
@@ -44,12 +47,13 @@ def scrape_pinterest_image_urls(
     opts.add_argument("--no-sandbox")
     opts.add_argument("--window-size=1920,1080")
 
-    driver = (
-        webdriver.Chrome(executable_path=driver_path, options=opts)
-        if driver_path
-        else webdriver.Chrome(options=opts)
-    )
-
+    # driver = (
+    #     webdriver.Chrome(executable_path=driver_path, options=opts)
+    #     if driver_path
+    #     else webdriver.Chrome(options=opts)
+    # )
+    service = Service(ChromeDriverManager().install())
+    driver = webdriver.Chrome(service=service, options=opts)
     try:
         # --- Load the search page ---
         url = f"https://www.pinterest.com/search/pins/?q={query.replace(' ', '%20')}"
