@@ -8,5 +8,4 @@ llama-index
 llama-index-vector-stores-chroma
 pandas==2.2.2
 fal-client
-webdriver-manager
 selenium

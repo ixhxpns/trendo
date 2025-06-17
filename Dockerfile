@@ -38,7 +38,7 @@ RUN apt-get update && \
 COPY server_app/requirements.txt ./server_app/
 RUN pip install --no-cache-dir -r server_app/requirements.txt
 
-# 5) Copy your app & runtime files
+# 5) Copy app & runtime files
 COPY server_app ./server_app
 COPY server_app/.env ./server_app/.env
 
