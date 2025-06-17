@@ -9,6 +9,7 @@ import { LoginResponse, RefreshResponse } from './dtos';
 import { AuthService } from './auth.service';
 import { RefreshRequest } from './dtos/requests/refresh.request';
 import { GoogleSignupRequest } from './dtos/requests/google.signup.request';
+import { AppleSignupRequest } from './dtos/requests/apple.signup.request';
 import { ForgotRequest } from './dtos/requests/forgot.request';
 
 @ApiTags('Auth')
@@ -56,5 +57,15 @@ export class AuthController {
         @Body() body: GoogleSignupRequest,
     ): Promise<LoginResponse> {
         return this.service.loginWithGoogle(body);
+    }
+
+    @AllowUnauthorized()
+    @Post('apple')
+    @ApiOkResponse()
+    @HttpCode(HttpStatus.OK)
+    async loginWithApple(
+        @Body() dto: AppleSignupRequest,
+    ): Promise<LoginResponse> {
+        return this.service.loginWithApple(dto);
     }
 }

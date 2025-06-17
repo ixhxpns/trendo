@@ -5,9 +5,11 @@ import {
     NotFoundException,
     UnauthorizedException,
 } from '@nestjs/common';
+import { sign } from 'jsonwebtoken';
 
 import { JwtService } from '@/common/services/jwt.service';
 import { compare, RabbitExchanges } from '@/common';
+import { AppConfigService } from '@/common/services/app-config.service';
 
 import type { User } from '../user/models/user.model';
 import { RmqUserRequests } from '../user/enums/rmqs.enum';
@@ -16,8 +18,10 @@ import { SignupProviders } from '../user/enums/signup.providers.enum';
 import type { IJwtPayload } from './interfaces';
 import type { LoginRequestDto, LoginResponse, SignUpRequest } from './dtos';
 import { GoogleAuthService } from './services/google.auth.service';
+import { AppleAuthService } from './services/apple.auth.service';
 import { RmqAuthEvents } from './enums';
 import type { GoogleSignupRequest } from './dtos/requests/google.signup.request';
+import type { AppleSignupRequest } from './dtos/requests/apple.signup.request';
 
 @Injectable()
 export class AuthService {
@@ -25,6 +29,8 @@ export class AuthService {
         private readonly amqp: AmqpConnection,
         private readonly jwtService: JwtService,
         private readonly googleAuthService: GoogleAuthService,
+        private readonly appleAuthService: AppleAuthService,
+        private readonly config: AppConfigService,
     ) {}
 
     /**
@@ -223,5 +229,72 @@ export class AuthService {
         const refreshToken = this.jwtService.refreshToken(localPayload);
 
         return { accessToken, refreshToken };
+    }
+
+    async loginWithApple(dto: AppleSignupRequest) {
+        const payload = await this.appleAuthService.verifyAuthCode({
+            clientId: this.config.appleAuthConfig.clientId,
+            clientSecret: this.generateAppleClientSecret(),
+            code: dto.code,
+            grantType: 'authorization_code',
+        });
+        // eslint-disable-next-line @typescript-eslint/naming-convention
+        const { id_token } = payload;
+
+        if (!id_token) {
+            throw new UnauthorizedException('Apple Auth is not verified');
+        } else {
+            let user = await this.amqp.request<User>({
+                exchange: RabbitExchanges.REQUESTS,
+                routingKey: RmqUserRequests.Get,
+                payload: { email: dto.email },
+            });
+
+            if (!user) {
+                user = await this.amqp.request<User>({
+                    exchange: RabbitExchanges.REQUESTS,
+                    routingKey: RmqUserRequests.CreateWithoutPassword,
+                    payload: {
+                        email: dto.email,
+                        firstName: `${dto.firstName || ''}`,
+                        lastName: `${dto.lastName || ''}`,
+                        gender: 'both',
+                        signupProvider: SignupProviders.Apple,
+                        verified: true,
+                    },
+                });
+            }
+
+            const localPayload: IJwtPayload = {
+                sub: user.id,
+                email: user.email,
+                efa: user.efaEnabled,
+            };
+            const accessToken = this.jwtService.accessToken(localPayload);
+            const refreshToken = this.jwtService.refreshToken(localPayload);
+
+            return { accessToken, refreshToken };
+        }
+    }
+
+    private generateAppleClientSecret() {
+        // return 'test';
+        const now = Math.floor(Date.now() / 1000);
+        const payload = {
+            iss: this.config.appleAuthConfig.teamId,
+            iat: now,
+            exp: now + 60 * 60 * 24, // 1 day
+            aud: 'https://appleid.apple.com',
+            sub: this.config.appleAuthConfig.clientId,
+        };
+
+        return sign(
+            payload,
+            this.config.appleAuthConfig.privateKey.replace(/\\n/g, '\n'),
+            {
+                algorithm: 'ES256',
+                keyid: this.config.appleAuthConfig.keyId,
+            },
+        );
     }
 }
