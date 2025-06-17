@@ -140,6 +140,20 @@ export class AppConfigService {
         };
     }
 
+    get appleAuthConfig(): {
+        clientId: string;
+        teamId: string;
+        keyId: string;
+        privateKey: string;
+    } {
+        return {
+            clientId: this.getString('APPLE_CLIENT_ID'),
+            teamId: this.getString('APPLE_TEAM_ID'),
+            keyId: this.getString('APPLE_KEY_ID'),
+            privateKey: this.getString('APPLE_PRIVATE_KEY'),
+        };
+    }
+
     get mailConfig(): MailerOptions {
         return {
             transport: {
