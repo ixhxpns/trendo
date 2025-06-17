@@ -3,11 +3,7 @@ USER root
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
-      python3 python3-venv curl \
-      libnss3 libgconf-2-4 libxss1 libxtst6 \
-      libatk1.0-0 libatk-bridge2.0-0 libcups2 \
-      libxcomposite1 libxdamage1 libxrandr2 \
-      libgbm1 libasound2 libxshmfence1 && \
+      python3 python3-venv curl && \
     rm -rf /var/lib/apt/lists/*
 
 RUN curl -sS https://bootstrap.pypa.io/get-pip.py -o /tmp/get-pip.py && \
