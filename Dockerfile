@@ -2,17 +2,32 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
+# Copy requirements first to leverage Docker cache
 COPY server_app/requirements.txt ./server_app/
 
-RUN wget -qO - https://dl.google.com/linux/linux_signing_key.pub \
+# Install Google Chrome (stable) + deps, plus wget, gnupg, unzip
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      wget \
+      gnupg \
+      ca-certificates \
+      apt-transport-https \
+      unzip \
+ && rm -rf /var/lib/apt/lists/* \
+ \
+ # Add Google's signing key and repo
+ && wget -qO - https://dl.google.com/linux/linux_signing_key.pub \
       | apt-key add - \
  && echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" \
       > /etc/apt/sources.list.d/google-chrome.list \
+ \
+ # Install Chrome
  && apt-get update \
- && apt-get install -y --no-install-recommends google-chrome-stable \
+ && apt-get install -y --no-install-recommends \
+      google-chrome-stable \
  && rm -rf /var/lib/apt/lists/*
+
 # 3. Install matching ChromeDriver
-#    Pin version to whatever Chrome you just installed (e.g. 114)
 ARG CHROMEDRIVER_VERSION=114.0.5735.90
 RUN wget -O /tmp/chromedriver.zip \
       https://chromedriver.storage.googleapis.com/${CHROMEDRIVER_VERSION}/chromedriver_linux64.zip \
@@ -20,8 +35,10 @@ RUN wget -O /tmp/chromedriver.zip \
  && rm /tmp/chromedriver.zip \
  && chmod +x /usr/local/bin/chromedriver
 
+# Python deps
 RUN pip install --no-cache-dir -r server_app/requirements.txt
 
+# Copy your app code
 COPY server_app ./server_app
 COPY server_app/.env server_app/.env
 
@@ -29,4 +46,4 @@ WORKDIR /app/server_app
 
 EXPOSE 8000
 
-CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port 8000 --reload"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
