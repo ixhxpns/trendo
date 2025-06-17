@@ -2,33 +2,35 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
-# Copy requirements first to leverage Docker cache
+# Copy requirements early for caching
 COPY server_app/requirements.txt ./server_app/
 
-# Install dependencies and Chrome 114
-ARG CHROME_VERSION=114.0.5735.90-1
+ARG CHROME_VERSION=114.0.5735.90
 ARG CHROMEDRIVER_VERSION=114.0.5735.90
 
+# Install system dependencies, Chrome 114 via .deb, and matching ChromeDriver
 RUN apt-get update && apt-get install -y --no-install-recommends \
     wget \
-    gnupg \
-    ca-certificates \
-    apt-transport-https \
     unzip \
     curl \
+    gnupg \
+    ca-certificates \
     fonts-liberation \
+    libnss3 \
+    libxss1 \
+    libasound2 \
+    libatk-bridge2.0-0 \
+    libgtk-3-0 \
+    libx11-xcb1 \
+    xdg-utils \
     && rm -rf /var/lib/apt/lists/* \
- \
-    # Add Google's signing key and Chrome repo
-    && wget -qO - https://dl.google.com/linux/linux_signing_key.pub | apt-key add - \
-    && echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google-chrome.list \
- \
-    # Install pinned Chrome version
-    && apt-get update \
-    && apt-get install -y --no-install-recommends google-chrome-stable=${CHROME_VERSION} \
-    && rm -rf /var/lib/apt/lists/* \
- \
-    # Download and install matching ChromeDriver version
+\
+    # Download and install Chrome 114 .deb
+    && wget https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${CHROME_VERSION}-1_amd64.deb -O /tmp/chrome.deb \
+    && apt-get update && apt-get install -y ./tmp/chrome.deb \
+    && rm /tmp/chrome.deb \
+\
+    # Install matching ChromeDriver
     && wget -O /tmp/chromedriver.zip "https://chromedriver.storage.googleapis.com/${CHROMEDRIVER_VERSION}/chromedriver_linux64.zip" \
     && unzip /tmp/chromedriver.zip -d /usr/local/bin \
     && rm /tmp/chromedriver.zip \
@@ -37,7 +39,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Install Python dependencies
 RUN pip install --no-cache-dir -r server_app/requirements.txt
 
-# Copy the rest of your app
+# Copy the rest of the application
 COPY server_app ./server_app
 COPY server_app/.env server_app/.env
 
