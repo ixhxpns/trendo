@@ -17,7 +17,7 @@ RUN set -eux; \
     echo ">>> Downloading ChromeDriver $CR_VER"; \
     wget -q "https://storage.googleapis.com/chrome-for-testing-public/${CR_VER}/linux64/chromedriver-linux64.zip" \
       -O /tmp/chromedriver.zip; \
-    unzip /tmp/chromedriver.zip -d /usr/local/bin; \
+    unzip -j /tmp/chromedriver.zip "chromedriver-linux64/chromedriver" -d /usr/local/bin; \
     chmod +x /usr/local/bin/chromedriver; \
     rm /tmp/chromedriver.zip; \
     echo ">>> ChromeDriver: $(chromedriver --version)"
