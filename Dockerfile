@@ -5,7 +5,10 @@ WORKDIR /app
 # Copy requirements first to leverage Docker cache
 COPY server_app/requirements.txt ./server_app/
 
-# Install dependencies, Chrome, and matching ChromeDriver
+# Install dependencies and Chrome 114
+ARG CHROME_VERSION=114.0.5735.90-1
+ARG CHROMEDRIVER_VERSION=114.0.5735.90
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
     wget \
     gnupg \
@@ -16,20 +19,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     fonts-liberation \
     && rm -rf /var/lib/apt/lists/* \
  \
-    # Add Google's signing key and repo
+    # Add Google's signing key and Chrome repo
     && wget -qO - https://dl.google.com/linux/linux_signing_key.pub | apt-key add - \
     && echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google-chrome.list \
  \
-    # Install Google Chrome
-    && apt-get update && apt-get install -y --no-install-recommends google-chrome-stable \
+    # Install pinned Chrome version
+    && apt-get update \
+    && apt-get install -y --no-install-recommends google-chrome-stable=${CHROME_VERSION} \
     && rm -rf /var/lib/apt/lists/* \
  \
-# Get matching ChromeDriver version
-&& CHROME_VERSION=$(google-chrome --version | grep -oP '\d+\.\d+\.\d+\.\d+' | cut -d. -f1-3) \
-&& CHROMEDRIVER_VERSION=$(curl -s "https://chromedriver.storage.googleapis.com/LATEST_RELEASE_$CHROME_VERSION") \
-&& echo "Using ChromeDriver version $CHROMEDRIVER_VERSION for Chrome $CHROME_VERSION" \
- \
-    # Download and install ChromeDriver
+    # Download and install matching ChromeDriver version
     && wget -O /tmp/chromedriver.zip "https://chromedriver.storage.googleapis.com/${CHROMEDRIVER_VERSION}/chromedriver_linux64.zip" \
     && unzip /tmp/chromedriver.zip -d /usr/local/bin \
     && rm /tmp/chromedriver.zip \
