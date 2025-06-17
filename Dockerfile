@@ -13,27 +13,26 @@ RUN set -eux; \
       > /etc/apt/sources.list.d/google-chrome.list
 
 # 2) Install Chrome
-ENV CHROME_VERSION=114.0.5735.198-1
-RUN wget -q https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${CHROME_VERSION}_amd64.deb
-RUN apt-get -y update
-RUN apt-get install -y ./google-chrome-stable_${CHROME_VERSION}_amd64.deb
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends google-chrome-stable && \
+    rm -rf /var/lib/apt/lists/*
 
-# 3) Download the matching Chromedriver (with fallback)
-RUN set -eux; \
-    CHROME_MAJOR=$(google-chrome --version | grep -oP '\d+' | head -1); \
-    # спочатку пробуємо конкретний мажорний реліз, і якщо не знайшли — беремо останній
-    if curl --fail --silent https://chromedriver.storage.googleapis.com/LATEST_RELEASE_${CHROME_MAJOR} \
-        >/dev/null; then \
-      CHROMEDRIVER_VERSION=$(curl -sS https://chromedriver.storage.googleapis.com/LATEST_RELEASE_${CHROME_MAJOR}); \
-    else \
-      CHROMEDRIVER_VERSION=$(curl -sS https://chromedriver.storage.googleapis.com/LATEST_RELEASE); \
-    fi; \
-    wget -q \
-      "https://chromedriver.storage.googleapis.com/${CHROMEDRIVER_VERSION}/chromedriver_linux64.zip" \
-      -O /tmp/chromedriver.zip; \
-    unzip /tmp/chromedriver.zip -d /usr/local/bin; \
-    chmod +x /usr/local/bin/chromedriver; \
-    rm /tmp/chromedriver.zip
+# # 3) Download the matching Chromedriver (with fallback)
+# RUN set -eux; \
+#     CHROME_MAJOR=$(google-chrome --version | grep -oP '\d+' | head -1); \
+#     # спочатку пробуємо конкретний мажорний реліз, і якщо не знайшли — беремо останній
+#     if curl --fail --silent https://chromedriver.storage.googleapis.com/LATEST_RELEASE_${CHROME_MAJOR} \
+#         >/dev/null; then \
+#       CHROMEDRIVER_VERSION=$(curl -sS https://chromedriver.storage.googleapis.com/LATEST_RELEASE_${CHROME_MAJOR}); \
+#     else \
+#       CHROMEDRIVER_VERSION=$(curl -sS https://chromedriver.storage.googleapis.com/LATEST_RELEASE); \
+#     fi; \
+#     wget -q \
+#       "https://chromedriver.storage.googleapis.com/${CHROMEDRIVER_VERSION}/chromedriver_linux64.zip" \
+#       -O /tmp/chromedriver.zip; \
+#     unzip /tmp/chromedriver.zip -d /usr/local/bin; \
+#     chmod +x /usr/local/bin/chromedriver; \
+#     rm /tmp/chromedriver.zip
 
 # 4) Install Python deps
 COPY server_app/requirements.txt ./server_app/
