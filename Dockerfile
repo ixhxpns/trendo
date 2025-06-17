@@ -17,14 +17,16 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends google-chrome-stable && \
     rm -rf /var/lib/apt/lists/*
 
-# 3) Download the matching Chromedriver
+# 3) Download the matching Chromedriver (with fallback)
 RUN set -eux; \
-    # extract just the major version number, e.g. "115" from "Google Chrome 115.0.5790.102"
     CHROME_MAJOR=$(google-chrome --version | grep -oP '\d+' | head -1); \
-    # query the Chromedriver bucket for the latest 115.x driver
-    CHROMEDRIVER_VERSION=$(curl -sS \
-      "https://chromedriver.storage.googleapis.com/LATEST_RELEASE_${CHROME_MAJOR}"); \
-    # fetch, unzip, and make it executable
+    # спочатку пробуємо конкретний мажорний реліз, і якщо не знайшли — беремо останній
+    if curl --fail --silent https://chromedriver.storage.googleapis.com/LATEST_RELEASE_${CHROME_MAJOR} \
+        >/dev/null; then \
+      CHROMEDRIVER_VERSION=$(curl -sS https://chromedriver.storage.googleapis.com/LATEST_RELEASE_${CHROME_MAJOR}); \
+    else \
+      CHROMEDRIVER_VERSION=$(curl -sS https://chromedriver.storage.googleapis.com/LATEST_RELEASE); \
+    fi; \
     wget -q \
       "https://chromedriver.storage.googleapis.com/${CHROMEDRIVER_VERSION}/chromedriver_linux64.zip" \
       -O /tmp/chromedriver.zip; \
