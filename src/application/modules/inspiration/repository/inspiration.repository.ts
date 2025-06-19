@@ -107,6 +107,16 @@ export class InspirationRepository {
         return this.repository.find({ where: { user: { id: user.id } } });
     }
 
+    findForGetInspirationFromAi(user: User): Promise<Inspiration[]> {
+        return this.repository
+            .createQueryBuilder('inspiration')
+            .select(['inspiration.id', 'inspiration.image'])
+            .where('inspiration.user_id = :userId', { userId: user.id })
+            .orderBy('inspiration.createdAt', 'DESC')
+            .limit(10)
+            .getMany();
+    }
+
     async delete(id: number, user: User): Promise<Inspiration> {
         const inspiration = await this.findOne({
             where: { id, user: { id: user.id } },

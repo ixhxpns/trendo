@@ -26,9 +26,7 @@ export class InspirationService {
         private readonly amqp: AmqpConnection,
     ) {}
 
-    async getInspirationFromAi(
-        user: User,
-    ): Promise<{ items: Item[]; outfitUrl: string } | []> {
+    async getInspirationFromAi(user: User): Promise<string[]> {
         const items = await this.amqp.request<Item[]>({
             exchange: RabbitExchanges.REQUESTS,
             routingKey: RmqItemRequests.GetAll,
@@ -40,9 +38,16 @@ export class InspirationService {
             sex: user.gender || 'man',
         };
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
-        const inspiration = response.data.message;
+        const inspiration = response.data.message.map((insp) => ({
+            // eslint-disable-next-line unicorn/no-null
+            id: null,
+            image: insp,
+        }));
 
-        return inspiration;
+        const savedInspiration =
+            await this.repository.findForGetInspirationFromAi(user);
+
+        return [...inspiration, ...savedInspiration];
     }
 
     async create(
