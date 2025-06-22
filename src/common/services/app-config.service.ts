@@ -106,7 +106,7 @@ export class AppConfigService {
             ssl: isSslEnabled
                 ? {
                       ca: readFileSync(
-                          join(__dirname, '../../certs/us-east-2-bundle.pem'),
+                          join(__dirname, '../../certs/global-bundle.pem'),
                       ).toString(),
                       rejectUnauthorized: true,
                   }
