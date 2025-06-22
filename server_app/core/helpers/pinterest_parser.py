@@ -1,9 +1,11 @@
 import re
 import time
 from typing import List, Optional
+import platform
 
 from bs4 import BeautifulSoup
 from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.keys import Keys
 
@@ -36,38 +38,42 @@ def scrape_pinterest_image_urls(
     Use Selenium to load Pinterest search results, scroll to lazy-load pins,
     then extract the full-res "originals" image URLs from each <img> tag.
     """
-    # --- Configure ChromeDriver ---
     opts = Options()
     if headless:
         opts.add_argument("--headless")
-    opts.add_argument("--disable-gpu")
     opts.add_argument("--no-sandbox")
+    opts.add_argument("--disable-gpu")
+    opts.add_argument("--disable-dev-shm-usage")
     opts.add_argument("--window-size=1920,1080")
 
-    driver = (
-        webdriver.Chrome(executable_path=driver_path, options=opts)
-        if driver_path
-        else webdriver.Chrome(options=opts)
-    )
+    system = platform.system().lower()
+
+    if system == "linux":
+        # In Docker/EC2: use Debian's chromium + your pre-installed chromedriver
+        opts.binary_location = "/usr/bin/chromium"
+        chromedriver_bin = driver_path or "/usr/local/bin/chromedriver"
+        service = Service(executable_path=chromedriver_bin)
+        driver = webdriver.Chrome(service=service, options=opts)
+    else:
+        # On macOS/Windows: let SeleniumManager find chrome & chromedriver on PATH
+        if driver_path:
+            service = Service(executable_path=driver_path)
+            driver = webdriver.Chrome(service=service, options=opts)
+        else:
+            driver = webdriver.Chrome(options=opts)
 
     try:
-        # --- Load the search page ---
         url = f"https://www.pinterest.com/search/pins/?q={query.replace(' ', '%20')}"
         driver.get(url)
-        time.sleep(2)  # allow initial JS & images to load
+        time.sleep(2)
 
-        # --- Scroll to load more pins ---
         body = driver.find_element("tag name", "body")
         for _ in range(scrolls):
             body.send_keys(Keys.PAGE_DOWN)
             time.sleep(1)
 
-        # --- Parse rendered HTML ---
         soup = BeautifulSoup(driver.page_source, "html.parser")
-        seen = set()
-        results: List[str] = []
-
-        # --- Extract originals URLs ---
+        seen, results = set(), []
         for img in soup.find_all("img", src=True):
             orig = extract_original_from_srcset(img)
             if orig and "pinimg.com/originals/" in orig and orig not in seen:
