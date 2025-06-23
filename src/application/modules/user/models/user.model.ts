@@ -26,6 +26,8 @@ import { Outfit } from '../../outfit/models/outfit.model';
 import { ItemWear } from '../../wear/models/item-wears.model';
 import { OutfitWear } from '../../wear/models/outfit-wears.model';
 import { Calendar } from '../../calendar/models/calendar.model';
+import { Wishlist } from '../../wishlist/models/wishlist.model';
+import { Subscription } from '../../subscription/models/subscription.model';
 import {
     EyeColors,
     SkinColors,
@@ -125,7 +127,10 @@ export class User extends AbstractEntity {
     codes: Code[];
 
     @OneToMany(() => Item, (item) => item.user)
-    items: Code[];
+    items: Item[];
+
+    @OneToMany(() => Wishlist, (wishlist) => wishlist.user)
+    wishlists: Wishlist[];
 
     @OneToMany(() => Outfit, (outfit) => outfit.user)
     outfits: Outfit[];
@@ -139,6 +144,11 @@ export class User extends AbstractEntity {
         { eager: true },
     )
     bodyMeasurement: BodyMeasurement;
+
+    @OneToOne(() => Subscription, (subscription) => subscription.user, {
+        eager: true,
+    })
+    subscription: Subscription;
 
     @ManyToMany(() => ChildTheme, (childTheme) => childTheme.users, {
         cascade: true,

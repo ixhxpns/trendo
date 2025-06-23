@@ -36,6 +36,7 @@ import { OutfitCheckModule } from './modules/ai-stylist/outfit-check.module';
 import { InspirationModule } from './modules/inspiration/inspiration.module';
 import { ShoppingModule } from './modules/shopping/shopping.module';
 import { WishlistModule } from './modules/wishlist/wishlist.module';
+import { SubscriptionModule } from './modules/subscription/subscription.module';
 
 @Module({
     imports: [
@@ -67,6 +68,7 @@ import { WishlistModule } from './modules/wishlist/wishlist.module';
         InspirationModule,
         ShoppingModule,
         WishlistModule,
+        SubscriptionModule,
     ],
     controllers: [PublicController],
     providers: [],
