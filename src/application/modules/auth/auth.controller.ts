@@ -5,7 +5,7 @@ import { AllowUnauthorized } from '@/common';
 
 import { LoginRequestDto } from './dtos/requests/login.request';
 import { SignUpRequest } from './dtos/requests/signup.request';
-import { LoginResponse, RefreshResponse } from './dtos';
+import { LoginAlternateResponse, LoginResponse, RefreshResponse } from './dtos';
 import { AuthService } from './auth.service';
 import { RefreshRequest } from './dtos/requests/refresh.request';
 import { GoogleSignupRequest } from './dtos/requests/google.signup.request';
@@ -51,11 +51,11 @@ export class AuthController {
 
     @AllowUnauthorized()
     @Post('google')
-    @ApiOkResponse({ type: LoginResponse })
+    @ApiOkResponse({ type: LoginAlternateResponse })
     @HttpCode(HttpStatus.OK)
     async loginWithGoogle(
         @Body() body: GoogleSignupRequest,
-    ): Promise<LoginResponse> {
+    ): Promise<LoginAlternateResponse> {
         return this.service.loginWithGoogle(body);
     }
 
@@ -65,7 +65,7 @@ export class AuthController {
     @HttpCode(HttpStatus.OK)
     async loginWithApple(
         @Body() dto: AppleSignupRequest,
-    ): Promise<LoginResponse> {
+    ): Promise<LoginAlternateResponse> {
         return this.service.loginWithApple(dto);
     }
 }
