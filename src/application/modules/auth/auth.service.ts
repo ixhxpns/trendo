@@ -182,6 +182,8 @@ export class AuthService {
     }
 
     async loginWithGoogle(dto: GoogleSignupRequest) {
+        let isNewUser = false;
+
         if (!dto.acceptedTermsAndConditions) {
             throw new BadRequestException(
                 'We can register user only with accepted of Terms & Conditions',
@@ -206,6 +208,7 @@ export class AuthService {
         });
 
         if (!user) {
+            isNewUser = true;
             user = await this.amqp.request<User>({
                 exchange: RabbitExchanges.REQUESTS,
                 routingKey: RmqUserRequests.CreateWithoutPassword,
@@ -228,10 +231,11 @@ export class AuthService {
         const accessToken = this.jwtService.accessToken(localPayload);
         const refreshToken = this.jwtService.refreshToken(localPayload);
 
-        return { accessToken, refreshToken };
+        return { accessToken, refreshToken, isNewUser };
     }
 
     async loginWithApple(dto: AppleSignupRequest) {
+        let isNewUser = false;
         const payload = await this.appleAuthService.verifyAuthCode({
             clientId: this.config.appleAuthConfig.clientId,
             clientSecret: this.generateAppleClientSecret(),
@@ -256,6 +260,7 @@ export class AuthService {
             });
 
             if (!user) {
+                isNewUser = true;
                 user = await this.amqp.request<User>({
                     exchange: RabbitExchanges.REQUESTS,
                     routingKey: RmqUserRequests.CreateWithoutPassword,
@@ -278,12 +283,11 @@ export class AuthService {
             const accessToken = this.jwtService.accessToken(localPayload);
             const refreshToken = this.jwtService.refreshToken(localPayload);
 
-            return { accessToken, refreshToken };
+            return { accessToken, refreshToken, isNewUser };
         }
     }
 
     private generateAppleClientSecret() {
-        // return 'test';
         const now = Math.floor(Date.now() / 1000);
         const payload = {
             iss: this.config.appleAuthConfig.teamId,
