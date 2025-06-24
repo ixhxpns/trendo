@@ -5,11 +5,11 @@ import { Gender } from '@/application/modules/user/enums/gender.enum';
 export class GoogleSignupRequest {
     @IsString()
     @IsNotEmpty()
-    accessToken: string;
+    code: string;
 
     @IsBoolean()
-    acceptedTermsAndConditions: string;
+    acceptedTermsAndConditions?: boolean = true;
 
     @IsEnum(Gender, { message: 'Invalid gender type' })
-    gender: string;
+    gender?: string = 'both';
 }

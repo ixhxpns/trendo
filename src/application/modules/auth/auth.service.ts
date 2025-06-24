@@ -190,48 +190,67 @@ export class AuthService {
             );
         }
 
-        const payload = await this.googleAuthService.verifyAccessToken(
-            dto.accessToken,
-        );
-        // eslint-disable-next-line @typescript-eslint/naming-convention
-        const { email, given_name, family_name, email_verified } = payload;
-        const gender = dto.gender;
-
-        if (!email_verified) {
-            throw new UnauthorizedException('Google email is not verified');
-        }
-
-        let user = await this.amqp.request<User>({
-            exchange: RabbitExchanges.REQUESTS,
-            routingKey: RmqUserRequests.Get,
-            payload: { email },
+        const payload = await this.googleAuthService.getAccessToken({
+            clientId: this.config.googleOAuthConfig.clientId,
+            clientSecret: this.config.googleOAuthConfig.secret,
+            code: dto.code,
+            grantType: 'authorization_code',
         });
 
-        if (!user) {
-            isNewUser = true;
-            user = await this.amqp.request<User>({
+        // const payload = await this.googleAuthService.getAccessToken(dto.code);
+
+        if (payload?.access_token) {
+            const responseData = await this.googleAuthService.verifyAccessToken(
+                // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+                payload.access_token,
+            );
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            const { email, given_name, family_name, email_verified } =
+                responseData;
+            const gender = dto.gender;
+
+            if (!email_verified) {
+                throw new UnauthorizedException('Google email is not verified');
+            }
+
+            let user = await this.amqp.request<User>({
                 exchange: RabbitExchanges.REQUESTS,
-                routingKey: RmqUserRequests.CreateWithoutPassword,
-                payload: {
-                    email,
-                    firstName: `${given_name || ''}`,
-                    lastName: `${family_name || ''}`,
-                    gender,
-                    signupProvider: SignupProviders.Google,
-                    verified: true,
-                },
+                routingKey: RmqUserRequests.Get,
+                payload: { email },
             });
+
+            if (!user) {
+                isNewUser = true;
+                user = await this.amqp.request<User>({
+                    exchange: RabbitExchanges.REQUESTS,
+                    routingKey: RmqUserRequests.CreateWithoutPassword,
+                    payload: {
+                        email,
+                        firstName: `${given_name || ''}`,
+                        lastName: `${family_name || ''}`,
+                        gender,
+                        signupProvider: SignupProviders.Google,
+                        verified: true,
+                    },
+                });
+            }
+
+            const localPayload: IJwtPayload = {
+                sub: user.id,
+                email: user.email,
+                efa: user.efaEnabled,
+            };
+            const accessToken = this.jwtService.accessToken(localPayload);
+            const refreshToken = this.jwtService.refreshToken(localPayload);
+
+            return {
+                accessToken,
+                refreshToken,
+                isNewUser,
+            };
         }
 
-        const localPayload: IJwtPayload = {
-            sub: user.id,
-            email: user.email,
-            efa: user.efaEnabled,
-        };
-        const accessToken = this.jwtService.accessToken(localPayload);
-        const refreshToken = this.jwtService.refreshToken(localPayload);
-
-        return { accessToken, refreshToken, isNewUser };
+        throw new UnauthorizedException('Google code is not verified');
     }
 
     async loginWithApple(dto: AppleSignupRequest) {
