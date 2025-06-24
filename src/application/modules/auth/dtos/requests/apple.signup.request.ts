@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsString } from 'class-validator';
+import { IsNotEmpty, IsString, IsOptional } from 'class-validator';
 
 export class AppleSignupRequest {
     @IsString()
@@ -6,14 +6,14 @@ export class AppleSignupRequest {
     code: string;
 
     @IsString()
-    @IsNotEmpty()
-    firstName: string;
+    @IsOptional()
+    firstName?: string = '';
 
     @IsString()
-    @IsNotEmpty()
-    lastName: string;
+    @IsOptional()
+    lastName?: string = '';
 
     @IsString()
-    @IsNotEmpty()
-    email: string;
+    @IsOptional()
+    email?: string = '';
 }
