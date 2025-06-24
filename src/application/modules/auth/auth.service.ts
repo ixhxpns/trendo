@@ -5,7 +5,7 @@ import {
     NotFoundException,
     UnauthorizedException,
 } from '@nestjs/common';
-import { sign } from 'jsonwebtoken';
+import { sign, decode } from 'jsonwebtoken';
 
 import { JwtService } from '@/common/services/jwt.service';
 import { compare, RabbitExchanges } from '@/common';
@@ -238,16 +238,21 @@ export class AuthService {
             code: dto.code,
             grantType: 'authorization_code',
         });
+
         // eslint-disable-next-line @typescript-eslint/naming-convention
         const { id_token } = payload;
 
         if (!id_token) {
             throw new UnauthorizedException('Apple Auth is not verified');
         } else {
+            // get email from id_token
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const decoded: any = decode(id_token);
+
             let user = await this.amqp.request<User>({
                 exchange: RabbitExchanges.REQUESTS,
                 routingKey: RmqUserRequests.Get,
-                payload: { email: dto.email },
+                payload: { email: decoded?.email },
             });
 
             if (!user) {
@@ -255,7 +260,7 @@ export class AuthService {
                     exchange: RabbitExchanges.REQUESTS,
                     routingKey: RmqUserRequests.CreateWithoutPassword,
                     payload: {
-                        email: dto.email,
+                        email: decoded?.email,
                         firstName: `${dto.firstName || ''}`,
                         lastName: `${dto.lastName || ''}`,
                         gender: 'both',
