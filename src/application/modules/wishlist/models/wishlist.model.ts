@@ -24,7 +24,7 @@ export class Wishlist extends AbstractEntity {
     @Column({ type: 'varchar', length: 50, nullable: true })
     oldPrice?: string;
 
-    @ManyToOne(() => User, (user) => user.items, {
+    @ManyToOne(() => User, (user) => user.wishlists, {
         onDelete: 'CASCADE',
     })
     user: User;

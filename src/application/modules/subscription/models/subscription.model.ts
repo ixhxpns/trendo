@@ -1,24 +1,26 @@
-import { Entity, Column, Index } from 'typeorm';
+import { Entity, Column, OneToOne, JoinColumn } from 'typeorm';
 
 import { AbstractEntity } from '@/common';
 
+import { User } from '../../user/models/user.model';
+
 @Entity('subscriptions')
 export class Subscription extends AbstractEntity {
-    @Column()
-    @Index('idx_subscriptions_name')
-    name: string;
+    @Column({ type: 'varchar', nullable: false })
+    type: string;
 
-    @Column()
-    @Index('idx_subscriptions_platform')
-    platform: string;
+    @Column({ type: 'timestamp', nullable: false })
+    startDate: Date;
 
-    @Column()
-    @Index('idx_subscriptions_sku')
-    sku: string;
-
-    @Column({ type: 'numeric', nullable: true })
-    price: number;
+    @Column({ type: 'timestamp', nullable: false })
+    endDate: Date;
 
     @Column({ type: 'text', nullable: true })
     description: string;
+
+    @OneToOne(() => User, (user) => user.subscription, {
+        onDelete: 'CASCADE',
+    })
+    @JoinColumn()
+    user: User;
 }
