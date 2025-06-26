@@ -86,6 +86,7 @@ export class StatisticsService {
                     'item__wearsHistory.id',
                 ].join(', '),
             )
+            .having('COUNT(wear.id) > 0')
             .orderBy('"wearCount"', 'DESC')
             .setFindOptions({
                 loadEagerRelations: true,
@@ -190,10 +191,11 @@ export class StatisticsService {
         const forgottenItems = await this.itemRepository
             .createQueryBuilder('item')
             .leftJoin('item.wearsHistory', 'wear')
+            .addSelect('COUNT(wear.id)', 'wearCount')
             .where('item.user_id = :user_id', { user_id: user.id })
-            .andWhere(
-                "(wear.wornAt IS NULL OR wear.wornAt < NOW() - INTERVAL '60 days')",
-            )
+            .andWhere("( wear.wornAt < NOW() - INTERVAL '60 days')")
+            .groupBy('item.id')
+            .orderBy('"wearCount"', 'DESC')
             .limit(10)
             .getMany();
 
