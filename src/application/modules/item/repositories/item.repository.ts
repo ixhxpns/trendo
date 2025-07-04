@@ -122,7 +122,28 @@ export class ItemRepository {
             ...other
         } = filter;
 
-        const paginationOptions: IPaginationOptions = { page, limit };
+        // restrict view 10 count items for unsubscribers
+        let limitBasic = limit;
+        let pageBasic = page;
+
+        if (!user || !user?.subscription) {
+            limitBasic = 10;
+            pageBasic = 1;
+        }
+
+        const now = new Date();
+        const endDate = new Date(user?.subscription?.endDate);
+
+        if (endDate < now) {
+            limitBasic = 10;
+            pageBasic = 1;
+        }
+        ////
+
+        const paginationOptions: IPaginationOptions = {
+            page: pageBasic,
+            limit: limitBasic,
+        };
 
         const where = other.where ?? {};
         where.user = { id: user.id };
