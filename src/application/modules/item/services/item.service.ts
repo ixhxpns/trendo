@@ -3,6 +3,7 @@ import {
     Injectable,
     Logger,
     BadRequestException,
+    ForbiddenException,
     ServiceUnavailableException,
 } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
@@ -188,6 +189,31 @@ export class ItemService {
         user: User,
         file?: Express.Multer.File,
     ): Promise<Item> {
+        // restrict create new item when unsubscriber has currently more  10  items
+        let hasSubscribtion = true;
+
+        if (!user || !user?.subscription) {
+            hasSubscribtion = false;
+        }
+
+        const now = new Date();
+        const endDate = new Date(user?.subscription?.endDate);
+
+        if (endDate < now) {
+            hasSubscribtion = false;
+        }
+
+        if (!hasSubscribtion) {
+            const items = await this.findAll(user);
+
+            if (items.length > 9) {
+                throw new ForbiddenException(
+                    'Your subscription settings do not allow you to create more than 10 units ',
+                );
+            }
+        }
+        ////
+
         if (file) {
             const imageUrl = await this.fileService.uploadImage512x512(
                 file,
