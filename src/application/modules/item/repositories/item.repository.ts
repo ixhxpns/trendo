@@ -125,10 +125,12 @@ export class ItemRepository {
         // restrict view 10 count items for unsubscribers
         let limitBasic = limit;
         let pageBasic = page;
+        let maxAvailableItems = limit;
 
         if (!user || !user?.subscription) {
             limitBasic = 10;
             pageBasic = 1;
+            maxAvailableItems = 10;
         }
 
         const now = new Date();
@@ -137,6 +139,7 @@ export class ItemRepository {
         if (endDate < now) {
             limitBasic = 10;
             pageBasic = 1;
+            maxAvailableItems = 10;
         }
         ////
 
@@ -160,7 +163,14 @@ export class ItemRepository {
             order,
         };
 
-        return paginate(this.repository, paginationOptions, findOptions);
+        const paginatedResult = await paginate(
+            this.repository,
+            paginationOptions,
+            findOptions,
+        );
+        paginatedResult.meta.maxAvailableItems = maxAvailableItems;
+
+        return paginatedResult;
     }
 
     findOneById(id: number, user: User): Promise<Item> {
