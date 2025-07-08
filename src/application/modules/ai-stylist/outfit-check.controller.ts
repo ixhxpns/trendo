@@ -12,7 +12,7 @@ import {
 import { ApiTags, ApiOkResponse } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 
-import { HttpUser } from '@/common';
+import { HttpUser, AllowUnauthorized } from '@/common';
 import { AbstractFilterDto } from '@/common/dtos/abstract-filter.dto';
 import { AllowChild } from '@/common/decorators/allow-child.decorator';
 import { multerOptions } from '@/common/multer.config';
@@ -28,6 +28,17 @@ import { CreateOutfitCheckDto } from './dtos/create.outfit-check.dto';
 @Controller('outfit-check')
 export class OutfitCheckController {
     constructor(private readonly outfitCheckService: OutfitCheckService) {}
+
+    @Post('non-auth-recommendation/:occasionId')
+    @AllowUnauthorized()
+    @ApiOkResponse({ type: Body })
+    @UseInterceptors(FileInterceptor('image', multerOptions))
+    getNonAuthOutfitCheckRecommendation(
+        @Param('occasionId') id: number,
+        @UploadedFile() file: Express.Multer.File,
+    ) {
+        return this.outfitCheckService.getNonAuthRecommendation(id, file);
+    }
 
     @Post('recommendation/:occasionId')
     @ApiOkResponse({ type: Body })

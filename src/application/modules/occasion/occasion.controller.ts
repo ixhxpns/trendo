@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
-import { HttpUser } from '@/common';
+import { HttpUser, AllowUnauthorized } from '@/common';
 import { AllowChild } from '@/common/decorators/allow-child.decorator';
 
 import { User } from '../user/models/user.model';
@@ -24,6 +24,7 @@ export class OccasionController {
     constructor(private readonly service: OccasionService) {}
 
     @Get()
+    @AllowUnauthorized()
     @ApiOkResponse({ type: Body })
     @HttpCode(HttpStatus.OK)
     getStyles() {
