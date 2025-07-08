@@ -53,6 +53,33 @@ export class OutfitCheckService {
             user.id,
             true,
         );
+
+        const res = await this.getOutfitCheckRecommendationFromAi(
+            occasion,
+            url,
+        );
+
+        return res;
+    }
+
+    async getNonAuthRecommendation(id: number, file: Express.Multer.File) {
+        const occasion = await this.amqp.request<Occasion>({
+            exchange: RabbitExchanges.REQUESTS,
+            routingKey: RmqOccasionRequests.GetOneById,
+            payload: { id },
+        });
+
+        if (!file) {
+            throw new BadRequestException('Image file is required');
+        }
+
+        const url = await this.fileService.uploadImage(
+            file,
+            'outfit_checks',
+            0,
+            true,
+        );
+
         const res = await this.getOutfitCheckRecommendationFromAi(
             occasion,
             url,
