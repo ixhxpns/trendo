@@ -1,6 +1,8 @@
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { compare } from 'bcrypt';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
 import { FileService } from '@/common/services/s3.service';
 import { RabbitExchanges } from '@/common';
@@ -10,6 +12,7 @@ import { CodeType, RmqCodeRequests } from '../../code/enums';
 import { UserRepository } from '../repository/user.repository';
 import type { UpdateUserDto } from '../dtos/update.user.dto';
 import type { User } from '../models/user.model';
+import { Subscription } from '../../subscription/models/subscription.model';
 
 @Injectable()
 export class UserService {
@@ -17,9 +20,30 @@ export class UserService {
         private readonly amqp: AmqpConnection,
         private readonly users: UserRepository,
         private readonly fileService: FileService,
+        @InjectRepository(Subscription)
+        private readonly subscriptions: Repository<Subscription>,
     ) {}
 
     async getMe(user: User): Promise<User> {
+        // check and delete expired subscribtion
+        if (user.subscription) {
+            const now = new Date();
+            const endDate = new Date(user.subscription.endDate);
+
+            if (endDate < now) {
+                const subscription = await this.subscriptions.findOne({
+                    where: {
+                        user: { id: user.id },
+                    },
+                });
+
+                if (subscription) {
+                    await this.subscriptions.remove(subscription);
+                }
+            }
+        }
+        //
+
         return this.users.findOneById(user.id);
     }
 

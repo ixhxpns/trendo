@@ -8,10 +8,13 @@ import {
     Param,
     ParseIntPipe,
     Post,
+    UseGuards,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
 import { HttpUser } from '@/common';
+import { SubscriptionCheck } from '@/common/decorators/subscription-check.decorator';
+import { SubscriptionCheckGuard } from '@/common/guards/subscription-check.guard';
 
 import { User } from '../models/user.model';
 import { ChildService } from '../services/child.service';
@@ -20,10 +23,12 @@ import { UpdateChildDto } from '../dtos/update.child.dto';
 
 @ApiTags('Children')
 @Controller('child')
+@UseGuards(SubscriptionCheckGuard)
 export class ChildController {
     constructor(private readonly service: ChildService) {}
 
     @Post()
+    @SubscriptionCheck(['trendo_pro'])
     @ApiOkResponse({ type: User })
     @HttpCode(HttpStatus.CREATED)
     createChild(
@@ -34,6 +39,7 @@ export class ChildController {
     }
 
     @Post(':id/login')
+    @SubscriptionCheck(['trendo_pro'])
     @ApiOkResponse({ type: User })
     @HttpCode(HttpStatus.OK)
     loginAsChild(
@@ -44,6 +50,7 @@ export class ChildController {
     }
 
     @Post(':id')
+    @SubscriptionCheck(['trendo_pro'])
     @ApiOkResponse({ type: User })
     @HttpCode(HttpStatus.OK)
     updateChild(
@@ -55,6 +62,7 @@ export class ChildController {
     }
 
     @Get()
+    @SubscriptionCheck(['trendo_pro'])
     @ApiOkResponse({ type: [User] })
     @HttpCode(HttpStatus.OK)
     getChildren(@HttpUser() user: User) {
@@ -62,6 +70,7 @@ export class ChildController {
     }
 
     @Get(':id')
+    @SubscriptionCheck(['trendo_pro'])
     @ApiOkResponse({ type: User })
     @HttpCode(HttpStatus.OK)
     getChild(@Param('id', ParseIntPipe) id: number, @HttpUser() user: User) {
@@ -69,6 +78,7 @@ export class ChildController {
     }
 
     @Delete(':id')
+    @SubscriptionCheck(['trendo_pro'])
     @ApiOkResponse({ type: User })
     @HttpCode(HttpStatus.OK)
     deleteChild(@Param('id', ParseIntPipe) id: number, @HttpUser() user: User) {
