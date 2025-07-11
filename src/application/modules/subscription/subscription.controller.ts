@@ -18,6 +18,7 @@ import { User } from '../user/models/user.model';
 import { SubscriptionService } from './subscription.service';
 import { CreateSubscriptionDto } from './dtos/create.subscription.dto';
 import { UpdateSubscriptionDto } from './dtos/update.subscription.dto';
+import { GoogleCheckSubscriptionDto } from './dtos/google-check.subscribtion.dto';
 import { Subscription } from './models/subscription.model';
 
 @AllowChild()
@@ -25,6 +26,19 @@ import { Subscription } from './models/subscription.model';
 @Controller('subscription')
 export class SubscriptionController {
     constructor(private readonly subscriptionService: SubscriptionService) {}
+
+    @Post('google-check')
+    @ApiOkResponse()
+    @HttpCode(HttpStatus.OK)
+    checkUpdateDate(
+        @Body() googleCheckSubscriptionDto: GoogleCheckSubscriptionDto,
+        @HttpUser() user: User,
+    ) {
+        return this.subscriptionService.checkUpdateDate(
+            googleCheckSubscriptionDto,
+            user,
+        );
+    }
 
     @Post()
     @ApiOkResponse({ type: Subscription })

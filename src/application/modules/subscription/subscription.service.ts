@@ -1,24 +1,86 @@
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
+
 import {
     // BadRequestException,
     Injectable,
     NotFoundException,
+    UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 // import type { SelectQueryBuilder } from 'typeorm';
 import { Repository } from 'typeorm';
+import { HttpService } from '@nestjs/axios';
+import { lastValueFrom } from 'rxjs';
+import { sign } from 'jsonwebtoken';
+
+import { AppConfigService } from '@/common/services/app-config.service';
 
 import type { User } from '../user/models/user.model';
 
 import { Subscription } from './models/subscription.model';
 import type { CreateSubscriptionDto } from './dtos/create.subscription.dto';
 import type { UpdateSubscriptionDto } from './dtos/update.subscription.dto';
+import type { GoogleCheckSubscriptionDto } from './dtos/google-check.subscribtion.dto';
 
 @Injectable()
 export class SubscriptionService {
     constructor(
+        private readonly config: AppConfigService,
+        private readonly http: HttpService,
         @InjectRepository(Subscription)
         private readonly subscriptionRepository: Repository<Subscription>,
     ) {}
+
+    async checkUpdateDate(dto: GoogleCheckSubscriptionDto, user: User) {
+        const payload = await this.getGoogleAccessToken();
+
+        if (payload?.access_token) {
+            const metaDataResponse = await this.getGoogleMetaDataSubscribtion(
+                dto,
+                payload.access_token,
+            );
+
+            // return metaDataResponse;
+            // MOCK DATA for test
+            // const metaDataResponse = {
+            //     startTime: '2024-01-15T10:00:00Z',
+            //     lineItems: [
+            //         {
+            //             productId: 'premium_monthly_v2',
+            //             expiryTime: '2025-08-20T10:00:00Z',
+            //         },
+            //     ],
+            // };
+
+            if (
+                metaDataResponse?.startTime &&
+                metaDataResponse?.lineItems[0]?.expiryTime
+            ) {
+                const subscription = await this.subscriptionRepository.findOne({
+                    where: { user: { id: user.id } },
+                    relations: ['user'],
+                });
+
+                if (!subscription) {
+                    throw new NotFoundException(
+                        `Subscription not found for user ${user.id}`,
+                    );
+                }
+
+                subscription.startDate = new Date(metaDataResponse.startTime);
+                subscription.endDate = new Date(
+                    metaDataResponse.lineItems[0].expiryTime,
+                );
+
+                const updatedSubscription =
+                    await this.subscriptionRepository.save(subscription);
+
+                return updatedSubscription;
+            }
+        }
+
+        throw new UnauthorizedException('Google code is not verified');
+    }
 
     async create(
         dto: CreateSubscriptionDto,
@@ -68,5 +130,77 @@ export class SubscriptionService {
         }
 
         await this.subscriptionRepository.remove(subscription);
+    }
+
+    private async getGoogleAccessToken() {
+        try {
+            const iat = Math.floor(Date.now() / 1000);
+            const exp = iat + 3600;
+            const payload = {
+                iss: this.config.googleServiceAccountConfig.serviceEmail,
+                scope: 'https://www.googleapis.com/auth/androidpublisher',
+                aud: 'https://oauth2.googleapis.com/token',
+                iat,
+                exp,
+            };
+
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+            const jwtToken = sign(
+                payload,
+                this.config.googleServiceAccountConfig.privateKey,
+                {
+                    algorithm: 'RS256',
+                },
+            );
+
+            const params = {
+                grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+                assertion: jwtToken,
+            };
+
+            const response = await lastValueFrom(
+                this.http.post('https://oauth2.googleapis.com/token', params, {
+                    headers: {
+                        ['Content-Type']: 'application/x-www-form-urlencoded',
+                    },
+                }),
+            );
+
+            return response.data;
+        } catch (error) {
+            console.error(
+                'Google API Error:',
+                error.response?.data || error.message,
+            );
+
+            throw new UnauthorizedException('Invalid Google access token');
+        }
+    }
+
+    private async getGoogleMetaDataSubscribtion(
+        dto: GoogleCheckSubscriptionDto,
+        accessToken: string,
+    ) {
+        // eslint-disable-next-line max-len
+        const url = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/com.trendo.trendoapp/purchases/subscriptionsv2/tokens/${dto.token}`;
+
+        try {
+            const response = await lastValueFrom(
+                this.http.get(url, {
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                    },
+                }),
+            );
+
+            return response.data;
+        } catch (error) {
+            console.error(
+                'Google API Error:',
+                error.response?.data || error.message,
+            );
+
+            throw new UnauthorizedException('Invalid Google token');
+        }
     }
 }

@@ -128,6 +128,16 @@ export class AppConfigService {
         };
     }
 
+    get googleServiceAccountConfig(): {
+        serviceEmail: string;
+        privateKey: string;
+    } {
+        return {
+            serviceEmail: this.getString('GOOGLE_SERVICE_ACCOUNT_EMAIL'),
+            privateKey: this.getString('GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY'),
+        };
+    }
+
     get googleOAuthConfig(): {
         clientId: string;
         secret: string;
