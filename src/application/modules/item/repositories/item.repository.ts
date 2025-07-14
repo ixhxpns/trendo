@@ -122,24 +122,24 @@ export class ItemRepository {
             ...other
         } = filter;
 
-        // restrict view 10 count items for unsubscribers
+        // restrict view 50 count items for unsubscribers
         let limitBasic = limit;
         let pageBasic = page;
         let maxAvailableItems = limit;
 
         if (!user || !user?.subscription) {
-            limitBasic = 10;
+            limitBasic = 50;
             pageBasic = 1;
-            maxAvailableItems = 10;
+            maxAvailableItems = 50;
         }
 
         const now = new Date();
         const endDate = new Date(user?.subscription?.endDate);
 
         if (endDate < now) {
-            limitBasic = 10;
+            limitBasic = 50;
             pageBasic = 1;
-            maxAvailableItems = 10;
+            maxAvailableItems = 50;
         }
         ////
 
