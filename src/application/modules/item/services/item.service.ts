@@ -206,7 +206,7 @@ export class ItemService {
         if (!hasSubscribtion) {
             const items = await this.findAll(user);
 
-            if (items.length > 9) {
+            if (items.length > 50) {
                 throw new ForbiddenException(
                     'Your subscription settings do not allow you to create more than 10 units ',
                 );
