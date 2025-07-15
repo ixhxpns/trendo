@@ -86,36 +86,45 @@ export class SubscriptionService {
     async checkAppleUpdateDate(dto: AppleCheckSubscriptionDto, user: User) {
         const metaDataResponse = this.getAppleMetaDataSubscribtion(dto.token);
 
-        if (
-            metaDataResponse?.payload?.originalPurchaseDate &&
-            metaDataResponse?.payload?.expiresDate
-        ) {
-            const subscription = await this.subscriptionRepository.findOne({
+        const originalPurchaseDate =
+            metaDataResponse?.payload?.originalPurchaseDate;
+        const expiresDate = metaDataResponse?.payload?.expiresDate;
+        const type = metaDataResponse?.payload?.productId; // example now trendo_pro
+
+        if (originalPurchaseDate && expiresDate) {
+            const startDate = new Date(originalPurchaseDate);
+            const endDate = new Date(expiresDate);
+
+            let subscription = await this.subscriptionRepository.findOne({
                 where: { user: { id: user.id } },
-                relations: ['user'],
             });
 
             if (!subscription) {
-                throw new NotFoundException(
-                    `Subscription not found for user ${user.id}`,
-                );
+                subscription = this.subscriptionRepository.create({
+                    type,
+                    startDate,
+                    endDate,
+                    description: 'apple-subscription',
+                    user: { id: user.id },
+                });
+            } else {
+                subscription.startDate = startDate;
+                subscription.endDate = endDate;
             }
 
-            subscription.startDate = new Date(
-                metaDataResponse.payload.originalPurchaseDate,
-            );
-            subscription.endDate = new Date(
-                metaDataResponse.payload.expiresDate,
-            );
+            const saved = await this.subscriptionRepository.save(subscription);
 
-            const updatedSubscription = await this.subscriptionRepository.save(
-                subscription,
-            );
+            const result = await this.subscriptionRepository.findOne({
+                where: { id: saved.id },
+                relations: ['user'],
+            });
 
-            return updatedSubscription;
+            return result;
         }
 
-        throw new UnauthorizedException('Apple jws is not valid');
+        throw new UnauthorizedException(
+            'Apple JWS token is invalid or missing required fields',
+        );
     }
 
     async create(
