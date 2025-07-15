@@ -11,7 +11,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { HttpService } from '@nestjs/axios';
 import { lastValueFrom } from 'rxjs';
-import { sign } from 'jsonwebtoken';
+import { sign, decode } from 'jsonwebtoken';
 
 import { AppConfigService } from '@/common/services/app-config.service';
 
@@ -21,6 +21,7 @@ import { Subscription } from './models/subscription.model';
 import type { CreateSubscriptionDto } from './dtos/create.subscription.dto';
 import type { UpdateSubscriptionDto } from './dtos/update.subscription.dto';
 import type { GoogleCheckSubscriptionDto } from './dtos/google-check.subscribtion.dto';
+import type { AppleCheckSubscriptionDto } from './dtos/apple-check.subscribtion.dto';
 
 @Injectable()
 export class SubscriptionService {
@@ -31,7 +32,7 @@ export class SubscriptionService {
         private readonly subscriptionRepository: Repository<Subscription>,
     ) {}
 
-    async checkUpdateDate(dto: GoogleCheckSubscriptionDto, user: User) {
+    async checkGoogleUpdateDate(dto: GoogleCheckSubscriptionDto, user: User) {
         const payload = await this.getGoogleAccessToken();
 
         if (payload?.access_token) {
@@ -80,6 +81,41 @@ export class SubscriptionService {
         }
 
         throw new UnauthorizedException('Google code is not verified');
+    }
+
+    async checkAppleUpdateDate(dto: AppleCheckSubscriptionDto, user: User) {
+        const metaDataResponse = this.getAppleMetaDataSubscribtion(dto.token);
+
+        if (
+            metaDataResponse?.payload?.originalPurchaseDate &&
+            metaDataResponse?.payload?.expiresDate
+        ) {
+            const subscription = await this.subscriptionRepository.findOne({
+                where: { user: { id: user.id } },
+                relations: ['user'],
+            });
+
+            if (!subscription) {
+                throw new NotFoundException(
+                    `Subscription not found for user ${user.id}`,
+                );
+            }
+
+            subscription.startDate = new Date(
+                metaDataResponse.payload.originalPurchaseDate,
+            );
+            subscription.endDate = new Date(
+                metaDataResponse.payload.expiresDate,
+            );
+
+            const updatedSubscription = await this.subscriptionRepository.save(
+                subscription,
+            );
+
+            return updatedSubscription;
+        }
+
+        throw new UnauthorizedException('Apple jws is not valid');
     }
 
     async create(
@@ -203,4 +239,45 @@ export class SubscriptionService {
             throw new UnauthorizedException('Invalid Google token');
         }
     }
+
+    private getAppleMetaDataSubscribtion(jws: string) {
+        const decoded = decode(jws, { complete: true }) as {
+            header: unknown;
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            payload: any;
+            signature: string;
+        };
+
+        return decoded;
+    }
+
+    // deprecated version !!!
+    // private async getAppleMetaDataSubscribtion(dto: AppleCheckSubscriptionDto) {
+    //     const params = {
+    //         ['receipt-data']: dto.token,
+    //         password: this.config.appleServiceAccountConfig.sharedSecret,
+    //         ['exclude-old-transactions']: true,
+    //     };
+
+    //     try {
+    //         const url = this.config.appleServiceAccountConfig.appleSandboxUrl;
+
+    //         const response = await lastValueFrom(
+    //             this.http.post(url, params, {
+    //                 headers: {
+    //                     ['Content-Type']: 'application/json',
+    //                 },
+    //             }),
+    //         );
+
+    //         return response.data;
+    //     } catch (error) {
+    //         console.error(
+    //             'Apple API Error:',
+    //             error.response?.data || error.message,
+    //         );
+
+    //         throw new UnauthorizedException('Invalid Apple token');
+    //     }
+    // }
 }

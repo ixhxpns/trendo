@@ -19,6 +19,7 @@ import { SubscriptionService } from './subscription.service';
 import { CreateSubscriptionDto } from './dtos/create.subscription.dto';
 import { UpdateSubscriptionDto } from './dtos/update.subscription.dto';
 import { GoogleCheckSubscriptionDto } from './dtos/google-check.subscribtion.dto';
+import { AppleCheckSubscriptionDto } from './dtos/apple-check.subscribtion.dto';
 import { Subscription } from './models/subscription.model';
 
 @AllowChild()
@@ -30,12 +31,25 @@ export class SubscriptionController {
     @Post('google-check')
     @ApiOkResponse()
     @HttpCode(HttpStatus.OK)
-    checkUpdateDate(
+    checkGoogleUpdateDate(
         @Body() googleCheckSubscriptionDto: GoogleCheckSubscriptionDto,
         @HttpUser() user: User,
     ) {
-        return this.subscriptionService.checkUpdateDate(
+        return this.subscriptionService.checkGoogleUpdateDate(
             googleCheckSubscriptionDto,
+            user,
+        );
+    }
+
+    @Post('apple-check')
+    @ApiOkResponse()
+    @HttpCode(HttpStatus.OK)
+    checkAppleUpdateDate(
+        @Body() appleCheckSubscriptionDto: AppleCheckSubscriptionDto,
+        @HttpUser() user: User,
+    ) {
+        return this.subscriptionService.checkAppleUpdateDate(
+            appleCheckSubscriptionDto,
             user,
         );
     }

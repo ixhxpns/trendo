@@ -138,6 +138,18 @@ export class AppConfigService {
         };
     }
 
+    get appleServiceAccountConfig(): {
+        appleProdUrl: string;
+        appleSandboxUrl: string;
+        sharedSecret: string;
+    } {
+        return {
+            appleProdUrl: this.getString('APPLE_PROD_URL'),
+            appleSandboxUrl: this.getString('APPLE_SANDBOX_URL'),
+            sharedSecret: this.getString('APPLE_SPECIFIC_SHARED_SECRET'),
+        };
+    }
+
     get googleOAuthConfig(): {
         clientId: string;
         secret: string;
