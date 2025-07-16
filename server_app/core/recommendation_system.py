@@ -185,26 +185,32 @@ def inspiration_core(index, input, is_prod):
     # i have structured data, i need to convert it into string for semantic search
     #clothes_list_str = ''
     wardrobe = ""
+    body_type = ""
+    eyes_color_type = ""
+    skin_tone_type = ""
+    hair_color_type = ""
+    fav_colors = ""
+    fav_patterns = ""
+    clothing_style_preferred = ""
+    substyle = ""
+    
     if is_prod:
         for clothes_item in input.items:
-            wardrobe += " ".join(["clothes description: ", clothes_item.name, clothes_item.color, clothes_item.pattern, clothes_item.brand, clothes_item.description, clothes_item.subcategory.name, clothes_item.subcategory.category.name]) + ' \n ' 
+            wardrobe += " ".join(["item clothes description: ", clothes_item.name, clothes_item.color, clothes_item.pattern, clothes_item.brand, clothes_item.description, clothes_item.subcategory.name, clothes_item.subcategory.category.name]) + ' \n ' 
+            
+        body_type += " ".join(input.body_type)
+        eyes_color_type += " ".join(input.eyes_color_type)
+        skin_tone_type += " ".join(input.skin_tone_type)
+        hair_color_type += " ".join(input.hair_color_type)
+        fav_colors += " ".join(input.fav_colors)
+        fav_patterns += " ".join(input.fav_patterns)
+        clothing_style_preferred += " ".join(input.clothing_style_preferred)
+        substyle += " ".join(input.substyle)
+        
     else:
         wardrobe = input.clothes
     
-    retriever_limit = 20
     
-    retriever = index.as_retriever(retriever_mode='embedding', similarity_top_k=retriever_limit)
-    response = retriever.retrieve(wardrobe)
-    
-    sorted_data = sorted(response, key=lambda x: x.node.metadata['likes'], reverse=True)
-
-    # handling the case when we do not have the clothes (edge case)
-    list_of_fashion_clothes = ''
-    if len(response) > 0:
-        for node in sorted_data:
-            list_of_fashion_clothes += node.node.text + '\n'
-    else:
-        list_of_fashion_clothes = 'no clothing combinations'
         
     # fromation request to the LLM (recommendation system)    
     sex = input.sex
@@ -216,14 +222,22 @@ def inspiration_core(index, input, is_prod):
         Input:
 
         Gender: {sex}
-
+        Body type: {body_type}
+        Eyes colors: {eyes_color_type}
+        Skin tone: {skin_tone_type}
+        Hair color: {hair_color_type}
+        Favourite colors: {fav_colors}
+        Favourite patterns: {fav_patterns}
+        Preferred clothing styles: {clothing_style_preferred}
+        Substyles: {substyle}
         Wardrobe Context: {wardrobe}
 
-        Fashion Clothes List: {list_of_fashion_clothes}
-
         Instruction:
-        Select appropriate items from the fashion clothes list and generate one sentence like:
-        "A black baseball cap, white cotton t-shirt, slim-fit blue jeans, and black leather sneakers."
+        Generate a Pinterest-friendly search query that will return images of real people wearing outfits that match this style and context. 
+        The query should be optimized to bring relevant results with modern, diverse examples.
+
+        A single-line Pinterest search query, e.g.:
+        casual summer outfits for women with curvy body, medium skin tone, dark brown hair, wearing floral patterns and pastel colors – street style real people
 
         If a category (e.g., headwear) is missing in the list, skip it in the sentence.
     """
@@ -238,6 +252,6 @@ def inspiration_core(index, input, is_prod):
     
     llm_response = completion.choices[0].message.content
     query_to_pinterest = " ".join([sex, llm_response]) 
-    response_urls = scrape_pinterest_image_urls(query_to_pinterest, max_images=10)
+    response_urls = scrape_pinterest_image_urls(query_to_pinterest, max_images=input.number_of_images)
 
     return response_urls
