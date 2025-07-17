@@ -44,6 +44,7 @@ export class InspirationService {
             ['substyle']: user.occasions.map((i) => i.name),
             ['fav_colors']: user.colors.map((i) => i.name),
             ['fav_patterns']: user.patterns.map((i) => i.name),
+            ['number_of_images']: 50,
         };
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
         const inspiration = response.data.message.map((insp) => ({
