@@ -126,13 +126,13 @@ build_push_image_prod:
     - echo "Installing AWS CLI..."
     - apk add --no-cache aws-cli
     - echo "Logging in to AWS ECR..."
-    - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
+    - aws ecr get-login-password --region "${PROD_AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${PROD_AWS_ECR_DOMAIN}"
     - cp "$ENV_PROD" .env
   script:
-    - echo "Building Docker image for PROD ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_PROD}:latest"
-    - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_PROD}:latest" .
+    - echo "Building Docker image for PROD ${PROD_AWS_ECR_DOMAIN}/${PROD_AWS_ECR_REPOSITORY}:latest"
+    - docker build -t "${PROD_AWS_ECR_DOMAIN}/${PROD_AWS_ECR_REPOSITORY}:latest" .
     - echo "Pushing Docker image to AWS ECR for PROD..."
-    - docker push "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_PROD}:latest"
+    - docker push "${PROD_AWS_ECR_DOMAIN}/${PROD_AWS_ECR_REPOSITORY}:latest"
   rules:
     - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
   variables:
@@ -169,10 +169,10 @@ deploy_prod:
     - echo "Installing AWS CLI..."
     - apk add --no-cache aws-cli
     - echo "Logging in to AWS ECR..."
-    - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
+    - aws ecr get-login-password --region "${PROD_AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${PROD_AWS_ECR_DOMAIN}"
   script:
     - echo "Deploying to production ECS cluster..."
-    - aws ecs update-service --cluster "${AWS_ECS_CLUSTER_PROD}" --service "${AWS_ECS_SERVICE_PROD}" --force-new-deployment
+    - aws ecs update-service --cluster "${PROD_AWS_ECS_CLUSTER}" --service "${PROD_AWS_ECS_SERVICE}" --force-new-deployment
   rules:
     - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
   variables:
