@@ -7,33 +7,102 @@ variables:
   DOCKER_TLS_CERTDIR: "/certs"
   IMAGE_TAG: "${CI_COMMIT_SHA}"
 
+  PRODUCTION: /v\.[0-9]+\.[0-9]+\.[0-9]+$/
+  PRODUCTION_TAG: $CI_COMMIT_REF_SLUG
+  PRODUCTION_BRANCH: master
+
+  DEV_TAG: latest
+  DEV_BRANCH: develop
+
 stages:
   - build
   - deploy
 
-build:
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
+      when: always
+    - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
+      when: always
+
+build_dev:
   stage: build
   before_script:
+    - echo "Installing AWS CLI..."
     - apk add --no-cache aws-cli
+    - echo "Logging in to AWS ECR (DEV)..."
+    - export AWS_ACCESS_KEY_ID="${AWS_ACCESS_KEY_ID}"
+    - export AWS_SECRET_ACCESS_KEY="${AWS_SECRET_ACCESS_KEY}"
+    - export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION}"
     - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
-    - cp "$ENV_FILE" ./server_app/.env
-
+    - cp "$ENV_FILE_DEV" ./server_app/.env
   script:
-    - echo "Building image for ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:latest"
-    - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:latest" .
-    - docker push "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY}:latest"
+    - echo "Building Docker image for DEV ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest"
+    - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest" .
+    - echo "Pushing Docker image to AWS ECR for DEV..."
+    - docker push "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
+  variables:
+    GIT_STRATEGY: none
 
-  only:
-    - develop
-
-deploy:
+deploy_dev:
   stage: deploy
   before_script:
+    - echo "Installing AWS CLI..."
     - apk add --no-cache aws-cli
+    - echo "Logging in to AWS ECR (DEV)..."
+    - export AWS_ACCESS_KEY_ID="${AWS_ACCESS_KEY_ID}"
+    - export AWS_SECRET_ACCESS_KEY="${AWS_SECRET_ACCESS_KEY}"
+    - export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION}"
     - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
-
   script:
-    - aws ecs update-service --cluster fashion-app-backend-ecs-cluster --service fashion-app-backend-ai-service --force-new-deployment
+    - echo "Deploying to development ECS cluster..."
+    - aws ecs update-service --cluster "${AWS_ECS_CLUSTER_DEV}" --service "${AWS_ECS_SERVICE_DEV}" --force-new-deployment
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
+  variables:
+    GIT_STRATEGY: none
+  dependencies:
+    - build_dev
 
-  only:
-    - develop
+build_prod:
+  stage: build
+  before_script:
+    - echo "Installing AWS CLI..."
+    - apk add --no-cache aws-cli
+    - echo "Logging in to AWS ECR (PROD)..."
+    - export AWS_ACCESS_KEY_ID="${PROD_AWS_ACCESS_KEY_ID}"
+    - export AWS_SECRET_ACCESS_KEY="${PROD_AWS_SECRET_ACCESS_KEY}"
+    - export AWS_DEFAULT_REGION="${PROD_AWS_DEFAULT_REGION}"
+    - aws ecr get-login-password --region "${PROD_AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${PROD_AWS_ECR_DOMAIN}"
+    - cp "$ENV_FILE_PROD" ./server_app/.env
+  script:
+    - echo "Building Docker image for PROD ${PROD_AWS_ECR_DOMAIN}/${PROD_AWS_ECR_REPOSITORY}:latest"
+    - docker build -t "${PROD_AWS_ECR_DOMAIN}/${PROD_AWS_ECR_REPOSITORY}:latest" .
+    - echo "Pushing Docker image to AWS ECR for PROD..."
+    - docker push "${PROD_AWS_ECR_DOMAIN}/${PROD_AWS_ECR_REPOSITORY}:latest"
+  rules:
+    - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
+  variables:
+    GIT_STRATEGY: none
+
+deploy_prod:
+  stage: deploy
+  before_script:
+    - echo "Installing AWS CLI..."
+    - apk add --no-cache aws-cli
+    - echo "Logging in to AWS ECR (PROD)..."
+    - export AWS_ACCESS_KEY_ID="${PROD_AWS_ACCESS_KEY_ID}"
+    - export AWS_SECRET_ACCESS_KEY="${PROD_AWS_SECRET_ACCESS_KEY}"
+    - export AWS_DEFAULT_REGION="${PROD_AWS_DEFAULT_REGION}"
+    - aws ecr get-login-password --region "${PROD_AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${PROD_AWS_ECR_DOMAIN}"
+  script:
+    - echo "Deploying to production ECS cluster..."
+    - aws ecs update-service --cluster "${PROD_AWS_ECS_CLUSTER}" --service "${PROD_AWS_ECS_SERVICE}" --force-new-deployment
+  rules:
+    - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
+  variables:
+    GIT_STRATEGY: none
+  dependencies:
+    - build_prod
