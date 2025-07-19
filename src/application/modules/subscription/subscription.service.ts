@@ -47,36 +47,47 @@ export class SubscriptionService {
             //     startTime: '2024-01-15T10:00:00Z',
             //     lineItems: [
             //         {
-            //             productId: 'premium_monthly_v2',
+            //             productId: 'trendo_pro',
             //             expiryTime: '2025-08-20T10:00:00Z',
             //         },
             //     ],
             // };
 
-            if (
-                metaDataResponse?.startTime &&
-                metaDataResponse?.lineItems[0]?.expiryTime
-            ) {
-                const subscription = await this.subscriptionRepository.findOne({
+            const originalPurchaseDate = metaDataResponse?.startTime;
+            const expiresDate = metaDataResponse?.lineItems[0]?.expiryTime;
+            const type = metaDataResponse?.lineItems[0]?.productId; // example now trendo_pro
+
+            if (originalPurchaseDate && expiresDate) {
+                const startDate = new Date(originalPurchaseDate);
+                const endDate = new Date(expiresDate);
+
+                let subscription = await this.subscriptionRepository.findOne({
                     where: { user: { id: user.id } },
-                    relations: ['user'],
                 });
 
                 if (!subscription) {
-                    throw new NotFoundException(
-                        `Subscription not found for user ${user.id}`,
-                    );
+                    subscription = this.subscriptionRepository.create({
+                        type,
+                        startDate,
+                        endDate,
+                        description: 'google-subscription',
+                        user: { id: user.id },
+                    });
+                } else {
+                    subscription.startDate = startDate;
+                    subscription.endDate = endDate;
                 }
 
-                subscription.startDate = new Date(metaDataResponse.startTime);
-                subscription.endDate = new Date(
-                    metaDataResponse.lineItems[0].expiryTime,
+                const saved = await this.subscriptionRepository.save(
+                    subscription,
                 );
 
-                const updatedSubscription =
-                    await this.subscriptionRepository.save(subscription);
+                const result = await this.subscriptionRepository.findOne({
+                    where: { id: saved.id },
+                    relations: ['user'],
+                });
 
-                return updatedSubscription;
+                return result;
             }
         }
 

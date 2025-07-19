@@ -36,6 +36,15 @@ export class InspirationService {
         const data = {
             items,
             sex: user.gender || 'man',
+            ['body_type']: [user.bodyShape || []],
+            ['eyes_color_type']: [user.eyeColor || []],
+            ['skin_tone_type']: [user.skinColor || []],
+            ['hair_color_type']: [user.hairColor || []],
+            ['clothing_style_preferred']: user.styles.map((i) => i.name),
+            ['substyle']: user.occasions.map((i) => i.name),
+            ['fav_colors']: user.colors.map((i) => i.name),
+            ['fav_patterns']: user.patterns.map((i) => i.name),
+            ['number_of_images']: 50,
         };
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
         const inspiration = response.data.message.map((insp) => ({
