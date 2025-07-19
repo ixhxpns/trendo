@@ -1,21 +1,26 @@
-FROM python:3.10-slim
+FROM python:3.12-slim
+
+RUN apt-get update && apt-get install -y \
+      wget \
+      unzip \
+      chromium \
+      chromium-driver \
+    \
+    # Find where chromedriver actually landed, link it into /usr/local/bin
+    && CHROMEDRIVER_PATH="$(which chromedriver)" \
+    && ln -sf "${CHROMEDRIVER_PATH}" /usr/local/bin/chromedriver \
+    && chmod +x /usr/local/bin/chromedriver \
+    \
+    # Clean up
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-
-# Copy requirements files
 COPY server_app/requirements.txt ./server_app/
-COPY streamlit/requirements.txt ./streamlit/
 
-# Install dependencies
 RUN pip install --no-cache-dir -r server_app/requirements.txt
-RUN pip install --no-cache-dir -r streamlit/requirements.txt
-
-# Copy application code
 COPY server_app ./server_app
-COPY streamlit ./streamlit
-
-# Expose ports
-EXPOSE 8000 8501
-
-# Start both services
-CMD ["sh", "-c", "cd server_app && uvicorn main:app --host 0.0.0.0 --port 8000 & cd ../streamlit && streamlit run main.py --server.port 8501 --server.address 0.0.0.0"]
+COPY server_app/.env server_app/.env
+WORKDIR /app/server_app
+EXPOSE 8000
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port 8000 --reload"]

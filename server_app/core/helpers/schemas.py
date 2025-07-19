@@ -35,12 +35,32 @@ class ClothesItem(BaseModel):
 
     
 class RecommendationInput(BaseModel):
-    event: str = "Smart Casual"
+    event: str = "Casual"
+    mods_case: str = "simple"
     sex: str = "man"
+    age: int = 33
     items: List[ClothesItem]
     color_of_eyes: str = "blue"
     color_of_hair: str = "black"
     skin_tone: str = "white"
     
+class InspirationInput(BaseModel):
+    items: List[ClothesItem]
+    sex: str = "man"
+    body_type: List[str] = ["Triangle"]
+    eyes_color_type: List[str] = ["Blue"]
+    skin_tone_type: List[str] = ["Medium"]
+    hair_color_type: List[str] = ["Black"]
+    fav_colors: List[str] = ["Black"]
+    fav_patterns: List[str] = ["Solid"]
+    clothing_style_preferred: List[str] = ["Casual"]
+    substyle: List[str] = ["Vintage"]
+    number_of_images: int = 10
+    
+    
 class ClothesRecognition(BaseModel):
     url: str
+    
+class AIStylist(BaseModel):
+    url: str
+    event: str = "Casual"

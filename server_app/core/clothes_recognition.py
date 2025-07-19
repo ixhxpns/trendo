@@ -1,37 +1,24 @@
 import json
 from openai import OpenAI
 from pydantic import BaseModel, Field
-from enum import Enum
-from typing import List, Optional
+from typing import Optional, List
 import os
+from enum import Enum
 
 from dotenv import load_dotenv
 load_dotenv() 
 
 from core.helpers.clothes_categories import CategoryEnum
-from core.helpers.clothes_categories import SubcategoryEnumTShirts
-from core.helpers.clothes_categories import SubcategoryEnumLongSleeve
-from core.helpers.clothes_categories import SubcategoryEnumPants
-from core.helpers.clothes_categories import SubcategoryEnumShoes
-from core.helpers.clothes_categories import SubcategoryEnumShirt
-from core.helpers.clothes_categories import SubcategoryEnumDress
-from core.helpers.clothes_categories import SubcategoryEnumOutwear
-from core.helpers.clothes_categories import SubcategoryEnumShorts
-from core.helpers.clothes_categories import SubcategoryEnumHat 
-from core.helpers.clothes_categories import SubcategoryEnumSkirt
-from core.helpers.clothes_categories import SubcategoryEnumPolo
-from core.helpers.clothes_categories import SubcategoryEnumUndershirt
-from core.helpers.clothes_categories import SubcategoryEnumBlazer
-from core.helpers.clothes_categories import SubcategoryEnumHoodie
-from core.helpers.clothes_categories import SubcategoryEnumBody
-from core.helpers.clothes_categories import SubcategoryEnumTop
-from core.helpers.clothes_categories import SubcategoryEnumBlouse
+from core.helpers.clothes_categories import arr_categories, arr_pattern, arr_subcategories, colors_categories
+
+ColorEnum = Enum("ColorEnum", {c.upper().replace(" ", "_"): c for c in colors_categories})
 
 class ClothingItem(BaseModel):
     name: CategoryEnum = Field(
         ..., 
         title="Category", 
-        description="Clothing category"
+        description="Clothing category",
+        enum = arr_categories
     )
     description: Optional[str] = Field(
         None, 
@@ -41,12 +28,14 @@ class ClothingItem(BaseModel):
     subcategory: Optional[str] = Field(
         ..., 
         title="Subcategory", 
-        description="Clothing subcategory"
+        description="Clothing subcategory",
+        enum = arr_subcategories
     )
-    color: str = Field(
+    color: Optional[List[ColorEnum]] = Field(
         ..., 
         title="Color", 
-        description="Clothing color"
+        description="Clothing color",
+        #enum = colors_categories
     )
     brand: Optional[str] = Field(
         None, 
@@ -56,54 +45,44 @@ class ClothingItem(BaseModel):
     pattern: Optional[str] = Field(
         ...,
         description="Describe the pattern on fabric",
-        enum=[
-            "Solid", "Stripes", "Polka Dots", "Floral", "Plaid", "Herringbone", "Chevron",
-            "Ombre", "Tie-Dye", "Geometric", "Checkerboard", "Animal Print", "Camouflage",
-            "Abstract", "Paisley", "Other"
-        ]
+        enum=arr_pattern
     )
     
-    @classmethod
-    def get_subcategories(cls, category: CategoryEnum) -> List[str]:
-        if category == CategoryEnum.T_SHIRTS:
-            return [subcategory.value for subcategory in SubcategoryEnumTShirts]
-        elif category == CategoryEnum.LONG_SLEEVE:
-            return [subcategory.value for subcategory in SubcategoryEnumLongSleeve]
-        elif category == CategoryEnum.PANTS:
-            return [subcategory.value for subcategory in SubcategoryEnumPants]
-        elif category == CategoryEnum.SHOES:
-            return [subcategory.value for subcategory in SubcategoryEnumShoes]
-        elif category == CategoryEnum.SHIRT:
-            return [subcategory.value for subcategory in SubcategoryEnumShirt]
-        elif category == CategoryEnum.DRESS:
-            return [subcategory.value for subcategory in SubcategoryEnumDress]
-        elif category == CategoryEnum.OUTWEAR:
-            return [subcategory.value for subcategory in SubcategoryEnumOutwear]
-        elif category == CategoryEnum.SHORTS:
-            return [subcategory.value for subcategory in SubcategoryEnumShorts]
-        elif category == CategoryEnum.HAT:
-            return [subcategory.value for subcategory in SubcategoryEnumHat]
-        elif category == CategoryEnum.SKIRT:
-            return [subcategory.value for subcategory in SubcategoryEnumSkirt]
-        elif category == CategoryEnum.POLO:
-            return [subcategory.value for subcategory in SubcategoryEnumPolo]
-        elif category == CategoryEnum.UNDERSHIRT:
-            return [subcategory.value for subcategory in SubcategoryEnumUndershirt]
-        elif category == CategoryEnum.BLAZER:
-            return [subcategory.value for subcategory in SubcategoryEnumBlazer]
-        elif category == CategoryEnum.HOODIE:
-            return [subcategory.value for subcategory in SubcategoryEnumHoodie]
-        elif category == CategoryEnum.BODY:
-            return [subcategory.value for subcategory in SubcategoryEnumBody]
-        elif category == CategoryEnum.TOP:
-            return [subcategory.value for subcategory in SubcategoryEnumTop]
-        elif category == CategoryEnum.BLOUSE:
-            return [subcategory.value for subcategory in SubcategoryEnumBlouse]
+class AIStylistStructure(BaseModel):
+    general_feedback: Optional[str] = Field(
+        None, 
+        title="general_feedback", 
+        description="Provide feneral feedback"
+    )
+    style: Optional[str] = Field(
+        None, 
+        title="style", 
+        description="Provide style feedback"
+    )
+    color_pattern: Optional[str] = Field(
+        None, 
+        title="color_pattern", 
+        description="Provide color and pattern insights"
+    )
+    clothes_match: Optional[str] = Field(
+        None, 
+        title="clothes_match", 
+        description="Provide clothes match feedback"
+    )
+    tips_tricks: Optional[str] = Field(
+        None, 
+        title="tips_tricks", 
+        description="Provide tips and tricks"
+    )
+
         
 def clothes_recognition_openai(image_url: str):
     prompt = """
         Identify the type of clothing in the image. Extract the category, subcategory, color, and brand if possible.
-        Format the response as JSON with fields: name, description, subcategory, color, brand.
+        Format the response as JSON with fields: name, description, subcategory, color (as array), brand. 
+        For property description provide  detailed description to 200 characters
+        If a clothes item has several colours - return several
+        Analyse only clothes, not background
     """
     
     client = OpenAI(
@@ -111,7 +90,7 @@ def clothes_recognition_openai(image_url: str):
     )
         
     response = client.beta.chat.completions.parse(
-        model="gpt-4o-mini",
+        model="gpt-4.1-mini", #gpt-4.1-mini #gpt-4o
         messages=[
             {"role": "system", "content": "You are an AI that identifies clothing items in images."},
             {
@@ -122,7 +101,51 @@ def clothes_recognition_openai(image_url: str):
                 ]
             }
         ],
-        max_tokens=200,
+        max_tokens=3000,
         response_format=ClothingItem,
     )
+    
+    return json.loads(response.choices[0].message.content)
+
+def ai_stylist_openai(item):
+    
+    url_protocol = './core/config/fashion_protocol.txt'
+    with open(url_protocol, "r", encoding="utf-8") as file:
+        fashion_protocol = file.read()
+    
+    event = item.event
+    prompt = f"""
+        You are a professional fashion stylist for this event: {event}. 
+        Analyze the provided outfit or wardrobe selection and give structured feedback in the following format:
+        General Style Feedback: Briefly describe the overall style (e.g., casual, chic, streetwear, business formal) and how cohesive the outfit looks. Mention if the outfit aligns with current fashion trends or has a timeless appeal.
+        Color Coordination: Evaluate the color scheme. Are the colors complementary, analogous, neutral, or clashing? Suggest improvements if the color palette lacks harmony or balance.
+        Pattern Matching: If the outfit contains patterns (e.g., stripes, florals, checks), assess how well they work together. Highlight whether the combination is visually appealing or overly busy.
+        Clothing Match & Fit: Examine how the clothing pieces pair with each other — do the cuts, silhouettes, and fabrics work well together? Does the outfit enhance the body shape or create imbalance?
+        Tips & Tricks: Provide 2–3 actionable suggestions. These may include styling tips (e.g., tucking in the shirt, adding a belt), accessory recommendations, or substitutions to improve the outfit's appeal.
+        
+        Do this analysation and recommendation with using this protocol: {fashion_protocol}
+    """
+    
+    print('prompt: ', prompt)
+    
+    client = OpenAI(
+        api_key=os.getenv('OPENAI_KEY'),  
+    )
+        
+    response = client.beta.chat.completions.parse(
+        model="gpt-4.1-mini", #gpt-4.1-mini #gpt-4o
+        messages=[
+            {"role": "system", "content": "You are an AI stylist"},
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": prompt},
+                    {"type": "image_url", "image_url": {"url": item.url}}
+                ]
+            }
+        ],
+        max_tokens=3000,
+        response_format=AIStylistStructure,
+    )
+    
     return json.loads(response.choices[0].message.content)
