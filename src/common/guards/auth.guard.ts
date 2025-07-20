@@ -7,7 +7,8 @@ import type { Observable } from 'rxjs';
 import { Strategies } from '@/application/modules/auth/enums';
 
 import { ALLOW_UNAUTHENTICATED_METADATA } from '../decorators';
-import { ALLOW_CHILD_KEY } from '../decorators/allow-child.decorator';
+// import { ALLOW_CHILD_KEY } from '../decorators/allow-child.decorator';
+import { PROTECT_CHILD_KEY } from '../decorators/protect-child.decorator';
 
 @Injectable()
 export class AuthGuard extends PassportAuthGuard(Strategies.JWT) {
@@ -42,12 +43,25 @@ export class AuthGuard extends PassportAuthGuard(Strategies.JWT) {
 
         // Check if user is child and route is allowed for children
         if (user.isChild) {
-            const isAllowedForChild = this.reflector.getAllAndOverride<boolean>(
-                ALLOW_CHILD_KEY,
+            const isProtectChild = this.reflector.getAllAndOverride<boolean>(
+                PROTECT_CHILD_KEY,
                 [context.getHandler(), context.getClass()],
             );
 
-            if (!isAllowedForChild) {
+            /////// remake to isProtectChild
+            // const isAllowedForChild = this.reflector.getAllAndOverride<boolean>(
+            //     ALLOW_CHILD_KEY,
+            //     [context.getHandler(), context.getClass()],
+            // );
+
+            // if (!isAllowedForChild) {
+            //     throw new UnauthorizedException(
+            //         'Access denied for child account',
+            //     );
+            // }
+            ////////
+
+            if (isProtectChild) {
                 throw new UnauthorizedException(
                     'Access denied for child account',
                 );

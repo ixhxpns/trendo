@@ -1,7 +1,6 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags, ApiOkResponse } from '@nestjs/swagger';
 
-import { AllowChild } from '@/common/decorators/allow-child.decorator';
 import { HttpUser } from '@/common';
 
 import { User } from '../user/models/user.model';
@@ -9,7 +8,6 @@ import { User } from '../user/models/user.model';
 import { GeocodingService } from './geocoding.service';
 import { GetCityDto } from './dtos/get.city.dto';
 
-@AllowChild()
 @ApiTags('geocoding')
 @Controller('geocoding')
 export class GeocodingController {

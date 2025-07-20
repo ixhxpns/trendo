@@ -15,7 +15,8 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { HttpUser } from '@/common';
 import { AppConfigService } from '@/common/services/app-config.service';
 import { multerOptions } from '@/common/multer.config';
-import { AllowChild } from '@/common/decorators/allow-child.decorator';
+// import { AllowChild } from '@/common/decorators/allow-child.decorator';
+import { ProtectChild } from '@/common/decorators/protect-child.decorator';
 
 import { User } from '../models/user.model';
 import { UserService } from '../services/user.service';
@@ -31,7 +32,6 @@ export class UserController {
         private readonly config: AppConfigService,
     ) {}
 
-    @AllowChild()
     @Get('/me')
     @ApiOkResponse({ type: User })
     @HttpCode(HttpStatus.OK)
@@ -51,6 +51,7 @@ export class UserController {
         return this.service.updateUser(user, updateUserDto, file);
     }
 
+    @ProtectChild()
     @Post('/change-email')
     @ApiOkResponse({ type: User })
     @HttpCode(HttpStatus.OK)
@@ -72,6 +73,7 @@ export class UserController {
         );
     }
 
+    @ProtectChild()
     @Delete('/me')
     @ApiOkResponse({ type: User })
     @HttpCode(HttpStatus.OK)

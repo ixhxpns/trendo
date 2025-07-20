@@ -11,13 +11,11 @@ import {
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
 import { HttpUser } from '@/common';
-import { AllowChild } from '@/common/decorators/allow-child.decorator';
 
 import { User } from '../user/models/user.model';
 
 import { ChildThemeService } from './child-theme.service';
 
-@AllowChild()
 @ApiTags('ChildTheme')
 @Controller('child-theme')
 export class ChildThemeController {

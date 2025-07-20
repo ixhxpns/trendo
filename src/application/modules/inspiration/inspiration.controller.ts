@@ -11,7 +11,6 @@ import { ApiTags, ApiOkResponse } from '@nestjs/swagger';
 
 import { HttpUser } from '@/common';
 import { AbstractFilterDto } from '@/common/dtos/abstract-filter.dto';
-import { AllowChild } from '@/common/decorators/allow-child.decorator';
 
 import { User } from '../user/models/user.model';
 
@@ -19,7 +18,6 @@ import { InspirationService } from './inspiration.service';
 import { CreateInspirationDto } from './dtos/create.inspiration.dto';
 import type { Inspiration } from './models/inspiration.model';
 
-@AllowChild()
 @ApiTags('Inspiration')
 @Controller('inspiration')
 export class InspirationController {

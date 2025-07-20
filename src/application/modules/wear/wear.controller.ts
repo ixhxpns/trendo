@@ -2,14 +2,12 @@ import { Body, Controller, Param, Post } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
 import { HttpUser } from '@/common';
-import { AllowChild } from '@/common/decorators/allow-child.decorator';
 
 import { User } from '../user/models/user.model';
 
 import { WearsService } from './wear.service';
 import { MarkWearDto } from './dtos/mark.wear.dto';
 
-@AllowChild()
 @ApiTags('Wears')
 @Controller('wears')
 export class WearsController {

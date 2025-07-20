@@ -14,7 +14,6 @@ import { FileInterceptor } from '@nestjs/platform-express';
 
 import { HttpUser, AllowUnauthorized } from '@/common';
 import { AbstractFilterDto } from '@/common/dtos/abstract-filter.dto';
-import { AllowChild } from '@/common/decorators/allow-child.decorator';
 import { multerOptions } from '@/common/multer.config';
 
 import { User } from '../user/models/user.model';
@@ -23,7 +22,6 @@ import type { OutfitCheck } from './models/outfit-check.model';
 import { OutfitCheckService } from './outfit-check.service';
 import { CreateOutfitCheckDto } from './dtos/create.outfit-check.dto';
 
-@AllowChild()
 @ApiTags('OutfitCheck')
 @Controller('outfit-check')
 export class OutfitCheckController {

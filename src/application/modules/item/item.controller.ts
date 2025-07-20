@@ -19,7 +19,6 @@ import type { Pagination, IPaginationMeta } from 'nestjs-typeorm-paginate';
 import { HttpUser } from '@/common';
 import { multerOptions } from '@/common/multer.config';
 import { AbstractFilterDto } from '@/common/dtos/abstract-filter.dto';
-import { AllowChild } from '@/common/decorators/allow-child.decorator';
 
 import { User } from '../user/models/user.model';
 
@@ -31,7 +30,6 @@ import { DefaultItemService } from './services/default.item.service';
 import { DefaultItem } from './models/default.item.model';
 import { CreateItemFromDefaultDto } from './dtos/create.item.from.default.dto';
 
-@AllowChild()
 @ApiTags('Item')
 @Controller('item')
 export class ItemController {
