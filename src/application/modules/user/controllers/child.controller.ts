@@ -15,12 +15,14 @@ import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { HttpUser } from '@/common';
 import { SubscriptionCheck } from '@/common/decorators/subscription-check.decorator';
 import { SubscriptionCheckGuard } from '@/common/guards/subscription-check.guard';
+import { ProtectChild } from '@/common/decorators/protect-child.decorator';
 
 import { User } from '../models/user.model';
 import { ChildService } from '../services/child.service';
 import { CreateChildDto } from '../dtos/create.child.dto';
 import { UpdateChildDto } from '../dtos/update.child.dto';
 
+@ProtectChild()
 @ApiTags('Children')
 @Controller('child')
 @UseGuards(SubscriptionCheckGuard)

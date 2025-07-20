@@ -11,7 +11,7 @@ import {
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
 import { HttpUser } from '@/common';
-import { AllowChild } from '@/common/decorators/allow-child.decorator';
+import { ProtectChild } from '@/common/decorators/protect-child.decorator';
 
 import { User } from '../user/models/user.model';
 
@@ -22,7 +22,7 @@ import { GoogleCheckSubscriptionDto } from './dtos/google-check.subscribtion.dto
 import { AppleCheckSubscriptionDto } from './dtos/apple-check.subscribtion.dto';
 import { Subscription } from './models/subscription.model';
 
-@AllowChild()
+@ProtectChild()
 @ApiTags('Subscription')
 @Controller('subscription')
 export class SubscriptionController {

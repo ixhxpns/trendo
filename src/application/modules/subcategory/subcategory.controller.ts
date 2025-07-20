@@ -2,13 +2,11 @@ import { Body, Controller, Get, HttpCode, HttpStatus } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 
 import { HttpUser } from '@/common';
-import { AllowChild } from '@/common/decorators/allow-child.decorator';
 
 import { User } from '../user/models/user.model';
 
 import { SubcategoryService } from './subcategory.service';
 
-@AllowChild()
 @ApiTags('Subcategory')
 @Controller('subcategory')
 export class SubcategoryController {
