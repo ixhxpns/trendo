@@ -15,6 +15,9 @@ export class Aesthetic extends AbstractEntity {
     @Column({ type: 'varchar', nullable: false })
     imageUrl: string;
 
+    @Column({ type: 'varchar', nullable: false })
+    sex: string;
+
     @ManyToMany(() => User, (user) => user.aesthetics)
     users: User[];
 }
