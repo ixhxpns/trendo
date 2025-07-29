@@ -24,8 +24,8 @@ export class AestheticController {
     @Get()
     @ApiOkResponse({ type: Body })
     @HttpCode(HttpStatus.OK)
-    getAesthetics() {
-        return this.service.findAll();
+    getAesthetics(@HttpUser() user: User) {
+        return this.service.findAllLogicSex(user);
     }
 
     @Get('my')
