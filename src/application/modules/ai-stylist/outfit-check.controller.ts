@@ -38,6 +38,12 @@ export class OutfitCheckController {
         return this.outfitCheckService.getNonAuthRecommendation(id, file);
     }
 
+    @Post('recommendation')
+    @ApiOkResponse({ type: Body })
+    getOutfitCheckRecommendationSymple(@Body() data: { url: string }) {
+        return this.outfitCheckService.getRecommendationSymple(data);
+    }
+
     @Post('recommendation/:occasionId')
     @ApiOkResponse({ type: Body })
     @UseInterceptors(FileInterceptor('image', multerOptions))

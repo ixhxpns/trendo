@@ -105,6 +105,19 @@ export class OutfitCheckService {
         return outfitCheck;
     }
 
+    async getRecommendationSymple(payload: { url: string }) {
+        const aiApiUrl = this.config.aiApiConfig.outfitCheckRecommendationUrl;
+        const data = {
+            event: 'No specific event',
+            url: payload.url,
+        };
+        const response = await lastValueFrom(this.http.post(aiApiUrl, data));
+        const outfitCheck = response.data.message;
+        outfitCheck.image = payload.url;
+
+        return outfitCheck;
+    }
+
     async create(
         options: CreateOutfitCheckDto,
         user: User,
