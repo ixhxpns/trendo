@@ -33,9 +33,12 @@ export class InspirationService {
             payload: { user },
         });
         const aiApiUrl = this.config.aiApiConfig.inspirationUrl;
+        const userAge = user.birthDate ? this.calculateAge(user.birthDate) : 33;
+
         const data = {
             items,
             sex: user.gender || 'man',
+            age: userAge,
             ['body_type']: [user.bodyShape || []],
             ['eyes_color_type']: [user.eyeColor || []],
             ['skin_tone_type']: [user.skinColor || []],
@@ -89,5 +92,23 @@ export class InspirationService {
 
     async remove(id: number, user: User): Promise<void> {
         await this.repository.delete(id, user);
+    }
+
+    private calculateAge(dataDate): number {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        const birthDate = new Date(dataDate);
+        const today = new Date();
+
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const hasHadBirthdayThisYear =
+            today.getMonth() > birthDate.getMonth() ||
+            (today.getMonth() === birthDate.getMonth() &&
+                today.getDate() >= birthDate.getDate());
+
+        if (!hasHadBirthdayThisYear) {
+            age--;
+        }
+
+        return age;
     }
 }
