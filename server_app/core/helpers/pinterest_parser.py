@@ -31,6 +31,7 @@ def scrape_pinterest_image_urls(
     query: str,
     max_images: int = 10,
     scrolls: int = 3,
+    #driver2: any = 0,
     headless: bool = True,
     driver_path: Optional[str] = None
 ) -> List[str]:
@@ -70,7 +71,7 @@ def scrape_pinterest_image_urls(
         body = driver.find_element("tag name", "body")
         for _ in range(scrolls):
             body.send_keys(Keys.PAGE_DOWN)
-            time.sleep(1)
+            #time.sleep(1)
 
         soup = BeautifulSoup(driver.page_source, "html.parser")
         seen, results = set(), []
@@ -86,3 +87,5 @@ def scrape_pinterest_image_urls(
 
     finally:
         driver.quit()
+    #except Exception as e:
+    #    print("Unexpected error:", e)

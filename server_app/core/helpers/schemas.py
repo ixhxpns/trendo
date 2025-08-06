@@ -47,6 +47,7 @@ class RecommendationInput(BaseModel):
 class InspirationInput(BaseModel):
     items: List[ClothesItem]
     sex: str = "man"
+    age: int = 33
     body_type: List[str] = ["Triangle"]
     eyes_color_type: List[str] = ["Blue"]
     skin_tone_type: List[str] = ["Medium"]

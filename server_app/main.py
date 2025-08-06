@@ -1,10 +1,15 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 import uvicorn
 import chromadb
+import platform
 
 from llama_index.vector_stores.chroma import ChromaVectorStore
 from llama_index.core import VectorStoreIndex
 from llama_index.embeddings.openai import OpenAIEmbedding
+
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.chrome.options import Options
 
 from core.instagram_data_parsing import data_parsing
 from core.instagram_data_analysation import data_analysation_only_img
@@ -32,6 +37,43 @@ index = VectorStoreIndex.from_vector_store(
 
 app = FastAPI()
 
+
+"""def get_driver():
+    return driver
+
+@app.on_event("startup")
+async def startup_event():
+    global driver
+
+    opts = Options()
+    opts.add_argument("--headless")
+    opts.add_argument("--no-sandbox")
+    opts.add_argument("--disable-gpu")
+    opts.add_argument("--disable-dev-shm-usage")
+    opts.add_argument("--window-size=1920,1080")
+
+    # disable images to speed up loads
+    prefs = {"profile.managed_default_content_settings.images": 2}
+    opts.add_experimental_option("prefs", prefs)
+
+    system = platform.system().lower()
+    if system == "linux":
+        opts.binary_location = "/usr/bin/chromium"
+        service = Service(executable_path="/usr/local/bin/chromedriver")
+        driver = webdriver.Chrome(service=service, options=opts)
+    else:
+        driver = webdriver.Chrome(options=opts)
+
+    # optional: set a global implicit wait
+    driver.implicitly_wait(5)
+
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    if driver:
+        driver.quit()
+
+"""
 @app.get("/")
 def read_root():
     return {"message": "Hello, FastAPI!"}
@@ -64,8 +106,9 @@ def knowledge_base(item: RecommendationInput):
     return {"message": response}
 
 @app.post("/inspiration/")
+#def inspiration(item: InspirationInput, drv: webdriver.Chrome = Depends(get_driver)):
 def inspiration(item: InspirationInput):
-    response = inspiration_core(index, item, True)
+    response = inspiration_core(item, True)
     return {"message": response}
 
 @app.post("/clothes_recognition")
