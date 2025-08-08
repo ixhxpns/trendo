@@ -29,6 +29,15 @@ export class InspirationController {
         return this.inspirationService.getInspirationFromAi(user);
     }
 
+    @Post('recommendation-input')
+    @ApiOkResponse({ type: Body })
+    getOutfitCheckRecommendationInput(
+        @HttpUser() user: User,
+        @Body() body: { query: string },
+    ) {
+        return this.inspirationService.getInspirationInputFromAi(user, body);
+    }
+
     @Post()
     @ApiOkResponse({ type: Body })
     create(@Body() dto: CreateInspirationDto, @HttpUser() user: User) {
