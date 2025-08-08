@@ -56,19 +56,22 @@ export class InspirationService {
             image: insp,
         }));
 
-        const savedInspiration =
-            await this.repository.findForGetInspirationFromAi(user);
+        // prev version
+        // const savedInspiration =
+        //     await this.repository.findForGetInspirationFromAi(user);
 
-        return [...inspiration, ...savedInspiration];
+        // return [...inspiration, ...savedInspiration];
+
+        return [...inspiration];
     }
 
-    async getInspirationInputFromAi(user: User, payload): Promise<string[]> {
+    async getInspirationInputFromAi(payload): Promise<string[]> {
         const aiApiUrl = this.config.aiApiConfig.inspirationUrl;
         const aiApiUrlSearch = `${aiApiUrl}/search`;
 
         const data = {
             search_query: payload.query,
-            number_of_images: 10,
+            number_of_images: 30,
         };
         const response = await lastValueFrom(
             this.http.post(aiApiUrlSearch, data),
@@ -80,10 +83,7 @@ export class InspirationService {
             image: insp,
         }));
 
-        const savedInspiration =
-            await this.repository.findForGetInspirationFromAi(user);
-
-        return [...inspiration, ...savedInspiration];
+        return [...inspiration];
     }
 
     async create(
