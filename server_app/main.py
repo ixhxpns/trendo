@@ -1,22 +1,18 @@
 from fastapi import FastAPI, Depends
 import uvicorn
 import chromadb
-import platform
 
 from llama_index.vector_stores.chroma import ChromaVectorStore
 from llama_index.core import VectorStoreIndex
 from llama_index.embeddings.openai import OpenAIEmbedding
 
-from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
-from selenium.webdriver.chrome.options import Options
-
 from core.instagram_data_parsing import data_parsing
 from core.instagram_data_analysation import data_analysation_only_img
 from core.instagram_data_vectorization import vectorization
-from core.recommendation_system import recommendation_core_v2, inspiration_core
+from core.recommendation_system import recommendation_core_v2 
+from core.inspiration import inspiration_core, inspiration_search
 from core.clothes_recognition import clothes_recognition_openai, ai_stylist_openai
-from core.helpers.schemas import Item, RecommendationInput, ClothesRecognition, AIStylist, InspirationInput
+from core.helpers.schemas import Item, RecommendationInput, ClothesRecognition, AIStylist, InspirationInput, InspirationSearch
 import openai
 import os
 
@@ -106,9 +102,13 @@ def knowledge_base(item: RecommendationInput):
     return {"message": response}
 
 @app.post("/inspiration/")
-#def inspiration(item: InspirationInput, drv: webdriver.Chrome = Depends(get_driver)):
 def inspiration(item: InspirationInput):
     response = inspiration_core(item, True)
+    return {"message": response}
+
+@app.post("/inspiration/search")
+def inspiration(item: InspirationSearch):
+    response = inspiration_search(item)
     return {"message": response}
 
 @app.post("/clothes_recognition")
@@ -119,8 +119,6 @@ def clothes_recognition(item: ClothesRecognition):
 
 @app.post("/ai_stylist")
 def ai_stylist(item: AIStylist):
-
-    #response = clothes_recognition_openai(item.url)
     response = ai_stylist_openai(item)
     return {"message": response}
 

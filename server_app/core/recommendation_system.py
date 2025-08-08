@@ -8,7 +8,6 @@ from llama_index.core.vector_stores import ( MetadataFilter, MetadataFilters, Fi
 
 from core.helpers.img_generation import generate_all_the_outfit, swap_clothes
 from core.helpers.recommendation_tool import llm_tool_recommendation_structure, occasion, mods_conf
-from core.helpers.pinterest_parser import scrape_pinterest_image_urls
 
 from dotenv import load_dotenv
 load_dotenv() 
@@ -178,99 +177,3 @@ def recommendation_core_v2(index, input, is_prod):
                         url_image = outfit_img_generated['images'][0]['url']
                 
     return {  "outfit_obj": llm_response, "url_image": url_image  }
-
-
-def inspiration_core(input, is_prod):
-
-    # i have structured data, i need to convert it into string for semantic search
-    #clothes_list_str = ''
-    wardrobe = ""
-    body_type = ""
-    eyes_color_type = ""
-    skin_tone_type = ""
-    hair_color_type = ""
-    fav_colors = ""
-    fav_patterns = ""
-    clothing_style_preferred = ""
-    substyle = ""
-    age = 33
-    
-    if input.age > 60:
-        age = 60
-    elif input.age < 1:
-        age = 1
-    else:
-        age = input.age
-        
-    #print("input.age: ", age)
-    
-    if is_prod:
-        for clothes_item in input.items:
-            wardrobe += " ".join(["item clothes description: ", clothes_item.name, clothes_item.color, clothes_item.pattern, clothes_item.brand, clothes_item.description, clothes_item.subcategory.name, clothes_item.subcategory.category.name]) + ' \n ' 
-            
-        body_type += " ".join(input.body_type)
-        eyes_color_type += " ".join(input.eyes_color_type)
-        skin_tone_type += " ".join(input.skin_tone_type)
-        hair_color_type += " ".join(input.hair_color_type)
-        fav_colors += " ".join(input.fav_colors)
-        fav_patterns += " ".join(input.fav_patterns)
-        clothing_style_preferred += " ".join(input.clothing_style_preferred)
-        substyle += " ".join(input.substyle)
-        
-    else:
-        wardrobe = input.clothes
-        
-    # fromation request to the LLM (recommendation system)    
-    sex = input.sex
-    
-    prompt = f"""
-       You are a fashion stylist assistant. 
-       Your task is to generate a **Pinterest-friendly search query** based on the provided fashion profile.
-
-        Use all the given input (including gender, body type, colors, patterns, and wardrobe context) to create a **single** detailed search query.
-        Input:
-
-        Gender: {sex}
-        Age: {age}
-        Body type: {body_type}
-        Eyes colors: {eyes_color_type}
-        Skin tone: {skin_tone_type}
-        Hair color: {hair_color_type}
-        Favourite colors: {fav_colors}
-        Favourite patterns: {fav_patterns}
-        Preferred clothing styles: {clothing_style_preferred}
-        Substyles: {substyle}
-        Wardrobe Context: {wardrobe}
-
-        Instructions:
-        - Generate a Pinterest-friendly search query that will return images of real people wearing outfits that match this style and context. 
-        - The query should be optimized to bring relevant results with modern, diverse examples.
-        - The query should display that we ask about models & outfits, not just clothes, items etc
-        - Return exactly one unique Pinterest search query as a single sentence. Do not repeat it, do not include labels like “Pinterest search query:”, and do not add explanations or variations. Only return one sentence.
-        - Use different wording, order, or synonyms in the query each time, so no two queries are identical, even with the same inputs.
-        - Use synonyms or paraphrased terms for similar concepts (e.g., "vintage style" instead of "vintage outfits", or "perfect for fall days").
-        - Add some sybstyles, seasons, weather information to the query
-        - Understand the age and use this parameter for the generated query
-        - For age less than 16 years - provide age in query
-        
-        A single-line Pinterest search query, e.g.:
-        A women casual summer outfits with curvy body, medium skin tone, dark brown hair, wearing floral patterns and pastel colors – street style real people
-
-        If a category (e.g., headwear) is missing in the list, skip it in the sentence.
-    """
-    
-    completion = client.chat.completions.create(
-        model="gpt-4.1",
-        messages=[
-            {"role": "developer", "content": "You are a helpful assistant."},
-            {"role": "user", "content": prompt}
-        ],
-        temperature = 0.7
-    )
-    
-    llm_response = completion.choices[0].message.content
-    query_to_pinterest = llm_response 
-    #print('query_to_pinterest: ', query_to_pinterest)
-    response_urls = scrape_pinterest_image_urls(query_to_pinterest, max_images=input.number_of_images)
-
-    return response_urls
