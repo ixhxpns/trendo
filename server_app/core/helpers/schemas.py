@@ -58,6 +58,9 @@ class InspirationInput(BaseModel):
     substyle: List[str] = ["Vintage"]
     number_of_images: int = 10
     
+class InspirationSearch(BaseModel):
+    search_query: str = ""
+    number_of_images: int = 10
     
 class ClothesRecognition(BaseModel):
     url: str
