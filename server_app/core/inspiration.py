@@ -81,30 +81,32 @@ def inspiration_core(input, is_prod):
         """
         
     else:
+        if sex == "man":
+            sex = "boy"
+        else:
+            sex = "girl"
+        
         prompt = f"""
             You are a fashion stylist assistant. 
             Your task is to generate a **Pinterest-friendly search query** based on the provided children fashion profile.
 
-            Use all the given input (including gender, body type, colors, patterns, and wardrobe context) to create a **single** detailed search query.
+            Use all the given input(Gender, age, colors, styles) to create a **single** detailed search query.
             Input:
 
             Gender: {sex}
             Age: {age}
             Favourite colors: {fav_colors}
-            Favourite patterns: {fav_patterns}
             Preferred clothing styles: {clothing_style_preferred}
-            Substyles: {substyle}
 
             Instructions:
             - Generate a Pinterest-friendly search query that will return images of real people wearing outfits
+            - Select only one (randon) color for query
             - The query should be optimized to bring relevant results with modern, diverse examples.
             - The query should display that we ask about models & outfits, not just clothes, items etc
             - Return exactly one unique Pinterest search query as a single sentence. Do not repeat it, do not include labels like “Pinterest search query:”, and do not add explanations or variations. Only return one sentence.
-            - Use different wording, order, or synonyms in the query each time, so no two queries are identical, even with the same inputs.
-            - Add some sybstyles or similar style, colors, or patterns, seasons, weather information to the query - add creativity
             - Understand the age and use this parameter for the generated query
             - For age less than 16 years - provide age in query with 'year old'
-            - provide no more 10 words
+            - provide no more 6 words
         """
         
     completion = client.chat.completions.create(
@@ -115,6 +117,7 @@ def inspiration_core(input, is_prod):
         ],
         temperature = 0.8
     )
+    
     
     llm_response = completion.choices[0].message.content
     query_to_pinterest = llm_response 
