@@ -31,8 +31,11 @@ export class InspirationController {
 
     @Post('recommendation-input')
     @ApiOkResponse({ type: Body })
-    getOutfitCheckRecommendationInput(@Body() body: { query: string }) {
-        return this.inspirationService.getInspirationInputFromAi(body);
+    getOutfitCheckRecommendationInput(
+        @HttpUser() user: User,
+        @Body() body: { query: string },
+    ) {
+        return this.inspirationService.getInspirationInputFromAi(user, body);
     }
 
     @Post()

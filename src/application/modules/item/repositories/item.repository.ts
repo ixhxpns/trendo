@@ -211,7 +211,13 @@ export class ItemRepository {
             item.colors = colors;
         }
 
-        return this.repository.save(item);
+        // return this.repository.save(item); // prev response
+        const savedItem = await this.repository.save(item);
+
+        return this.findOne({
+            where: { id: savedItem.id },
+            relations: ['subcategory', 'colors'],
+        });
     }
 
     async deleteItem(itemId: number, user: User): Promise<Item> {
