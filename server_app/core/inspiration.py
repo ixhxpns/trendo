@@ -52,7 +52,7 @@ def inspiration_core(input, is_prod):
     sex = input.sex
     
     if age > 16: 
-        print("adult")
+
         prompt = f"""
         You are a fashion stylist assistant. 
         Your task is to generate a **Pinterest-friendly search query** based on the provided fashion profile.
@@ -81,10 +81,18 @@ def inspiration_core(input, is_prod):
         """
         
     else:
-        if sex == "man":
-            sex = "boy"
+        if age >= 12:
+            if sex == "man":
+                sex = "Teenage boy"
+            else:
+                sex = "Teenage girl"
         else:
-            sex = "girl"
+            if sex == "man":
+                sex = "boy"
+            else:
+                sex = "girl"
+            
+        
         
         prompt = f"""
             You are a fashion stylist assistant. 
@@ -106,9 +114,11 @@ def inspiration_core(input, is_prod):
             - Return exactly one unique Pinterest search query as a single sentence. Do not repeat it, do not include labels like “Pinterest search query:”, and do not add explanations or variations. Only return one sentence.
             - Understand the age and use this parameter for the generated query
             - For age less than 16 years - provide age in query with 'year old'
+            - do not delete teenage from query if it presented in gender
             - provide no more 6 words
         """
-        
+    
+    
     completion = client.chat.completions.create(
         model="gpt-4.1",
         messages=[
@@ -121,6 +131,7 @@ def inspiration_core(input, is_prod):
     
     llm_response = completion.choices[0].message.content
     query_to_pinterest = llm_response 
+
     response_urls = scrape_pinterest_image_urls(query_to_pinterest, max_images=input.number_of_images)
 
     return response_urls
@@ -134,13 +145,18 @@ class InspirationVlaidation(BaseModel):
 
 def inspiration_search(input):
 
+    age = input.age
+    gender = input.sex
+    query = input.search_query
+    search_qeury = f"""{age} years old {gender} {query} clothes outfit"""
+
     response = client.beta.chat.completions.parse(
-        model="gpt-4o-mini",
+        model="gpt-4.1-mini",
         messages=[
             {
                 "role": "user",
                 "content": [
-                    {"type": "text", "text": "Analyze the input and understand if this query is relevant to pinterest and outfit search"},
+                    {"type": "text", "text": "Analyze the input and understand if this query is relevant to outfit, clothes search for pinterest search"},
                     {"type": "text", "text": input.search_query}
                 ],
             } 
@@ -153,7 +169,7 @@ def inspiration_search(input):
     parsed = json.loads(content)
 
     if parsed["is_valid"].lower() == "yes":
-        response_urls = scrape_pinterest_image_urls(input.search_query, max_images=input.number_of_images)
+        response_urls = scrape_pinterest_image_urls(search_qeury, max_images=input.number_of_images)
         
         return {
             "is_valid_query": True,

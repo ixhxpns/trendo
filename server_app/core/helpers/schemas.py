@@ -61,6 +61,8 @@ class InspirationInput(BaseModel):
 class InspirationSearch(BaseModel):
     search_query: str = ""
     number_of_images: int = 10
+    sex: str = "man"
+    age: int = 33
     
 class ClothesRecognition(BaseModel):
     url: str
