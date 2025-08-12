@@ -65,12 +65,16 @@ export class InspirationService {
         return [...inspiration];
     }
 
-    async getInspirationInputFromAi(payload): Promise<string[]> {
+    async getInspirationInputFromAi(user: User, payload): Promise<string[]> {
         const aiApiUrl = this.config.aiApiConfig.inspirationUrl;
         const aiApiUrlSearch = `${aiApiUrl}/search`;
 
+        const userAge = user.birthDate ? this.calculateAge(user.birthDate) : 33;
+
         const data = {
             search_query: payload.query,
+            sex: user.gender || 'man',
+            age: userAge,
             number_of_images: 30,
         };
         const response = await lastValueFrom(
