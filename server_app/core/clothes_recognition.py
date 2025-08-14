@@ -144,7 +144,7 @@ def ai_stylist_openai(item):
                 ]
             }
         ],
-        max_tokens=3000,
+        max_tokens=5000,
         response_format=AIStylistStructure,
     )
     
