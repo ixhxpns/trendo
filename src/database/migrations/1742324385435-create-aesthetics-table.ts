@@ -1,8 +1,6 @@
 import type { MigrationInterface, QueryRunner } from 'typeorm';
 import { Table, TableColumn, TableForeignKey, TableIndex } from 'typeorm';
 
-import { Aesthetic } from '@/application/modules/aesthetic/models/aesthetic.model';
-
 export class CreateAestheticPreferencesTable1742324385435
     implements MigrationInterface
 {
@@ -107,77 +105,80 @@ export class CreateAestheticPreferencesTable1742324385435
         const endpoint = process.env.S3_ENDPOINT ?? 'http://localhost:9000';
         const bucket = process.env.S3_BUCKET ?? 'my-bucket';
 
-        await queryRunner.manager
-            .createQueryBuilder()
-            .insert()
-            .into(Aesthetic)
-            .values([
-                {
-                    name: 'Vintage',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/vintage.png`,
-                },
-                {
-                    name: 'Acubi',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/acubi.png`,
-                },
-                {
-                    name: 'Old money',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/old_money.png`,
-                },
-                {
-                    name: 'Cottagecore',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/cottagecore.png`,
-                },
-                {
-                    name: 'Dark Academia',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/dark_academia.png`,
-                },
-                {
-                    name: 'Light Academia',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/light_academia.png`,
-                },
-                {
-                    name: 'Fairycore',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/fairycore.png`,
-                },
-                {
-                    name: 'Gothcore',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/gothcore.png`,
-                },
-                {
-                    name: 'Early 2000s',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/early_2000s.png`,
-                },
-                {
-                    name: 'E-girl',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/e_girl.png`,
-                },
-                {
-                    name: 'Coquette',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/coquette.png`,
-                },
-                {
-                    name: 'Skater',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/skater.png`,
-                },
-                {
-                    name: 'Soft girl',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/soft_girl.png`,
-                },
-                {
-                    name: 'Barbiecore',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/barbiecore.png`,
-                },
-                {
-                    name: 'Grunge',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/grunge.png`,
-                },
-                {
-                    name: 'Kawaii',
-                    imageUrl: `${endpoint}${bucket}/aesthetics/kawaii.png`,
-                },
-            ])
-            .execute();
+        const values = [
+            {
+                name: 'Vintage',
+                imageUrl: `${endpoint}${bucket}/aesthetics/vintage.png`,
+            },
+            {
+                name: 'Acubi',
+                imageUrl: `${endpoint}${bucket}/aesthetics/acubi.png`,
+            },
+            {
+                name: 'Old money',
+                imageUrl: `${endpoint}${bucket}/aesthetics/old_money.png`,
+            },
+            {
+                name: 'Cottagecore',
+                imageUrl: `${endpoint}${bucket}/aesthetics/cottagecore.png`,
+            },
+            {
+                name: 'Dark Academia',
+                imageUrl: `${endpoint}${bucket}/aesthetics/dark_academia.png`,
+            },
+            {
+                name: 'Light Academia',
+                imageUrl: `${endpoint}${bucket}/aesthetics/light_academia.png`,
+            },
+            {
+                name: 'Fairycore',
+                imageUrl: `${endpoint}${bucket}/aesthetics/fairycore.png`,
+            },
+            {
+                name: 'Gothcore',
+                imageUrl: `${endpoint}${bucket}/aesthetics/gothcore.png`,
+            },
+            {
+                name: 'Early 2000s',
+                imageUrl: `${endpoint}${bucket}/aesthetics/early_2000s.png`,
+            },
+            {
+                name: 'E-girl',
+                imageUrl: `${endpoint}${bucket}/aesthetics/e_girl.png`,
+            },
+            {
+                name: 'Coquette',
+                imageUrl: `${endpoint}${bucket}/aesthetics/coquette.png`,
+            },
+            {
+                name: 'Skater',
+                imageUrl: `${endpoint}${bucket}/aesthetics/skater.png`,
+            },
+            {
+                name: 'Soft girl',
+                imageUrl: `${endpoint}${bucket}/aesthetics/soft_girl.png`,
+            },
+            {
+                name: 'Barbiecore',
+                imageUrl: `${endpoint}${bucket}/aesthetics/barbiecore.png`,
+            },
+            {
+                name: 'Grunge',
+                imageUrl: `${endpoint}${bucket}/aesthetics/grunge.png`,
+            },
+            {
+                name: 'Kawaii',
+                imageUrl: `${endpoint}${bucket}/aesthetics/kawaii.png`,
+            },
+        ];
+
+        await queryRunner.query(
+            `
+    INSERT INTO aesthetics (name, image_url)
+    VALUES ${values.map((_, i) => `($${i * 2 + 1}, $${i * 2 + 2})`).join(', ')}
+  `,
+            values.flatMap((v) => [v.name, v.imageUrl]),
+        );
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
