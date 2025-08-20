@@ -23,6 +23,7 @@ workflow:
     - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
       when: always
 
+
 install_dependencies:
   stage: install
   image: $IMAGE_NODE
@@ -39,8 +40,7 @@ prepare_config_dev:
   image: $IMAGE_NODE
   script:
     - echo "Setting up development configuration"
-    # Write the content of ENV_DEV to .env (assumes ENV_DEV is a multiline variable)
-    - echo "$ENV_DEV" > .env
+    - cat "$ENV_DEV" > .env
   rules:
     - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
   variables:
@@ -69,6 +69,7 @@ prepare_config_prod:
     GIT_STRATEGY: none
   dependencies:
     - install_dependencies
+
 
 build_app:
   stage: build_app
@@ -100,19 +101,14 @@ build_push_image_dev:
   services:
     - docker:20.10.16-dind
   before_script:
-    - echo "Installing AWS CLI..."
-    - apk add --no-cache aws-cli
-    - export AWS_ACCESS_KEY_ID="${AWS_ACCESS_KEY_ID}"
-    - export AWS_SECRET_ACCESS_KEY="${AWS_SECRET_ACCESS_KEY}"
-    - export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION}"
-    - echo "Logging in to AWS ECR..."
-    - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
-    - cp "$ENV_DEV" .env
+    # Log in to GitLab Container Registry
+    - echo "Logging in to GitLab registry..."
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
   script:
-    - echo "Building Docker image for DEV ${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest"
-    - docker build -t "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest" .
-    - echo "Pushing Docker image to AWS ECR for DEV..."
-    - docker push "${AWS_ECR_DOMAIN}/${AWS_ECR_REPOSITORY_DEV}:latest"
+    - echo "Building Docker image for DEV $CI_REGISTRY_IMAGE:$DEV_TAG"
+    - docker build -t "$CI_REGISTRY_IMAGE:$DEV_TAG" .
+    - echo "Pushing Docker image to GitLab registry..."
+    - docker push "$CI_REGISTRY_IMAGE:$DEV_TAG"
   rules:
     - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
   variables:
@@ -149,23 +145,20 @@ build_push_image_prod:
 deploy_dev:
   stage: deploy
   image: $DOCKER_IMAGE
-  services:
-    - docker:20.10.16-dind
   before_script:
-    - echo "Installing AWS CLI..."
-    - apk add --no-cache aws-cli
-    - export AWS_ACCESS_KEY_ID="${AWS_ACCESS_KEY_ID}"
-    - export AWS_SECRET_ACCESS_KEY="${AWS_SECRET_ACCESS_KEY}"
-    - export AWS_DEFAULT_REGION="${AWS_DEFAULT_REGION}"
-    - echo "Logging in to AWS ECR..."
-    - aws ecr get-login-password --region "${AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${AWS_ECR_DOMAIN}"
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
   script:
-    - echo "Deploying to development ECS cluster..."
-    - aws ecs update-service --cluster "${AWS_ECS_CLUSTER_DEV}" --service "${AWS_ECS_SERVICE_DEV}" --force-new-deployment
+    - echo "Deploying to remote server..."
+    - ssh "$SSH_USER@$SSH_HOST" "docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY'"
+    - ssh "$SSH_USER@$SSH_HOST" "docker pull '$CI_REGISTRY_IMAGE:$DEV_TAG'"
+    - ssh "$SSH_USER@$SSH_HOST" "docker stop goecofit-be-app || true && docker rm goecofit-be-app || true"
+    - ssh "$SSH_USER@$SSH_HOST" "docker run -d --name goecofit-be-app --network goecofit-be-network -p 3000:3000 '$CI_REGISTRY_IMAGE:$DEV_TAG'"
   rules:
     - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
-  variables:
-    GIT_STRATEGY: none
   dependencies:
     - build_push_image_dev
 
@@ -191,3 +184,4 @@ deploy_prod:
     GIT_STRATEGY: none
   dependencies:
     - build_push_image_prod
+    
