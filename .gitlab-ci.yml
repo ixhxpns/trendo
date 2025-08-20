@@ -155,8 +155,8 @@ deploy_dev:
     - echo "Deploying to remote server..."
     - ssh "$SSH_USER@$SSH_HOST" "docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY'"
     - ssh "$SSH_USER@$SSH_HOST" "docker pull '$CI_REGISTRY_IMAGE:$DEV_TAG'"
-    - ssh "$SSH_USER@$SSH_HOST" "docker stop goecofit-be-app || true && docker rm goecofit-be-app || true"
-    - ssh "$SSH_USER@$SSH_HOST" "docker run -d --name goecofit-be-app --network goecofit-be-network -p 3000:3000 '$CI_REGISTRY_IMAGE:$DEV_TAG'"
+    - ssh "$SSH_USER@$SSH_HOST" "docker stop trendo-be-app || true && docker rm trendo-be-app || true"
+    - ssh "$SSH_USER@$SSH_HOST" "docker run -d --name trendo-be-app --network trendo-be-network -p 3000:3000 '$CI_REGISTRY_IMAGE:$DEV_TAG'"
   rules:
     - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
   dependencies:
