@@ -35,6 +35,7 @@ build_dev:
     # Log in to GitLab Container Registry
     - echo "Logging in to GitLab registry..."
     - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - cp "$ENV_FILE_DEV" ./server_app/.env
   script:
     - echo "Building Docker image for DEV $CI_REGISTRY_IMAGE:$DEV_TAG"
     - docker build -t "$CI_REGISTRY_IMAGE:$DEV_TAG" .
