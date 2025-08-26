@@ -115,6 +115,25 @@ def recommendation_core_v2(index, input, is_prod):
                 "url": selected_item.image
             })
     
+    #adjustment for gender
+    
+    age = input.age
+    adjustment_gender = ""
+    
+    if age >= 16:
+        adjustment_gender = sex
+    elif age >= 12:
+        if sex == "man":
+            adjustment_gender = "teenage boy"
+        else:
+            adjustment_gender = "teenage girl"
+    else:
+        if sex == "man":
+            adjustment_gender = "boy"
+        else:
+            adjustment_gender = "girl"
+            
+    
     if state_config['outfit_img'] == 'generation':
         outfit = [
             "Headwear: " + items_for_generation['headwear']['details'] if 'details' in items_for_generation['headwear'] else "Headwear is absent",
@@ -124,7 +143,7 @@ def recommendation_core_v2(index, input, is_prod):
             "Footwear: " + items_for_generation['footwear']['details'] if 'details' in items_for_generation['footwear'] else "Footwear is absent"
         ]
         
-        outfit_img_generated = generate_all_the_outfit(input.age, eye_color, hair_color, skin_tone, outfit, sex)
+        outfit_img_generated = generate_all_the_outfit(input.age, eye_color, hair_color, skin_tone, outfit, adjustment_gender)
         url_image = outfit_img_generated['images'][0]['url']
     else:
         
@@ -139,7 +158,7 @@ def recommendation_core_v2(index, input, is_prod):
         if 'details' in items_for_generation['outer_layer']:
             # here we swap only outer_layer and bottom
             
-            outfit_img_generated = generate_all_the_outfit(input.age, eye_color, hair_color, skin_tone, outfit, sex)
+            outfit_img_generated = generate_all_the_outfit(input.age, eye_color, hair_color, skin_tone, outfit, adjustment_gender)
             
             if 'url' in items_for_generation['outer_layer']:
                 img_swap_1_url = swap_clothes(outfit_img_generated['images'][0]['url'], items_for_generation['outer_layer']['url'], 'tops') 

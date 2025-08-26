@@ -168,6 +168,8 @@ def inspiration_search(input):
     content = response.choices[0].message.content
     parsed = json.loads(content)
 
+    print('search_qeury: ', search_qeury)
+
     if parsed["is_valid"].lower() == "yes":
         response_urls = scrape_pinterest_image_urls(search_qeury, max_images=input.number_of_images)
         
