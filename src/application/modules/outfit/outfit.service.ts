@@ -98,11 +98,13 @@ export class OutfitService {
         user: User,
     ): Promise<{ items: Item[]; outfitUrl: string } | []> {
         const aiApiUrl = this.config.aiApiConfig.recommendationUrl;
+        const userAge = user.birthDate ? this.calculateAge(user.birthDate) : 33;
         const data = {
             event: occasion.name,
             //TODO: Here should be 'simple' or 'advanced'based on user subscription (advanced for subscribed)
             mods_case: 'simple',
             sex: user.gender || 'man',
+            age: userAge,
             items,
             color_of_eyes: user.eyeColor,
             color_of_hair: user.hairColor,
@@ -129,6 +131,24 @@ export class OutfitService {
         });
 
         return { items: resItems, outfitUrl };
+    }
+
+    private calculateAge(dataDate): number {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+        const birthDate = new Date(dataDate);
+        const today = new Date();
+
+        let age = today.getFullYear() - birthDate.getFullYear();
+        const hasHadBirthdayThisYear =
+            today.getMonth() > birthDate.getMonth() ||
+            (today.getMonth() === birthDate.getMonth() &&
+                today.getDate() >= birthDate.getDate());
+
+        if (!hasHadBirthdayThisYear) {
+            age--;
+        }
+
+        return age;
     }
 
     async create(options: CreateOutfitDto, user: User): Promise<Outfit> {
