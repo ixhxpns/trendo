@@ -1,195 +1,113 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns="http://www.w3.org/1999/xhtml" style="
-    margin: 0;
-    padding: 0;
-
-    background: #060724;
-
-    font-family: sans-serif;
-    font-weight: 400;
-    font-size: 18px;
-    color: #fff;
-  ">
+<!DOCTYPE html>
+<html lang="en">
 
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0" />
+    <title>Verify your email</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap"
+        rel="stylesheet">
     <style>
+        * {
+            font-family: "Inter", sans-serif;
+        }
+
+        html {
+            height: 100%;
+        }
+
         body {
             margin: 0;
             padding: 0;
+            height: 100%;
+        }
 
-            background: #060724;
+        .main-wrapper {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
 
-            font-family: sans-serif;
+        .center-block {
+            max-width: 500px;
+            min-width: 200px;
+        }
+
+        .email-container {
+            padding: 5em 2em;
+            border: 2px solid #B1B1B1;
+            border-radius: 32px;
+            margin: 10px 20px;
+        }
+
+        .logo {
+            width: auto;
+            height: 6vh;
+            max-height: 80px;
+        }
+
+        h1 {
+            font-size: 2.4em;
+            color: #2C2C2C;
+        }
+
+        .subtitle {
+            font-size: 1.4em;
             font-weight: 400;
-            font-size: 18px;
-            color: #fff;
+            color: #424242;
+        }
+
+        .verification-button {
+            display: inline-block;
+            background: #2979FF;
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 1.4em;
+            font-weight: 500;
+            margin: 2em auto;
+        }
+
+        .info {
+            font-size: 1em;
+            font-weight: 400;
+            margin-bottom: 0;
+            color: #757575;
+        }
+
+        .info a {
+            color: #539BFF;
+            text-decoration: none;
         }
     </style>
 </head>
 
 <body>
-    <table border="0" cellspacing="0" cellpadding="0" style="
-        position: relative;
-        max-width: 600px;
-        width: 100%;
-        margin: 0 auto;
-        padding: 0;
-        color: #fff !important;
-        background: #060724 !important;
-        background-image: url('https://minio-api.amatech.codes/keymon-dev/emails/keymon-net.png') !important;
-        background-repeat: no-repeat !important;
-        background-position: center bottom !important;
-        z-index: 1;
-      ">
-        <tr>
-            <td>
-                <div style="width: 100%; max-width: 600px; margin: 0; padding: 0"></div>
-                <center style="max-width: 600px; width: 100%">
-                    <table
-                        style="width: 100%; padding: 50px 20px 0px;background: radial-gradient(circle, rgba(58, 47, 181, 1) 0%, rgba(10, 22, 84, 0) 100%);">
-                        <tr>
-                            <td style="display: block; padding-bottom:30px; text-align: center;">
-                                <img src="https://minio-api.amatech.codes/keymon-dev/emails/logo.png" alt="keymon logo"
-                                    height="60" />
-                            </td>
-                        </tr>
-                        <tr>
-                            <td style="display: block; text-align: center;">
-                                <img src="https://minio-api.amatech.codes/keymon-dev/emails/crown.png"
-                                    alt="keymon crown" style="position: relative; top: 35px;" />
-                            </td>
-                        </tr>
-                        <tr style="display: block;">
-                            <td style="display: block;">
-                                <div
-                                    style="display:block;background:linear-gradient(129deg, #3379FF 0%, #8B54FF 51%, #998935 100%);height:105px;padding:1px;border-radius:30px;">
-                                    <div
-                                        style="height:65px;padding:20px;background:#060724;border-radius:30px;display:flex;align-items: center;gap: 15px;">
-                                        <img src="https://minio-api.amatech.codes/keymon-dev/emails/dear.png"
-                                            alt="keymon dear" style="position: relative; top: 35px;" />
-<span
-  style="font-size:38px;font-weight:700;padding-bottom:15px;padding-left:15px;">
-  {{#if user.firstName}}
-    {{user.firstName}}
-  {{else}}
-    user
-  {{/if}}
-</span>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                    </table>
-
-                    <!-- START BODY -->
-                    <table style="width: 100%; padding: 50px 30px 150px">
-                        {{#if user.sponsor}}
-                        <tr style="display: block; padding-bottom: 3px">
-                            <td>
-                                <span>
-                                    You have received an invitation to sign up from:
-                                </span>
-                            </td>
-                        </tr>
-
-                        {{/if}}
-
-                        <tr style="display: block; padding-bottom: 3px">
-                            <td>
-                                <span>
-                                    Follow the link to sign up on the Keymon.io:
-                                </span>
-                            </td>
-                        </tr>
-                        <tr style='display: block; padding-bottom: 20px;'>
-                            <td>
-                                <a href='{{host}}verify/{{user.email}}/{{code}}' style="
-                                    display: block;
-                                    font-size: 20px;
-                                    font-weight: 700;
-                                    text-decoration: underline;
-                                    color: #8BB3FF;
-                                    word-break: break-all;
-                                    ">
-                                    {{host}}verify/{{user.email}}/{{code}}
-                                </a>
-                            </td>
-                        </tr>
-                        <tr style="display: block; padding-bottom: 50px">
-                            <td>
-                                <span>
-                                    Click the button or copy the address and paste it into the browser address bar. You
-                                    can log in your account and start using all sections without any restrictions
-                                    immediately after activating the account.
-                                </span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td style="text-align: center;">
-                                <span style="font-size: 20px; font-weight: 700;">
-                                    Thank you for choosing our platform. <br />
-                                    We wish you more profit!
-                                </span>
-                            </td>
-                        </tr>
-                    </table>
-                    <!-- END BODY -->
-
-                    <table style="
-                box-sizing: border-box;
-                padding: 120px 30px 30px;
-              ">
-                        <tr>
-                            <td>
-                                <table>
-                                    <tr>
-                                        <td style="width: 70px;">
-                                            <img src="https://minio-api.amatech.codes/keymon-dev/emails/telegram.png"
-                                                alt="" width="60" />
-                                        </td>
-                                        <td>
-                                            <a href="https://t.me/keymonsupport"
-                                                style="font-size: 22px;color: #fff; text-decoration: none;">t.me/keymonsupport
-                                        </td>
-                                        <td style="width: 70px; padding-left: 30px;">
-                                            <img src="https://minio-api.amatech.codes/keymon-dev/emails/website.png"
-                                                alt="" width="60" />
-                                        </td>
-                                        <td>
-                                            <a href="https://keymon.io"
-                                                style="font-size: 22px;color: #fff; text-decoration: none;">keymon.io</a>
-                                        </td>
-                            </td>
-                        </tr>
-                    </table>
-            </td>
-        </tr>
-
-        <tr>
-            <td style="text-align: center; padding-top: 50px">
-                <span style="color: #fff">Have a question? Email us:</span>
-            </td>
-        </tr>
-        <tr>
-            <td style="text-align: center">
-                <a href="mailto:keymonmeta@gmail.com"
-                    style="font-size: 30px; color: #8BB3FF; text-decoration: underline;">
-                    keymonmeta@gmail.com
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td style="text-align: center; padding-top: 30px">
-                <span class="font-size:20px;">We will be happy to help you!</span>
-            </td>
-        </tr>
-    </table>
-    </center>
-    </td>
-    </tr>
-    </table>
+    <div class="main-wrapper">
+        <div class="center-block">
+            <div class="email-container">
+                <img class="logo"
+                    src="https://fashion-ai-bucket-dev-new.s3.us-east-1.amazonaws.com/mail_images/logo_black.png"
+                    alt="Trendo Logo">
+                <h1>Please, verify your email</h1>
+                <p class="subtitle">To use Trendo Fashion, click the verification button. This helps keep your account
+                    secure</p>
+                <a href='{{host}}verify/{{user.email}}/{{code}}' target="_blank" class="verification-button">Verify my
+                    email</a>
+                <p class="info">You're receiving this email because you have an account in Trendo Fashion. If you are
+                    not sure why you're receiving this, please
+                    <a href="mailto:https://www.cloverandfox.com/#contact">contact us</a>.
+                </p>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>
