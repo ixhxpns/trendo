@@ -105,6 +105,15 @@ export class User extends AbstractEntity {
     gender: string;
 
     @Column('varchar', { nullable: true })
+    height: string;
+
+    @Column('varchar', { nullable: true })
+    lifestyle: string;
+
+    @Column('varchar', { nullable: true })
+    cultural: string;
+
+    @Column('varchar', { nullable: true })
     styleGoal: string;
 
     @Column({ type: 'timestamp', nullable: true })

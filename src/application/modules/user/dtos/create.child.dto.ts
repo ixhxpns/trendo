@@ -1,4 +1,11 @@
-import { IsString, Length, IsEnum, IsInt, ValidateIf } from 'class-validator';
+import {
+    IsString,
+    IsOptional,
+    Length,
+    IsEnum,
+    IsInt,
+    ValidateIf,
+} from 'class-validator';
 
 import {
     EyeColors,
@@ -14,6 +21,10 @@ export class CreateChildDto {
 
     @IsEnum(Gender)
     gender?: Gender;
+
+    @IsOptional()
+    @IsString()
+    height?: string;
 
     @ValidateIf((o) => o.eyeColor !== undefined)
     @IsEnum(EyeColors, { message: 'eyeColor must be a valid EyeColor' })

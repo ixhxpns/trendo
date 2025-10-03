@@ -5,7 +5,9 @@ import {
     IsOptional,
     IsString,
     Length,
+    IsArray,
 } from 'class-validator';
+import { Transform } from 'class-transformer';
 
 import { BodyShape } from '../enums/body.shape.enum';
 import { StyleGoal } from '../enums/style-goal.enum';
@@ -52,6 +54,35 @@ export class UpdateUserDto {
     @IsOptional()
     @IsEnum(Gender)
     gender?: Gender;
+
+    @IsOptional()
+    @IsString()
+    height?: string;
+
+    @IsOptional()
+    @IsArray()
+    @IsString({ each: true })
+    @Transform(({ value }) => {
+        if (!value) {
+            return [];
+        }
+
+        if (Array.isArray(value)) {
+            return value;
+        }
+
+        if (typeof value === 'object') {
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+            return Object.values(value);
+        }
+
+        return [value];
+    })
+    lifestyle?: string[];
+
+    @IsOptional()
+    @IsString()
+    cultural?: string;
 
     @IsOptional()
     @IsEnum(EyeColors)

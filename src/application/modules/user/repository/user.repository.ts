@@ -52,6 +52,10 @@ export class UserRepository {
             user.birthDate = new Date(Number(updateUserDto.birthDate));
         }
 
+        if (updateUserDto.lifestyle && Array.isArray(updateUserDto.lifestyle)) {
+            user.lifestyle = updateUserDto.lifestyle.join(',');
+        }
+
         return this.repository.save(user);
     }
 
@@ -66,14 +70,22 @@ export class UserRepository {
     }
 
     async createAndSave(options: SignUpRequest): Promise<User> {
-        const { firstName, lastName, gender, email, password, signupProvider } =
-            options;
+        const {
+            firstName,
+            lastName,
+            gender,
+            height,
+            email,
+            password,
+            signupProvider,
+        } = options;
 
         const user = this.repository.create({
             firstName,
             lastName,
             email,
             gender,
+            height,
             password,
             signupProvider,
         });

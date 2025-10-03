@@ -47,7 +47,11 @@ export class OutfitService {
         private readonly userRepository: Repository<User>,
     ) {}
 
-    async getRecommendationForAllItems(id: number, user: User) {
+    async getRecommendationForAllItems(
+        id: number,
+        user: User,
+        options?: { photo?: string },
+    ) {
         const occasion = await this.amqp.request<Occasion>({
             exchange: RabbitExchanges.REQUESTS,
             routingKey: RmqOccasionRequests.GetOneById,
@@ -60,7 +64,12 @@ export class OutfitService {
             payload: { user },
         });
 
-        const res = await this.getRecommendationFromAi(occasion, items, user);
+        const res = await this.getRecommendationFromAi(
+            occasion,
+            items,
+            user,
+            options?.photo,
+        );
 
         return res;
     }
@@ -69,6 +78,7 @@ export class OutfitService {
         occasionId: number,
         itemIds: number[],
         user: User,
+        options?: { photo?: string },
     ) {
         const occasion = await this.amqp.request<Occasion>({
             exchange: RabbitExchanges.REQUESTS,
@@ -87,7 +97,12 @@ export class OutfitService {
             return { items: [], outfitUrl: undefined };
         }
 
-        const res = await this.getRecommendationFromAi(occasion, items, user);
+        const res = await this.getRecommendationFromAi(
+            occasion,
+            items,
+            user,
+            options?.photo,
+        );
 
         return res;
     }
@@ -96,20 +111,37 @@ export class OutfitService {
         occasion: Occasion,
         items: Item[],
         user: User,
+        photo?: string,
     ): Promise<{ items: Item[]; outfitUrl: string } | []> {
         const aiApiUrl = this.config.aiApiConfig.recommendationUrl;
         const userAge = user.birthDate ? this.calculateAge(user.birthDate) : 33;
+
+        const formattedItems = items.map((item) => ({
+            ...item,
+            subcategory: item.subcategory?.name ?? '',
+            image: item.image ?? '',
+        }));
+
+        // get only int
+        const height =
+            user.height && typeof user.height === 'string'
+                ? Number.parseInt(user.height.replace(/\D/g, ''), 10) || 180
+                : 180;
+
         const data = {
             event: occasion.name,
             //TODO: Here should be 'simple' or 'advanced'based on user subscription (advanced for subscribed)
             mods_case: 'simple',
             sex: user.gender || 'man',
+            height,
             age: userAge,
-            items,
+            items: formattedItems,
             color_of_eyes: user.eyeColor,
             color_of_hair: user.hairColor,
             skin_tone: user.skinColor,
+            user_image: photo || '',
         };
+        // console.log('photo', photo);
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
         const outfitJson = String(response.data.message.outfit_obj);
 

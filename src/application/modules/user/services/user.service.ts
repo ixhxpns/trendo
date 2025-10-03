@@ -118,4 +118,14 @@ export class UserService {
     async deleteUser(userId: number): Promise<User> {
         return this.users.deleteUser(userId);
     }
+
+    async uploadFile(file: Express.Multer.File) {
+        if (!file) {
+            throw new BadRequestException('Image file is required');
+        }
+
+        const url = await this.fileService.uploadImage(file, 'common', 0, true);
+
+        return { urlImage: url };
+    }
 }

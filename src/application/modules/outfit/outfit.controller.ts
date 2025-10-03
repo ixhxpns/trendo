@@ -38,18 +38,26 @@ export class OutfitController {
         @Param('occasionId') id: number,
         @Query('itemIds', new ParseArrayPipe({ items: Number, separator: ',' }))
         itemIds: number[],
+        @Query('photo') photo?: string,
     ) {
         return this.outfitService.getRecommendationForSelectedItems(
             id,
             itemIds,
             user,
+            { photo },
         );
     }
 
     @Get('recommendation/:occasionId')
     @ApiOkResponse({ type: Body })
-    getRecommendation(@HttpUser() user: User, @Param('occasionId') id: number) {
-        return this.outfitService.getRecommendationForAllItems(id, user);
+    getRecommendation(
+        @HttpUser() user: User,
+        @Param('occasionId') id: number,
+        @Query('photo') photo?: string,
+    ) {
+        return this.outfitService.getRecommendationForAllItems(id, user, {
+            photo,
+        });
     }
 
     @Get('not-weared')
