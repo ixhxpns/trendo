@@ -10,6 +10,8 @@ load_dotenv()
 
 from core.helpers.clothes_categories import CategoryEnum
 from core.helpers.clothes_categories import arr_categories, arr_pattern, arr_subcategories, colors_categories
+from core.helpers.schemas import AIStylist
+from core.helpers.ai_stylist_client import OpenAIStylistClient
 
 ColorEnum = Enum("ColorEnum", {c.upper().replace(" ", "_"): c for c in colors_categories})
 
@@ -149,3 +151,16 @@ def ai_stylist_openai(item):
     )
     
     return json.loads(response.choices[0].message.content)
+
+def ai_stylist_quick_insights(item: AIStylist):
+    """
+    Legacy-style wrapper that returns quick insights using the new structured client
+    while preserving legacy module placement and return shape expectations.
+    """
+    
+    api_key = os.getenv('OPENAI_KEY')
+    client = OpenAIStylistClient(api_key=api_key)
+    result = client.get_quick_insights_sync(item)
+    if result.get("success"):
+        return result.get("insights")
+    return {"success": False, "error": result.get("error", "Unknown error")}
