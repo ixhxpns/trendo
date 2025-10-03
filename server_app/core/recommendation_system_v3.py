@@ -113,6 +113,7 @@ def recommendation_core_v3(index, input, is_prod):
     hair_color = input.color_of_hair
     eye_color = input.color_of_eyes
     sex = input.sex
+    height = input.height
 
     url_protocol = state_config['fashion_prtl_url']
     with open(url_protocol, "r", encoding="utf-8") as file:
@@ -136,6 +137,7 @@ def recommendation_core_v3(index, input, is_prod):
         - Hair color: {hair_color}
         - Eye color: {eye_color}
         - Gender: {sex}
+        - Height: {height}
         
         Recommend clothes only from user items, return none in ID if you can not recommend something 
     """

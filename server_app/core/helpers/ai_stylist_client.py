@@ -232,7 +232,7 @@ class OpenAIStylistClient:
     def get_style_consultation_sync(
         self, 
         stylist_input: AIStylist,
-        model: str = "gpt-4o"
+        model: str = "gpt-4.1-mini"
     ) -> Dict[str, Any]:
         """
         Get AI style consultation with guaranteed JSON structure
@@ -314,7 +314,7 @@ class OpenAIStylistClient:
     def get_style_consultation_v2_sync(
         self, 
         stylist_input: AIStylist,
-        model: str = "gpt-4o"
+        model: str = "gpt-4.1-mini"
     ) -> Dict[str, Any]:
         """
         Get AI style consultation with V2 structure (combined fields)
@@ -405,7 +405,7 @@ class OpenAIStylistClient:
     def get_quick_insights_sync(
         self, 
         stylist_input: AIStylist,
-        model: str = "gpt-4o"
+        model: str = "gpt-4.1-mini"
     ) -> Dict[str, Any]:
         """
         Get AI style quick insights with percentage-based metrics

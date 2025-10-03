@@ -65,6 +65,7 @@ class RecommendationInputV3(BaseModel):
     mods_case: str = "simple"  # kept for parity with v2 (retrieval settings), not used for image gen
     sex: str = "man"
     age: int = 33
+    height: int = 175
     items: List[ClothesItemV3]
     color_of_eyes: str = "blue"
     color_of_hair: str = "black"
