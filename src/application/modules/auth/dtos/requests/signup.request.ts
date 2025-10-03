@@ -30,6 +30,10 @@ export class SignUpRequest {
     gender: string;
 
     @ApiProperty()
+    @IsOptional()
+    height: string;
+
+    @ApiProperty()
     @IsBoolean()
     acceptedTermsAndConditions: string;
 

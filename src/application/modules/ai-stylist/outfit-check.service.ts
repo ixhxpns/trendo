@@ -36,7 +36,12 @@ export class OutfitCheckService {
         private readonly userRepository: Repository<User>,
     ) {}
 
-    async getRecommendation(id: number, user: User, file: Express.Multer.File) {
+    async getRecommendation(
+        id: number,
+        user: User,
+        file: Express.Multer.File,
+        temperature?: string,
+    ) {
         const occasion = await this.amqp.request<Occasion>({
             exchange: RabbitExchanges.REQUESTS,
             routingKey: RmqOccasionRequests.GetOneById,
@@ -54,15 +59,21 @@ export class OutfitCheckService {
             true,
         );
 
+        // url example for local testing 'https://v3.fal.media/files/rabbit/ZlpXPEFKFvEKn4-hBZtGW_image.jpg'
         const res = await this.getOutfitCheckRecommendationFromAi(
             occasion,
             url,
+            temperature,
         );
 
         return res;
     }
 
-    async getNonAuthRecommendation(id: number, file: Express.Multer.File) {
+    async getNonAuthRecommendation(
+        id: number,
+        file: Express.Multer.File,
+        temperature?: string,
+    ) {
         const occasion = await this.amqp.request<Occasion>({
             exchange: RabbitExchanges.REQUESTS,
             routingKey: RmqOccasionRequests.GetOneById,
@@ -83,6 +94,7 @@ export class OutfitCheckService {
         const res = await this.getOutfitCheckRecommendationFromAi(
             occasion,
             url,
+            temperature,
         );
 
         return res;
@@ -91,11 +103,13 @@ export class OutfitCheckService {
     async getOutfitCheckRecommendationFromAi(
         occasion: Occasion,
         url: string,
+        temperature?: string,
     ): Promise<{ items: Item[]; outfitUrl: string } | []> {
         const aiApiUrl = this.config.aiApiConfig.outfitCheckRecommendationUrl;
         const data = {
             event: occasion.name,
             url,
+            weather: { temperature },
         };
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
         const outfitCheck = response.data.message;

@@ -58,11 +58,19 @@ export class ChildService {
 
     //TODO: check if user has subscription
     async createChild(createChildDto: CreateChildDto, user: User) {
-        const { firstName, gender, eyeColor, hairColor, skinColor, age } =
-            createChildDto;
+        const {
+            firstName,
+            gender,
+            height,
+            eyeColor,
+            hairColor,
+            skinColor,
+            age,
+        } = createChildDto;
         const child = this.repository.create({
             firstName,
             gender,
+            height,
             birthDate: this.getDateYearsAgo(age),
             eyeColor: eyeColor || user.eyeColor,
             hairColor: hairColor || user.hairColor,

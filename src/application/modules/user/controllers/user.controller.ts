@@ -12,7 +12,7 @@ import {
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 
-import { HttpUser } from '@/common';
+import { HttpUser, AllowUnauthorized } from '@/common';
 import { AppConfigService } from '@/common/services/app-config.service';
 import { multerOptions } from '@/common/multer.config';
 // import { AllowChild } from '@/common/decorators/allow-child.decorator';
@@ -31,6 +31,14 @@ export class UserController {
         private readonly service: UserService,
         private readonly config: AppConfigService,
     ) {}
+
+    @Post('/common-upload-image')
+    @AllowUnauthorized()
+    @ApiOkResponse({ type: Body })
+    @UseInterceptors(FileInterceptor('image', multerOptions))
+    async uploadFile(@UploadedFile() file: Express.Multer.File) {
+        return this.service.uploadFile(file);
+    }
 
     @Get('/me')
     @ApiOkResponse({ type: User })

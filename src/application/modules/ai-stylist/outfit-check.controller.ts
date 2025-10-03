@@ -34,8 +34,13 @@ export class OutfitCheckController {
     getNonAuthOutfitCheckRecommendation(
         @Param('occasionId') id: number,
         @UploadedFile() file: Express.Multer.File,
+        @Query('temperature') temperature?: string,
     ) {
-        return this.outfitCheckService.getNonAuthRecommendation(id, file);
+        return this.outfitCheckService.getNonAuthRecommendation(
+            id,
+            file,
+            temperature,
+        );
     }
 
     @Post('recommendation')
@@ -51,8 +56,14 @@ export class OutfitCheckController {
         @HttpUser() user: User,
         @Param('occasionId') id: number,
         @UploadedFile() file: Express.Multer.File,
+        @Query('temperature') temperature?: string,
     ) {
-        return this.outfitCheckService.getRecommendation(id, user, file);
+        return this.outfitCheckService.getRecommendation(
+            id,
+            user,
+            file,
+            temperature,
+        );
     }
 
     @Post()
