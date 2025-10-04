@@ -111,6 +111,7 @@ export class OutfitCheckService {
             url,
             weather: { temperature },
         };
+
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
         const outfitCheck = response.data.message;
         outfitCheck.image = url;
