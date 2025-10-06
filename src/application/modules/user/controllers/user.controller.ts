@@ -7,10 +7,14 @@ import {
     HttpStatus,
     Post,
     UploadedFile,
+    UploadedFiles,
     UseInterceptors,
 } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { FileInterceptor } from '@nestjs/platform-express';
+import {
+    FileInterceptor,
+    FileFieldsInterceptor,
+} from '@nestjs/platform-express';
 
 import { HttpUser, AllowUnauthorized } from '@/common';
 import { AppConfigService } from '@/common/services/app-config.service';
@@ -50,13 +54,25 @@ export class UserController {
     @Post('/update')
     @ApiOkResponse({ type: User })
     @HttpCode(HttpStatus.OK)
-    @UseInterceptors(FileInterceptor('profileImage', multerOptions))
+    @UseInterceptors(
+        FileFieldsInterceptor(
+            [
+                { name: 'profileImage', maxCount: 1 },
+                { name: 'fullHeightPhoto', maxCount: 1 },
+            ],
+            multerOptions,
+        ),
+    )
     async updateUser(
-        @UploadedFile() file: Express.Multer.File,
+        @UploadedFiles()
+        files: {
+            profileImage?: Express.Multer.File[];
+            fullHeightPhoto?: Express.Multer.File[];
+        },
         @HttpUser() user: User,
         @Body() updateUserDto: UpdateUserDto,
     ): Promise<User> {
-        return this.service.updateUser(user, updateUserDto, file);
+        return this.service.updateUser(user, updateUserDto, files);
     }
 
     @ProtectChild()

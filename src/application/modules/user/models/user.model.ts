@@ -122,6 +122,9 @@ export class User extends AbstractEntity {
     @Column({ type: 'varchar', nullable: true })
     profileImage?: string;
 
+    @Column({ type: 'varchar', nullable: true })
+    fullHeightPhoto?: string;
+
     @Column({ type: 'boolean', default: false })
     isChild: boolean;
 

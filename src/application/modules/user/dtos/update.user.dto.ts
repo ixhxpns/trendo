@@ -107,4 +107,8 @@ export class UpdateUserDto {
     @IsOptional()
     @IsString()
     profileImage?: string;
+
+    @IsOptional()
+    @IsString()
+    fullHeightPhoto?: string;
 }
