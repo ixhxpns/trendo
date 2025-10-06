@@ -50,20 +50,36 @@ export class UserService {
     async updateUser(
         user: User,
         updateUserDto: UpdateUserDto,
-        file?: Express.Multer.File,
+        files?: {
+            profileImage?: Express.Multer.File[];
+            fullHeightPhoto?: Express.Multer.File[];
+        },
     ): Promise<User> {
-        if (file) {
+        // PROFILE IMAGE
+        if (files?.profileImage?.[0]) {
             if (user.profileImage) {
                 await this.fileService.deleteOldImage(user.profileImage);
             }
 
             const profileImageUrl = await this.fileService.uploadImage512x512(
-                file,
+                files.profileImage[0],
                 'profile',
                 user.id,
             );
 
             updateUserDto.profileImage = profileImageUrl;
+        }
+
+        // FULL HEIGHT PHOTO
+        if (files?.fullHeightPhoto?.[0]) {
+            const fullHeightPhotoUrl =
+                await this.fileService.uploadImage512x512(
+                    files.fullHeightPhoto[0],
+                    'profile',
+                    user.id,
+                );
+
+            updateUserDto.fullHeightPhoto = fullHeightPhotoUrl;
         }
 
         return this.users.updateUser(user.id, updateUserDto);
