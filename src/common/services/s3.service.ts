@@ -80,6 +80,34 @@ export class FileService {
         return fileUrl;
     }
 
+    async uploadBase64Image(
+        base64String: string,
+        folder: string,
+        userId: number,
+        temporary = false,
+        sizeOptions?: { width: number; height: number },
+        filename?: string,
+    ): Promise<string> {
+        // prepare string base64
+        const matches = base64String.match(/^data:(.+);base64,(.*)$/);
+        // const mimeType = matches ? matches[1] : 'image/jpeg';
+        const base64Data = matches ? matches[2] : base64String;
+
+        //  base64 to Buffer
+        const buffer = Buffer.from(base64Data, 'base64');
+
+        const imageUrl = await this.uploadImage(
+            buffer,
+            folder,
+            userId,
+            temporary,
+            sizeOptions,
+            filename,
+        );
+
+        return imageUrl;
+    }
+
     async uploadImage512x512(
         input: Express.Multer.File | Buffer,
         folder: string,
