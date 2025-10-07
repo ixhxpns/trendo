@@ -146,7 +146,16 @@ export class OutfitService {
         const outfitJson = String(response.data.message.outfit_obj);
 
         const outfitItems: IOutfit = JSON.parse(outfitJson);
-        const outfitUrl = response.data.message.url_image as string;
+        // prev version v2 from AI
+        // const outfitUrl = response.data.message.url_image as string;
+
+        const outfitUrlBase64 = response.data.message.url_image as string;
+
+        const outfitUrl = await this.fileService.uploadBase64Image(
+            outfitUrlBase64,
+            'outfits',
+            user.id,
+        );
 
         const ids = Object.values(outfitItems)
             .map((item) => Number.parseInt(String(item.id), 10))
