@@ -1,0 +1,2 @@
+2025-10-03 19:50:27,326 INFO [gemini] gemini.swap_step.start base=https://v3.fal.media/files/rabbit/ZlpXPEFKFvEKn4-hBZtGW_image.jp garments=['string']
+2025-10-03 19:50:45,023 WARNING [gemini] Failed to download garment image: string

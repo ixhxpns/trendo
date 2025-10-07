@@ -10,11 +10,13 @@ from core.instagram_data_parsing import data_parsing
 from core.instagram_data_analysation import data_analysation_only_img
 from core.instagram_data_vectorization import vectorization
 from core.recommendation_system import recommendation_core_v2 
+from core.recommendation_system_v3 import recommendation_core_v3
 from core.inspiration import inspiration_core, inspiration_search
-from core.clothes_recognition import clothes_recognition_openai, ai_stylist_openai
-from core.helpers.schemas import Item, RecommendationInput, ClothesRecognition, AIStylist, InspirationInput, InspirationSearch
+from core.clothes_recognition import clothes_recognition_openai, ai_stylist_openai, ai_stylist_quick_insights
+from core.helpers.schemas import Item, RecommendationInput, RecommendationInputV3, ClothesRecognition, AIStylist, InspirationInput, InspirationSearch
 import openai
 import os
+from starlette.staticfiles import StaticFiles
 
 from dotenv import load_dotenv
 load_dotenv() 
@@ -22,6 +24,10 @@ load_dotenv()
 openai.api_key = os.getenv('OPENAI_KEY')
 
 embed_model = OpenAIEmbedding(model="text-embedding-3-small", api_key=os.getenv("OPENAI_KEY"))
+
+# Ensure local generated folder exists (for saved images)
+GENERATED_DIR = os.path.join(os.path.dirname(__file__), "generated")
+os.makedirs(GENERATED_DIR, exist_ok=True)
 
 db2 = chromadb.PersistentClient(path="./chroma_db")
 chroma_collection = db2.get_or_create_collection("fashion_db")
@@ -32,6 +38,9 @@ index = VectorStoreIndex.from_vector_store(
 )
 
 app = FastAPI()
+
+# Serve saved images
+app.mount("/generated", StaticFiles(directory=GENERATED_DIR), name="generated")
 
 
 """def get_driver():
@@ -101,6 +110,11 @@ def knowledge_base(item: RecommendationInput):
     response = recommendation_core_v2(index, item, True)
     return {"message": response}
 
+@app.post("/recommendations/v3")
+def knowledge_base(item: RecommendationInputV3):
+    response = recommendation_core_v3(index, item, True)
+    return {"message": response}
+
 @app.post("/inspiration/")
 def inspiration(item: InspirationInput):
     response = inspiration_core(item, True)
@@ -120,6 +134,11 @@ def clothes_recognition(item: ClothesRecognition):
 @app.post("/ai_stylist")
 def ai_stylist(item: AIStylist):
     response = ai_stylist_openai(item)
+    return {"message": response}
+
+@app.post("/ai_stylist_quick_insights")
+def ai_stylist_qi(item: AIStylist):
+    response = ai_stylist_quick_insights(item)
     return {"message": response}
 
 if __name__ == "__main__":
