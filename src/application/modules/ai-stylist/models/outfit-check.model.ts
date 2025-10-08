@@ -11,19 +11,23 @@ export class OutfitCheck extends AbstractEntity {
     image: string;
 
     @Column({ type: 'text' })
-    generalFeedback: string;
+    generalFeedback?: string;
 
     @Column({ type: 'text' })
-    style: string;
+    style?: string;
 
     @Column({ type: 'text' })
-    colorPattern: string;
+    colorPattern?: string;
 
     @Column({ type: 'text' })
-    clothesMatch: string;
+    clothesMatch?: string;
 
     @Column({ type: 'text' })
-    tipsTricks: string;
+    tipsTricks?: string;
+
+    @Column({ type: 'jsonb', nullable: true, name: 'ai_stilyst_check' })
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    aiStilystCheck?: Record<string, any>;
 
     @ManyToOne(() => User, (user) => user.outfitChecks, {
         onDelete: 'CASCADE',
