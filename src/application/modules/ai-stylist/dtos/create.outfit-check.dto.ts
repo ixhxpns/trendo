@@ -1,4 +1,4 @@
-import { IsString, IsOptional, MaxLength } from 'class-validator';
+import { IsString, IsOptional, MaxLength, IsObject } from 'class-validator';
 
 export class CreateOutfitCheckDto {
     @IsOptional()
@@ -6,21 +6,31 @@ export class CreateOutfitCheckDto {
     @MaxLength(255)
     image?: string;
 
+    @IsOptional()
     @IsString()
-    generalFeedback: string;
+    generalFeedback?: string;
 
+    @IsOptional()
     @IsString()
-    style: string;
+    style?: string;
 
+    @IsOptional()
     @IsString()
-    colorPattern: string;
+    colorPattern?: string;
 
+    @IsOptional()
     @IsString()
-    clothesMatch: string;
+    clothesMatch?: string;
 
+    @IsOptional()
     @IsString()
-    tipsTricks: string;
+    tipsTricks?: string;
 
     @IsOptional()
     occasionId?: number;
+
+    @IsOptional()
+    @IsObject()
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    aiStilystCheck?: string | any;
 }
