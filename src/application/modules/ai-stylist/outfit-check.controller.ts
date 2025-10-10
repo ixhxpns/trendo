@@ -21,6 +21,7 @@ import { User } from '../user/models/user.model';
 import type { OutfitCheck } from './models/outfit-check.model';
 import { OutfitCheckService } from './outfit-check.service';
 import { CreateOutfitCheckDto } from './dtos/create.outfit-check.dto';
+import { RecommendationDto } from './dtos/recommendation.dto';
 
 @ApiTags('OutfitCheck')
 @Controller('outfit-check')
@@ -34,13 +35,9 @@ export class OutfitCheckController {
     getNonAuthOutfitCheckRecommendation(
         @Param('occasionId') id: number,
         @UploadedFile() file: Express.Multer.File,
-        @Query('temperature') temperature?: string,
+        @Body() body: RecommendationDto,
     ) {
-        return this.outfitCheckService.getNonAuthRecommendation(
-            id,
-            file,
-            temperature,
-        );
+        return this.outfitCheckService.getNonAuthRecommendation(id, file, body);
     }
 
     @Post('recommendation')
@@ -56,14 +53,9 @@ export class OutfitCheckController {
         @HttpUser() user: User,
         @Param('occasionId') id: number,
         @UploadedFile() file: Express.Multer.File,
-        @Query('temperature') temperature?: string,
+        @Body() body: RecommendationDto,
     ) {
-        return this.outfitCheckService.getRecommendation(
-            id,
-            user,
-            file,
-            temperature,
-        );
+        return this.outfitCheckService.getRecommendation(id, user, file, body);
     }
 
     @Post()

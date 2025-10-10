@@ -19,6 +19,7 @@ import type { Occasion } from '../occasion/models/occasion.model';
 import { RmqOccasionRequests } from '../occasion/enums/rmqs.enum';
 
 import type { CreateOutfitCheckDto } from './dtos/create.outfit-check.dto';
+import type { RecommendationDto } from './dtos/recommendation.dto';
 import type { IFindOptions } from './repository/outfit-check.repository';
 import { OutfitCheckRepository } from './repository/outfit-check.repository';
 import type { OutfitCheck } from './models/outfit-check.model';
@@ -40,7 +41,7 @@ export class OutfitCheckService {
         id: number,
         user: User,
         file: Express.Multer.File,
-        temperature?: string,
+        body: RecommendationDto,
     ) {
         const occasion = await this.amqp.request<Occasion>({
             exchange: RabbitExchanges.REQUESTS,
@@ -63,7 +64,7 @@ export class OutfitCheckService {
         const res = await this.getOutfitCheckRecommendationFromAi(
             occasion,
             url,
-            temperature,
+            body,
         );
 
         return res;
@@ -72,7 +73,7 @@ export class OutfitCheckService {
     async getNonAuthRecommendation(
         id: number,
         file: Express.Multer.File,
-        temperature?: string,
+        body: RecommendationDto,
     ) {
         const occasion = await this.amqp.request<Occasion>({
             exchange: RabbitExchanges.REQUESTS,
@@ -94,7 +95,7 @@ export class OutfitCheckService {
         const res = await this.getOutfitCheckRecommendationFromAi(
             occasion,
             url,
-            temperature,
+            body,
         );
 
         return res;
@@ -103,13 +104,20 @@ export class OutfitCheckService {
     async getOutfitCheckRecommendationFromAi(
         occasion: Occasion,
         url: string,
-        temperature?: string,
+        payload: RecommendationDto,
     ): Promise<{ items: Item[]; outfitUrl: string } | []> {
         const aiApiUrl = this.config.aiApiConfig.outfitCheckRecommendationUrl;
         const data = {
-            event: occasion.name,
+            occasion: {
+                type: occasion.name,
+                specific_event: payload.specificEvent || '',
+                dress_code: payload?.dressCode || '',
+                duration: payload?.duration || '',
+                duration_hours: payload?.durationHours || undefined,
+                activities: payload?.activities || [],
+            },
             url,
-            weather: { temperature },
+            weather: { temperature: payload?.temperature || undefined },
         };
 
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
