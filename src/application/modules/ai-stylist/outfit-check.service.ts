@@ -65,6 +65,7 @@ export class OutfitCheckService {
             occasion,
             url,
             body,
+            user,
         );
 
         return res;
@@ -105,8 +106,30 @@ export class OutfitCheckService {
         occasion: Occasion,
         url: string,
         payload: RecommendationDto,
+        user?: User,
     ): Promise<{ items: Item[]; outfitUrl: string } | []> {
         const aiApiUrl = this.config.aiApiConfig.outfitCheckRecommendationUrl;
+        const userProfilePayload = user
+            ? {
+                  favorite_colors: user.colors?.map((i) => i.name) ?? [],
+                  preferred_clothing_styles:
+                      user.styles?.map((i) => i.name) ?? [],
+                  favorite_aesthetics:
+                      user.aesthetics?.map((i) => i.name) ?? [],
+                  preferred_patterns: user.patterns?.map((i) => i.name) ?? [],
+                  lifestyle_needs: user.lifestyle,
+                  cultural_considerations: user.cultural,
+                  height_cm:
+                      user.height && typeof user.height === 'string'
+                          ? Number.parseInt(
+                                user.height.replace(/\D/g, ''),
+                                10,
+                            ) || 180
+                          : 180,
+                  body_type: user.bodyShape,
+                  style_personality: user.styleGoal,
+              }
+            : {};
         const data = {
             occasion: {
                 type: occasion.name,
@@ -118,6 +141,7 @@ export class OutfitCheckService {
             },
             url,
             weather: { temperature: payload?.temperature || undefined },
+            user_profile: userProfilePayload,
         };
 
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
