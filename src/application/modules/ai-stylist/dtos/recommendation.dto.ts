@@ -25,6 +25,10 @@ export class RecommendationDto {
     durationHours?: number;
 
     @IsOptional()
+    @IsString()
+    anyConcerns?: string;
+
+    @IsOptional()
     @IsArray()
     @IsString({ each: true })
     @Transform(({ value }) => {

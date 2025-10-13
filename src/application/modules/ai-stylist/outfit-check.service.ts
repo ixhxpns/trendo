@@ -102,6 +102,7 @@ export class OutfitCheckService {
         return res;
     }
 
+    // eslint-disable-next-line sonarjs/cognitive-complexity
     async getOutfitCheckRecommendationFromAi(
         occasion: Occasion,
         url: string,
@@ -142,6 +143,7 @@ export class OutfitCheckService {
             url,
             weather: { temperature: payload?.temperature || undefined },
             user_profile: userProfilePayload,
+            specific_concerns: payload?.anyConcerns || '',
         };
 
         const response = await lastValueFrom(this.http.post(aiApiUrl, data));
