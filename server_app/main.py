@@ -1,6 +1,8 @@
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Request
 import uvicorn
 import chromadb
+import logging
+import time
 
 from llama_index.vector_stores.chroma import ChromaVectorStore
 from llama_index.core import VectorStoreIndex
@@ -17,6 +19,7 @@ from core.helpers.schemas import Item, RecommendationInput, RecommendationInputV
 import openai
 import os
 from starlette.staticfiles import StaticFiles
+from starlette.concurrency import iterate_in_threadpool
 
 from dotenv import load_dotenv
 load_dotenv() 
@@ -41,6 +44,69 @@ app = FastAPI()
 
 # Serve saved images
 app.mount("/generated", StaticFiles(directory=GENERATED_DIR), name="generated")
+
+from core.logging_config import setup_logging, new_request_id, set_request_id, get_request_id
+
+# Initialize centralized logging
+setup_logging()
+logger = logging.getLogger("api")
+
+
+@app.middleware("http")
+async def request_logging_middleware(request: Request, call_next):
+    # Accept incoming request id or generate a new one
+    rid = request.headers.get("X-Request-ID") or new_request_id()
+    set_request_id(rid)
+
+    # Read and buffer body, then restore for downstream
+    try:
+        raw_body = await request.body()
+    except Exception:
+        raw_body = b""
+
+    async def receive():
+        return {"type": "http.request", "body": raw_body, "more_body": False}
+
+    request._receive = receive  # type: ignore[attr-defined]
+
+    start = time.monotonic()
+    logger.info(
+        "request.start",
+        extra={
+            "method": request.method,
+            "path": request.url.path,
+            "query": str(request.url.query),
+            "headers": {k: v for k, v in request.headers.items() if k.lower() != "authorization"},
+            "body": raw_body.decode("utf-8", errors="replace"),
+        },
+    )
+
+    try:
+        response = await call_next(request)
+
+        # Capture response body for logging
+        try:
+            resp_bytes = b"".join([chunk async for chunk in response.body_iterator])  # type: ignore[attr-defined]
+            response.body_iterator = iterate_in_threadpool(iter([resp_bytes]))  # type: ignore[attr-defined]
+            resp_text = resp_bytes.decode("utf-8", errors="replace")
+        except Exception:
+            resp_text = "<streamed or binary response>"
+
+        duration_ms = int((time.monotonic() - start) * 1000)
+        logger.info(
+            "request.end",
+            extra={
+                "status": getattr(response, "status_code", None),
+                "duration_ms": duration_ms,
+                "response_body": resp_text,
+            },
+        )
+        response.headers["X-Request-ID"] = rid
+        return response
+    except Exception as exc:
+        duration_ms = int((time.monotonic() - start) * 1000)
+        logger.exception("request.exception", extra={"duration_ms": duration_ms, "error": str(exc)})
+        raise
 
 
 """def get_driver():
@@ -112,8 +178,10 @@ def knowledge_base(item: RecommendationInput):
 
 @app.post("/recommendations/v3")
 def knowledge_base(item: RecommendationInputV3):
+    logger.info("endpoint.recommendations.v3.input", extra={"payload": item.model_dump()})
     response = recommendation_core_v3(index, item, True)
-    return {"message": response}
+    logger.info("endpoint.recommendations.v3.output", extra={"result": response})
+    return {"message": response, "request_id": get_request_id()}
 
 @app.post("/inspiration/")
 def inspiration(item: InspirationInput):
@@ -138,8 +206,12 @@ def ai_stylist(item: AIStylist):
 
 @app.post("/ai_stylist_quick_insights")
 def ai_stylist_qi(item: AIStylist):
+    logger.info("endpoint.ai_stylist_quick_insights.input", extra={"payload": item.model_dump()})
     response = ai_stylist_quick_insights(item)
-    return {"message": response}
+    logger.info("endpoint.ai_stylist_quick_insights.output", extra={"result": response})
+    return {"message": response, "request_id": get_request_id()}
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=False)
+
+

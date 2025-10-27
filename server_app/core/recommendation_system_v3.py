@@ -3,12 +3,14 @@ import json
 import base64
 from typing import Dict, Any, List
 import logging
+import time
 
 from openai import OpenAI
 from llama_index.embeddings.openai import OpenAIEmbedding
 from llama_index.core.vector_stores import ( MetadataFilter, MetadataFilters, FilterOperator)
 
 from core.helpers.recommendation_tool import llm_tool_recommendation_structure, occasion, mods_conf
+from core.logging_config import get_request_id
 from core.helpers.google_gemini import build_swap_prompt, generate_swap_once
 
 from dotenv import load_dotenv
@@ -19,24 +21,7 @@ client = OpenAI( api_key=os.getenv('OPENAI_KEY'))
 
 GENERATED_DIR = os.path.join(os.path.dirname(__file__), "generated")
 logger = logging.getLogger("v3")
-if not logger.handlers:
-    try:
-        os.makedirs(GENERATED_DIR, exist_ok=True)
-    except Exception:
-        pass
-    level = os.getenv("LOG_LEVEL", "INFO").upper()
-    logger.setLevel(level)
-    _fmt = logging.Formatter("%(asctime)s %(levelname)s [%(name)s] %(message)s")
-    try:
-        _fh = logging.FileHandler(os.path.join(GENERATED_DIR, "v3.log"))
-        _fh.setFormatter(_fmt)
-        logger.addHandler(_fh)
-    except Exception:
-        pass
-    _sh = logging.StreamHandler()
-    _sh.setFormatter(_fmt)
-    logger.addHandler(_sh)
-    logger.propagate = False
+logger.setLevel(logging.getLogger().level)
 
 
 def _save_data_url_png(data_url: str) -> str:
@@ -55,6 +40,17 @@ def _save_data_url_png(data_url: str) -> str:
 
 
 def recommendation_core_v3(index, input, is_prod):
+    t0 = time.monotonic()
+    logger.info(
+        "v3.start",
+        extra={
+            "mods_case": getattr(input, "mods_case", None),
+            "event": getattr(input, "event", None),
+            "sex": getattr(input, "sex", None),
+            "raw_input": getattr(input, "__dict__", None),
+            "is_prod": is_prod,
+        },
+    )
     state_config = mods_conf[input.mods_case]
 
     event = input.event 
@@ -62,6 +58,7 @@ def recommendation_core_v3(index, input, is_prod):
 
     # Build clothes list string from provided items (same as v2 but tolerant to string subcategory)
     clothes_list_str = ''
+    build_t0 = time.monotonic()
     if is_prod:
         for clothes_item in input.items:
             try:
@@ -88,6 +85,14 @@ def recommendation_core_v3(index, input, is_prod):
             clothes_list_str += " ".join(parts) + ' \n '
     else:
         clothes_list_str = ' '.join([it.name for it in input.items])
+    logger.info(
+        "v3.clothes_list_built",
+        extra={
+            "items_count": len(getattr(input, "items", []) or []),
+            "clothes_list_preview": clothes_list_str,
+            "duration_ms": int((time.monotonic() - build_t0) * 1000),
+        },
+    )
 
     filters = MetadataFilters(
         filters=[
@@ -97,8 +102,22 @@ def recommendation_core_v3(index, input, is_prod):
         ]
     )
     
+    retr_t0 = time.monotonic()
     retriever = index.as_retriever(retriever_mode='embedding', similarity_top_k=state_config['num_retriver'], filters=filters)
     response = retriever.retrieve(clothes_list_str)
+    logger.info(
+        "v3.retrieve.done",
+        extra={
+            "filters": {
+                "data_source": state_config['data_source'],
+                "sex": [input.sex, "both"],
+                "event": new_events,
+            },
+            "top_k": state_config['num_retriver'],
+            "retrieved_count": len(response or []),
+            "duration_ms": int((time.monotonic() - retr_t0) * 1000),
+        },
+    )
     
     sorted_data = sorted(response, key=lambda x: x.node.metadata.get('likes', 0), reverse=True)
     list_of_clothes = ''
@@ -140,19 +159,31 @@ def recommendation_core_v3(index, input, is_prod):
         Recommend clothes only from user items, return none in ID if you can not recommend something 
     """
 
+    logger.info(
+        "v3.llm.prompt",
+        extra={
+            "model": state_config['model'],
+            "prompt": prompt,
+        },
+    )
+
+    llm_t0 = time.monotonic()
     response = client.chat.completions.create(
         model=state_config['model'],
         messages=[{"role": "user", "content": prompt}],
         tools=[ llm_tool_recommendation_structure],
         tool_choice={"type": "function", "function": {"name": "fashion_recommendation"}}
     )
+    logger.info("v3.llm.response.received", extra={"duration_ms": int((time.monotonic() - llm_t0) * 1000)})
 
     llm_response = response.choices[0].message.tool_calls[0].function.arguments
     items_for_generation = json.loads(llm_response)
+    logger.info("v3.llm.response.parsed", extra={"keys": list(items_for_generation.keys()), "items_for_generation": items_for_generation})
 
     # Enrich selection with URLs from input items
     items_by_id = {str(item.id): item for item in input.items}
 
+    enrich_t0 = time.monotonic()
     for key, value in items_for_generation.items():
         item_id = value.get("id")
         if item_id and item_id in items_by_id:
@@ -182,6 +213,8 @@ def recommendation_core_v3(index, input, is_prod):
                 "details": " ".join([p for p in detail_parts if p]),
                 "url": selected_item.image
             })
+        else:
+            logger.warning("v3.enrich.missing_item", extra={"slot": key, "item_id": item_id})
 
     # Build enriched outfit selection with image_url per slot
     enriched_outfit_selection = {}
@@ -192,6 +225,7 @@ def recommendation_core_v3(index, input, is_prod):
             "image_url": slot_value.get("url")
         }
     enriched_outfit_selection_str = json.dumps(enriched_outfit_selection)
+    logger.info("v3.enrich.done", extra={"enriched": enriched_outfit_selection, "duration_ms": int((time.monotonic() - enrich_t0) * 1000)})
 
     # Gemini swap pipeline
     # Resolve base user image from new schema (user_image only)
@@ -201,6 +235,7 @@ def recommendation_core_v3(index, input, is_prod):
         "swaps": [],
         "final_data_url": None,
         "final_local_url": None,
+        "request_id": get_request_id(),
     }
 
     # Map selection slots to normalized categories and collect available garments
@@ -227,6 +262,9 @@ def recommendation_core_v3(index, input, is_prod):
 
     if len(present) == 0 or not base_user_image:
         # Nothing to swap or missing base image
+        logger.info("v3.swap.skip", extra={"present_count": len(present), "has_base": bool(base_user_image)})
+        total_ms = int((time.monotonic() - t0) * 1000)
+        logger.info("v3.end", extra={"duration_ms": total_ms})
         return {"outfit_obj": enriched_outfit_selection_str, "url_image": base_user_image, "local_url": None, "image_trace": image_trace}
 
     # Sort by priority
@@ -243,7 +281,7 @@ def recommendation_core_v3(index, input, is_prod):
             groups.append([present[i]])
             i += 1
 
-    logger.info("v3.swap_groups %s", [[g["category"] for g in grp] for grp in groups])
+    logger.info("v3.swap.groups", extra={"groups": [[g["category"] for g in grp] for grp in groups]})
 
     # Execute swaps sequentially, chaining outputs
     current_base = base_user_image  # keep as direct URL or data URL for chaining
@@ -251,14 +289,15 @@ def recommendation_core_v3(index, input, is_prod):
     save_local_env = os.getenv("GEMINI_SAVE_LOCAL", "0").lower()
     save_local = save_local_env in ("1", "true", "yes")
 
-    for group in groups:
+    for idx, group in enumerate(groups):
         garments_for_prompt = [{
             "category": g["category"],
             "description": g.get("description"),
         } for g in group]
         prompt_swap = build_swap_prompt(garments_for_prompt)
         garment_urls = [g["url"] for g in group]
-        logger.info("v3.swap_step base_is_data_url=%s garments=%s", str(current_base).startswith("data:image/"), garment_urls)
+        logger.info("v3.swap.step.start", extra={"step_index": idx, "base_is_data_url": str(current_base).startswith("data:image/"), "garment_urls": garment_urls, "prompt": prompt_swap})
+        step_t0 = time.monotonic()
         step_result = generate_swap_once(current_base, garment_urls, prompt_swap)
         step_final = step_result.get("final_url")  # data URL preferred
         served_step = _save_data_url_png(step_final) if (save_local and isinstance(step_final, str)) else None
@@ -268,15 +307,18 @@ def recommendation_core_v3(index, input, is_prod):
             "result_data_url": step_final,
             "result_local_url": served_step,
         })
+        logger.info("v3.swap.step.end", extra={"step_index": idx, "has_result": bool(step_final), "duration_ms": int((time.monotonic() - step_t0) * 1000)})
         # For chaining, keep using the data URL (not the served path) so downloads work
         if step_final:
             current_base = step_final
         else:
-            logger.warning("v3.swap_step.no_image_returned for %s", [g["category"] for g in group])
+            logger.warning("v3.swap.step.no_image", extra={"categories": [g["category"] for g in group]})
 
     # Default return is inline data URL (microservice-friendly)
     final_data_url = current_base if isinstance(current_base, str) else None
     final_served = _save_data_url_png(final_data_url) if (save_local and isinstance(final_data_url, str)) else None
     image_trace["final_data_url"] = final_data_url
     image_trace["final_local_url"] = final_served
+    total_ms = int((time.monotonic() - t0) * 1000)
+    logger.info("v3.end", extra={"duration_ms": total_ms, "final_data_url_present": bool(final_data_url)})
     return {"outfit_obj": enriched_outfit_selection_str, "url_image": final_data_url, "local_url": final_served, "image_trace": image_trace}
