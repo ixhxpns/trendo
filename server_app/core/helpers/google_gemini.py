@@ -6,6 +6,7 @@ import base64
 
 from PIL import Image, ImageOps
 import logging
+import time
 import requests
 from dotenv import load_dotenv
 from google import genai
@@ -17,22 +18,7 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 client = genai.Client(api_key=GEMINI_API_KEY)
 logger = logging.getLogger("gemini")
-if not logger.handlers:
-    level = os.getenv("LOG_LEVEL", "INFO").upper()
-    logger.setLevel(level)
-    _fmt = logging.Formatter("%(asctime)s %(levelname)s [%(name)s] %(message)s")
-    try:
-        base_dir = os.path.join(os.path.dirname(__file__), "..", "generated")
-        os.makedirs(base_dir, exist_ok=True)
-        _fh = logging.FileHandler(os.path.join(base_dir, "gemini.log"))
-        _fh.setFormatter(_fmt)
-        logger.addHandler(_fh)
-    except Exception:
-        pass
-    _sh = logging.StreamHandler()
-    _sh.setFormatter(_fmt)
-    logger.addHandler(_sh)
-    logger.propagate = False
+logger.setLevel(logging.getLogger().level)
 
 DEFAULT_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36",
@@ -153,21 +139,28 @@ def generate_swap_once(base_image: str, garment_image_urls: List[str], prompt: s
     garment_image_urls: list of 1-2 garment image URLs
     prompt: instruction built by build_swap_prompt
     """
-    logger.info("gemini.swap_step.start base=%s garments=%s", str(base_image)[:64], garment_image_urls)
+    logger.info("gemini.swap.step.start", extra={
+        "base_is_data_url": str(base_image).startswith("data:image/"),
+        "base_preview": str(base_image)[:256],
+        "garments": garment_image_urls,
+        "model": MODEL_NAME,
+        "prompt": prompt,
+    })
+    t0 = time.monotonic()
     images: List[Image.Image] = []
     # Base image MUST be first so it is image 1 as referenced in the prompt
     try:
         base_pil = image_from_url_or_data_url(base_image)
         images.append(base_pil)
     except Exception as exc:
-        logger.exception("Failed to load base image: %s", exc)
+        logger.exception("gemini.swap.base_image.load_failed", extra={"error": str(exc)})
         raise
 
     for url in garment_image_urls:
         try:
             images.append(_download_image_pil(url))
         except Exception:
-            logger.warning("Failed to download garment image: %s", url)
+            logger.warning("gemini.swap.garment.download_failed", extra={"url": url})
             continue
 
     # Letterbox/pillarbox all inputs to 1024x1024 transparent PNG in-memory
@@ -175,10 +168,12 @@ def generate_swap_once(base_image: str, garment_image_urls: List[str], prompt: s
 
     contents = [*images, prompt]
 
+    call_t0 = time.monotonic()
     resp = client.models.generate_content(
         model=MODEL_NAME,
         contents=contents,
     )
+    call_ms = int((time.monotonic() - call_t0) * 1000)
 
     step_trace = {
         "base": base_image,
@@ -204,10 +199,12 @@ def generate_swap_once(base_image: str, garment_image_urls: List[str], prompt: s
                     step_trace["generated_urls"].append(final_url)
                     break
         else:
-            logger.warning("Gemini returned no content parts")
+            logger.warning("gemini.swap.response.no_parts")
     except Exception:
-        logger.exception("Failed to parse Gemini response")
+        logger.exception("gemini.swap.response.parse_failed")
 
+    total_ms = int((time.monotonic() - t0) * 1000)
+    logger.info("gemini.swap.step.end", extra={"has_result": bool(final_url), "model": MODEL_NAME, "gen_ms": call_ms, "duration_ms": total_ms})
     return {"image_trace": step_trace, "final_url": final_url}
 
 def _download_image_pil(url: str, max_attempts: int = 5) -> Image.Image:
@@ -223,11 +220,14 @@ def _download_image_pil(url: str, max_attempts: int = 5) -> Image.Image:
                 backoff = min(backoff * 2.0, 8.0)
                 continue
             r.raise_for_status()
-            return Image.open(BytesIO(r.content)).convert("RGBA")
+            img = Image.open(BytesIO(r.content)).convert("RGBA")
+            logger.debug("gemini.download.success", extra={"url": url, "status": r.status_code, "bytes": len(r.content)})
+            return img
         except Exception as exc:
             last_exc = exc
             time.sleep(min(backoff, 5.0))
             backoff = min(backoff * 2.0, 8.0)
+    logger.error("gemini.download.failed", extra={"url": url, "error": str(last_exc)})
     raise last_exc
 
 

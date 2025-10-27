@@ -12,9 +12,17 @@ from dotenv import load_dotenv
 from .schemas import AIStylist
 from ..config.ai_stylist_prompt import create_ai_stylist_prompt
 from ..config.ai_stylist_quick_insights_prompt import create_ai_stylist_quick_insights_prompt
+import logging
+import time
+from core.logging_config import get_request_id
 
 # Load environment variables
 load_dotenv()
+logger = logging.getLogger("ai_stylist")
+# Inherit root level so central config controls verbosity
+logger.setLevel(logging.NOTSET)
+logger.propagate = True
+
 
 
 # Structured output models for guaranteed JSON response
@@ -418,11 +426,25 @@ class OpenAIStylistClient:
             Dictionary containing the structured quick insights response
         """
         try:
+            t0 = time.monotonic()
+            logger.info("ai_stylist.quick_insights.marker_before_prompt")
+            logger.info(
+                "ai_stylist.quick_insights.start",
+                extra={
+                    "input": stylist_input.model_dump() if hasattr(stylist_input, "model_dump") else getattr(stylist_input, "__dict__", None),
+                    "model": model,
+                },
+            )
+
             # Generate the quick insights prompt
             prompt = create_ai_stylist_quick_insights_prompt(stylist_input)
+            logger.info("ai_stylist.quick_insights.marker_after_prompt")
+            logger.info(
+                "ai_stylist.quick_insights.prompt",
+                extra={"prompt": prompt, "image_url": stylist_input.url},
+            )
             
-            # Use structured outputs with beta.chat.completions.parse
-            # Build API params based on model capabilities
+            # Build API params
             api_params = {
                 "model": model,
                 "messages": [
@@ -447,28 +469,26 @@ class OpenAIStylistClient:
             # Only add temperature for models that support it
             if not (model.startswith("gpt-5") or model.startswith("o")):
                 api_params["temperature"] = 0.7
-                
+            
+            call_t0 = time.monotonic()
             response = self.client.beta.chat.completions.parse(**api_params)
+            call_ms = int((time.monotonic() - call_t0) * 1000)
+            logger.info("ai_stylist.quick_insights.response.received", extra={"duration_ms": call_ms})
             
-            # The response is already parsed and structured
+            # Parsed structured output
             insights_data = response.choices[0].message.parsed
-            
-            # Extract token usage including reasoning tokens for o-series models
             usage = response.usage
             input_tokens = usage.prompt_tokens if usage else 0
             output_tokens = usage.completion_tokens if usage else 0
             reasoning_tokens = 0
             cached_tokens = 0
             
-            # Check for reasoning tokens in completion_tokens_details
             if usage and hasattr(usage, 'completion_tokens_details') and usage.completion_tokens_details:
                 reasoning_tokens = getattr(usage.completion_tokens_details, 'reasoning_tokens', 0)
-            
-            # Check for cached tokens in prompt_tokens_details
             if usage and hasattr(usage, 'prompt_tokens_details') and usage.prompt_tokens_details:
                 cached_tokens = getattr(usage.prompt_tokens_details, 'cached_tokens', 0)
-            
-            return {
+
+            result = {
                 "success": True,
                 "insights": insights_data.model_dump() if insights_data else None,
                 "raw_response": response.choices[0].message.content,
@@ -478,16 +498,21 @@ class OpenAIStylistClient:
                 "output_tokens": output_tokens,
                 "reasoning_tokens": reasoning_tokens,
                 "cached_tokens": cached_tokens,
-                "structured_output": True
+                "structured_output": True,
+                "request_id": get_request_id(),
             }
-                
+            logger.info("ai_stylist.quick_insights.result", extra={"result": result})
+            logger.info("ai_stylist.quick_insights.end", extra={"duration_ms": int((time.monotonic() - t0) * 1000)})
+            return result
         except Exception as e:
+            logger.exception("ai_stylist.quick_insights.error", extra={"error": str(e)})
             return {
                 "success": False,
                 "error": str(e),
                 "insights": None,
                 "raw_response": None,
-                "structured_output": False
+                "structured_output": False,
+                "request_id": get_request_id(),
             }
 
 
