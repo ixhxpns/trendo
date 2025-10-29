@@ -12,3 +12,4 @@ selenium
 google-genai>=0.1.0
 Pillow>=10.3.0
 requests>=2.31.0
+logtail-python==0.3.4
