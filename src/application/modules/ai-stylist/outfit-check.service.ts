@@ -61,6 +61,9 @@ export class OutfitCheckService {
         );
 
         // url example for local testing 'https://v3.fal.media/files/rabbit/ZlpXPEFKFvEKn4-hBZtGW_image.jpg'
+        // const url =
+        //     'https://v3.fal.media/files/rabbit/ZlpXPEFKFvEKn4-hBZtGW_image.jpg';
+
         const res = await this.getOutfitCheckRecommendationFromAi(
             occasion,
             url,
@@ -141,7 +144,13 @@ export class OutfitCheckService {
                 activities: payload?.activities || [],
             },
             url,
-            weather: { temperature: payload?.temperature || undefined },
+            weather: {
+                temperature: payload?.temperature || undefined,
+                feels_like: payload?.feelslike || undefined,
+                conditions: payload?.conditions || undefined,
+                humidity: payload?.humidity || undefined,
+                wind_speed: payload?.windkph || undefined,
+            },
             user_profile: userProfilePayload,
             specific_concerns: payload?.anyConcerns || '',
         };

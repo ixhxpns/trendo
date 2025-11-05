@@ -8,6 +8,25 @@ export class RecommendationDto {
     temperature?: string;
 
     @IsOptional()
+    @IsNumber()
+    @Transform(({ value }) => Number.parseFloat(value))
+    feelslike?: string;
+
+    @IsOptional()
+    @IsNumber()
+    @Transform(({ value }) => Number.parseFloat(value))
+    humidity?: string;
+
+    @IsOptional()
+    @IsString()
+    conditions?: string;
+
+    @IsOptional()
+    @IsNumber()
+    @Transform(({ value }) => Number.parseFloat(value))
+    windkph?: string;
+
+    @IsOptional()
     @IsString()
     specificEvent?: string;
 

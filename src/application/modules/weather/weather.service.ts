@@ -10,19 +10,19 @@ import type { User } from '../user/models/user.model';
 
 import type { GetWeatherDto } from './dtos/get.weather.dto';
 
-interface IWeatherApiResponse {
-    location: { name: string };
-    forecast: {
-        forecastday: Array<{
-            date: string;
-            day: {
-                maxtemp_c: number;
-                mintemp_c: number;
-                condition: { icon: string };
-            };
-        }>;
-    };
-}
+// interface IWeatherApiResponse {
+//     location: { name: string };
+//     forecast: {
+//         forecastday: Array<{
+//             date: string;
+//             day: {
+//                 maxtemp_c: number;
+//                 mintemp_c: number;
+//                 condition: { icon: string };
+//             };
+//         }>;
+//     };
+// }
 
 @Injectable()
 export class WeatherService {
@@ -54,32 +54,48 @@ export class WeatherService {
             maxTemp: number;
             minTemp: number;
             icon: string;
+            feelslike: number;
+            humidity: number;
+            windkph: number;
+            conditions: string;
         }>;
     }> {
         const cacheKey = `user:${user.id}:weather`;
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const cached = await this.redis.get(cacheKey);
-        let fullData: {
-            city: string;
-            forecast: Array<{
-                date: string;
-                maxTemp: number;
-                minTemp: number;
-                icon: string;
-            }>;
-        };
+
+        // for cache
+        // let fullData: {
+        //     city: string;
+        //     forecast: Array<{
+        //         date: string;
+        //         maxTemp: number;
+        //         minTemp: number;
+        //         icon: string;
+        //         feelslike: number;
+        //         humidity: number;
+        //         windkph: number;
+        //         conditions: string;
+        //     }>;
+        // };
         const { lat, lon, from: fromMs, to: toMs } = dto;
 
-        if (cached) {
-            fullData = JSON.parse(cached);
-        } else {
-            fullData = await this.getForecastAndLocation(lat, lon);
-            await this.redis.set(
-                cacheKey,
-                JSON.stringify(fullData),
-                'EX',
-                1800,
-            );
-        }
+        // for cache
+        // if (cached) {
+        //     fullData = JSON.parse(cached);
+        // } else {
+        //     fullData = await this.getForecastAndLocation(lat, lon);
+        //     await this.redis.set(
+        //         cacheKey,
+        //         JSON.stringify(fullData),
+        //         'EX',
+        //         1800,
+        //     );
+        // }
+
+        // for test or non cache
+        const fullData = await this.getForecastAndLocation(lat, lon);
+        // console.log('fullData here', fullData);
 
         // Calculate day indices based on timestamps
         const now = new Date();
@@ -153,6 +169,10 @@ export class WeatherService {
             maxTemp: number;
             minTemp: number;
             icon: string;
+            feelslike: number;
+            humidity: number;
+            windkph: number;
+            conditions: string;
         }>;
     }> {
         const params = {
@@ -165,7 +185,7 @@ export class WeatherService {
 
         try {
             response = await firstValueFrom(
-                this.http.get<IWeatherApiResponse>(this.endpoint, { params }),
+                this.http.get(this.endpoint, { params }),
             );
         } catch (error) {
             throw new HttpException(
@@ -181,6 +201,10 @@ export class WeatherService {
             maxTemp: Math.round(Number(f.day.maxtemp_c)),
             minTemp: Math.round(Number(f.day.mintemp_c)),
             icon: f.day.condition.icon,
+            feelslike: f.hour[0].feelslike_c,
+            humidity: f.day.avghumidity,
+            windkph: f.day.maxwind_kph,
+            conditions: f.day.condition.text,
         }));
 
         return { city, forecast };
