@@ -71,6 +71,10 @@ class RecommendationInputV3(BaseModel):
     skin_tone: str = "white"
     user_image: str
 
+
+class ModelPortraitRequest(BaseModel):
+    user_image: str
+
 class InspirationInput(BaseModel):
     items: List[ClothesItem]
     sex: str = "man"
