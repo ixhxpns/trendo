@@ -15,7 +15,16 @@ from core.recommendation_system import recommendation_core_v2
 from core.recommendation_system_v3 import recommendation_core_v3
 from core.inspiration import inspiration_core, inspiration_search
 from core.clothes_recognition import clothes_recognition_openai, ai_stylist_openai, ai_stylist_quick_insights
-from core.helpers.schemas import Item, RecommendationInput, RecommendationInputV3, ClothesRecognition, AIStylist, InspirationInput, InspirationSearch
+from core.helpers.schemas import (
+    Item,
+    RecommendationInput,
+    RecommendationInputV3,
+    ClothesRecognition,
+    AIStylist,
+    InspirationInput,
+    InspirationSearch,
+    ModelPortraitRequest,
+)
 import openai
 import os
 from starlette.staticfiles import StaticFiles
@@ -46,6 +55,7 @@ app = FastAPI()
 app.mount("/generated", StaticFiles(directory=GENERATED_DIR), name="generated")
 
 from core.logging_config import setup_logging, new_request_id, set_request_id, get_request_id
+from core.helpers.google_gemini import generate_model_portrait
 
 # Initialize centralized logging
 setup_logging()
@@ -183,6 +193,17 @@ def knowledge_base(item: RecommendationInputV3):
     logger.info("endpoint.recommendations.v3.output", extra={"result": response})
     return {"message": response, "request_id": get_request_id()}
 
+
+@app.post("/models/portrait")
+def generate_model_portrait_endpoint(payload: ModelPortraitRequest):
+    logger.info("endpoint.models.portrait.input", extra={"payload": payload.model_dump()})
+    result = generate_model_portrait(payload.user_image)
+    logger.info(
+        "endpoint.models.portrait.output",
+        extra={"has_result": bool(result.get("final_url"))},
+    )
+    return {"message": result, "request_id": get_request_id()}
+
 @app.post("/inspiration/")
 def inspiration(item: InspirationInput):
     response = inspiration_core(item, True)
@@ -213,5 +234,3 @@ def ai_stylist_qi(item: AIStylist):
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=False)
-
-

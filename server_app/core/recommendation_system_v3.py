@@ -238,50 +238,40 @@ def recommendation_core_v3(index, input, is_prod):
         "request_id": get_request_id(),
     }
 
-    # Map selection slots to normalized categories and collect available garments
-    slot_to_cat = {
-        "top": "top",
-        "bottom": "bottom",
-        "headwear": "headwear",
-        "footwear": "footwear",
-        "outer_layer": "outer",
-    }
-    # Priority order for pairing
-    priority = ["top", "bottom", "headwear", "footwear", "outer"]
+    swap_flow = [
+        ("top", ["top"]),
+        ("bottom", ["bottom"]),
+        ("outerwear", ["outer_layer"]),
+        ("footwear", ["footwear", "shoes"]),
+        ("headwear", ["headwear"]),
+    ]
 
-    present: List[dict] = []
-    for slot, cat in slot_to_cat.items():
-        val = items_for_generation.get(slot)
-        if val and val.get("url"):
-            present.append({
-                "slot": slot,
-                "category": cat,
-                "url": val.get("url"),
-                "description": val.get("details"),
+    swap_queue: List[dict] = []
+    for category, candidate_slots in swap_flow:
+        chosen_slot = None
+        chosen_value = None
+        for slot in candidate_slots:
+            val = items_for_generation.get(slot)
+            if val and val.get("url"):
+                chosen_slot = slot
+                chosen_value = val
+                break
+        if chosen_slot and chosen_value:
+            swap_queue.append({
+                "slot": chosen_slot,
+                "category": category,
+                "url": chosen_value.get("url"),
+                "description": chosen_value.get("details"),
             })
 
-    if len(present) == 0 or not base_user_image:
+    if len(swap_queue) == 0 or not base_user_image:
         # Nothing to swap or missing base image
-        logger.info("v3.swap.skip", extra={"present_count": len(present), "has_base": bool(base_user_image)})
+        logger.info("v3.swap.skip", extra={"present_count": len(swap_queue), "has_base": bool(base_user_image)})
         total_ms = int((time.monotonic() - t0) * 1000)
         logger.info("v3.end", extra={"duration_ms": total_ms})
         return {"outfit_obj": enriched_outfit_selection_str, "url_image": base_user_image, "local_url": None, "image_trace": image_trace}
 
-    # Sort by priority
-    present.sort(key=lambda g: priority.index(g["category"]) if g["category"] in priority else 999)
-
-    # Build swap groups: 2 items per group, max 3 groups
-    groups: List[List[dict]] = []
-    i = 0
-    while i < len(present) and len(groups) < 3:
-        if i + 1 < len(present):
-            groups.append([present[i], present[i+1]])
-            i += 2
-        else:
-            groups.append([present[i]])
-            i += 1
-
-    logger.info("v3.swap.groups", extra={"groups": [[g["category"] for g in grp] for grp in groups]})
+    logger.info("v3.swap.sequence", extra={"sequence": [g["category"] for g in swap_queue]})
 
     # Execute swaps sequentially, chaining outputs
     current_base = base_user_image  # keep as direct URL or data URL for chaining
@@ -289,30 +279,40 @@ def recommendation_core_v3(index, input, is_prod):
     save_local_env = os.getenv("GEMINI_SAVE_LOCAL", "0").lower()
     save_local = save_local_env in ("1", "true", "yes")
 
-    for idx, group in enumerate(groups):
-        garments_for_prompt = [{
-            "category": g["category"],
-            "description": g.get("description"),
-        } for g in group]
-        prompt_swap = build_swap_prompt(garments_for_prompt)
-        garment_urls = [g["url"] for g in group]
-        logger.info("v3.swap.step.start", extra={"step_index": idx, "base_is_data_url": str(current_base).startswith("data:image/"), "garment_urls": garment_urls, "prompt": prompt_swap})
+    for idx, garment in enumerate(swap_queue):
+        prompt_swap = build_swap_prompt([garment])
+        garment_url = garment["url"]
+        logger.info("v3.swap.step.start", extra={
+            "step_index": idx,
+            "category": garment["category"],
+            "slot": garment["slot"],
+            "base_is_data_url": str(current_base).startswith("data:image/"),
+            "garment_url": garment_url,
+            "prompt": prompt_swap,
+        })
         step_t0 = time.monotonic()
-        step_result = generate_swap_once(current_base, garment_urls, prompt_swap)
+        step_result = generate_swap_once(current_base, [garment_url], prompt_swap)
         step_final = step_result.get("final_url")  # data URL preferred
         served_step = _save_data_url_png(step_final) if (save_local and isinstance(step_final, str)) else None
         image_trace["swaps"].append({
-            "categories": [g["category"] for g in group],
-            "garment_urls": garment_urls,
+            "category": garment["category"],
+            "slot": garment["slot"],
+            "garment_url": garment_url,
             "result_data_url": step_final,
             "result_local_url": served_step,
         })
-        logger.info("v3.swap.step.end", extra={"step_index": idx, "has_result": bool(step_final), "duration_ms": int((time.monotonic() - step_t0) * 1000)})
+        logger.info("v3.swap.step.end", extra={
+            "step_index": idx,
+            "category": garment["category"],
+            "slot": garment["slot"],
+            "has_result": bool(step_final),
+            "duration_ms": int((time.monotonic() - step_t0) * 1000),
+        })
         # For chaining, keep using the data URL (not the served path) so downloads work
         if step_final:
             current_base = step_final
         else:
-            logger.warning("v3.swap.step.no_image", extra={"categories": [g["category"] for g in group]})
+            logger.warning("v3.swap.step.no_image", extra={"category": garment["category"]})
 
     # Default return is inline data URL (microservice-friendly)
     final_data_url = current_base if isinstance(current_base, str) else None
