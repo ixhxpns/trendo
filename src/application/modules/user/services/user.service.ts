@@ -3,7 +3,10 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 import { compare } from 'bcrypt';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { lastValueFrom } from 'rxjs';
+import { HttpService } from '@nestjs/axios';
 
+import { AppConfigService } from '@/common/services/app-config.service';
 import { FileService } from '@/common/services/s3.service';
 import { RabbitExchanges } from '@/common';
 
@@ -22,6 +25,8 @@ export class UserService {
         private readonly fileService: FileService,
         @InjectRepository(Subscription)
         private readonly subscriptions: Repository<Subscription>,
+        private readonly http: HttpService,
+        private readonly config: AppConfigService,
     ) {}
 
     async getMe(user: User): Promise<User> {
@@ -66,7 +71,6 @@ export class UserService {
                 'profile',
                 user.id,
             );
-
             updateUserDto.profileImage = profileImageUrl;
         }
 
@@ -80,6 +84,31 @@ export class UserService {
                 );
 
             updateUserDto.fullHeightPhoto = fullHeightPhotoUrl;
+
+            // remake with AI-app
+            if (fullHeightPhotoUrl) {
+                const data = {
+                    user_image: fullHeightPhotoUrl,
+                };
+                const aiApiUrl = this.config.aiApiConfig.portretModelUrl;
+                const response = await lastValueFrom(
+                    this.http.post(aiApiUrl, data),
+                );
+                const upgradedUrlBase64 = response.data?.message?.final_url;
+
+                if (upgradedUrlBase64) {
+                    const upgradedUrl =
+                        await this.fileService.uploadBase64Image(
+                            // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+                            upgradedUrlBase64,
+                            'profile',
+                            user.id,
+                        );
+
+                    updateUserDto.fullHeightPhoto = upgradedUrl;
+                }
+            }
+            ////////////////
         }
 
         return this.users.updateUser(user.id, updateUserDto);

@@ -266,6 +266,7 @@ export class AppConfigService {
             recognitionUrl: this.getString('AI_RECOGNITION_URL'),
             outfitCheckRecommendationUrl: this.getString('AI_STYLIST_URL'),
             inspirationUrl: this.getString('AI_INSPIRATION_URL'),
+            portretModelUrl: this.getString('AI_PORTRET_MODEL'),
         };
     }
 
