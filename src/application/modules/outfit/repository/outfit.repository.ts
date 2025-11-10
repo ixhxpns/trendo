@@ -3,7 +3,7 @@ import type {
     FindOneOptions,
     FindOptionsWhere,
 } from 'typeorm';
-import { Between, LessThan, MoreThan, Not, Repository } from 'typeorm';
+import { Between, LessThan, MoreThan, /* Not, */ Repository } from 'typeorm';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
@@ -17,7 +17,7 @@ import { paginate } from 'nestjs-typeorm-paginate';
 import { RabbitExchanges } from '@/common';
 
 import { Outfit } from '../models/outfit.model';
-import { User } from '../../user/models/user.model';
+import type { User } from '../../user/models/user.model';
 import { RmqItemRequests } from '../../item/enums/rmqs.enum';
 import type { Item } from '../../item/models/item.model';
 import type { CreateOutfitDto } from '../dtos/create.outfit.dto';
@@ -221,33 +221,34 @@ export class OutfitRepository {
             throw new Error(`Outfit with id ${outfitId} not found`);
         }
 
-        if (outfit.occasion) {
-            const otherOutfitsWithSameOccasion = await this.repository.count({
-                where: {
-                    user: { id: user.id },
-                    occasion: { id: outfit.occasion.id },
-                    id: Not(outfit.id),
-                },
-            });
+        // ??? TODO
+        // if (outfit.occasion) {
+        //     const otherOutfitsWithSameOccasion = await this.repository.count({
+        //         where: {
+        //             user: { id: user.id },
+        //             occasion: { id: outfit.occasion.id },
+        //             id: Not(outfit.id),
+        //         },
+        //     });
 
-            if (otherOutfitsWithSameOccasion === 0) {
-                const userWithOccasions = await this.repository.manager.findOne(
-                    User,
-                    {
-                        where: { id: user.id },
-                        relations: ['occasions'],
-                    },
-                );
+        //     if (otherOutfitsWithSameOccasion === 0) {
+        //         const userWithOccasions = await this.repository.manager.findOne(
+        //             User,
+        //             {
+        //                 where: { id: user.id },
+        //                 relations: ['occasions'],
+        //             },
+        //         );
 
-                if (userWithOccasions) {
-                    userWithOccasions.occasions =
-                        userWithOccasions.occasions.filter(
-                            (occasion) => occasion.id !== outfit.occasion.id,
-                        );
-                    await this.repository.manager.save(userWithOccasions);
-                }
-            }
-        }
+        //         if (userWithOccasions) {
+        //             userWithOccasions.occasions =
+        //                 userWithOccasions.occasions.filter(
+        //                     (occasion) => occasion.id !== outfit.occasion.id,
+        //                 );
+        //             await this.repository.manager.save(userWithOccasions);
+        //         }
+        //     }
+        // }
 
         return this.repository.remove(outfit);
     }
