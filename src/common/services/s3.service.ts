@@ -65,7 +65,7 @@ export class FileService {
                 //withoutEnlargement: true,
             })
             .flatten({ background: { r: 255, g: 255, b: 255 } })
-            .jpeg({ quality: 80 });
+            .jpeg({ quality: 100 });
 
         const resizedBuffer = await transformer.toBuffer();
 
