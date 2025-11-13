@@ -76,12 +76,11 @@ export class UserService {
 
         // FULL HEIGHT PHOTO
         if (files?.fullHeightPhoto?.[0]) {
-            const fullHeightPhotoUrl =
-                await this.fileService.uploadImage512x512(
-                    files.fullHeightPhoto[0],
-                    'profile',
-                    user.id,
-                );
+            const fullHeightPhotoUrl = await this.fileService.uploadImage(
+                files.fullHeightPhoto[0],
+                'profile',
+                user.id,
+            );
 
             updateUserDto.fullHeightPhoto = fullHeightPhotoUrl;
 
