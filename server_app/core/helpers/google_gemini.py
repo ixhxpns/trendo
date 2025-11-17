@@ -35,30 +35,37 @@ DEFAULT_HEADERS = {
 }
 
 def build_swap_prompt(garments: List[dict]) -> str:
-    lines = [
-        "Put these clothes on me and show how I'd look.",
-        "",
-        "Replace the clothes I'm wearing (image 1) with the garment in the other image I give you.",
-        "",
-        "Rules:",
-        "",
-        "Only use the exact garment from the image",
-        "",
-        "Keep my face, body, pose, and proportions the same",
-        "",
-        "Make the clothes fit naturally - proper draping, shadows, and contact points",
-        "",
-        "If a garment image is cut off, fill in the missing parts to match my pose",
-        "",
-        "Show my full body, head to toe, centered in frame",
-        "",
-        "Steps:",
-        "",
-        "Fit the new garment onto me",
-        "",
-        "Output: One image of me wearing the new garment.",
-    ]
-    return "\n".join(lines)
+    return """
+Put this garment on me, but change only the part of my outfit that matches the garment.
+
+Do not remove or alter any other clothing I'm wearing.
+
+Rules:
+
+Swap only the matching clothing region.
+Example: If I give you a jacket, change only the jacket. Keep the shirt, pants, shoes, and everything else as they are.
+
+Use only the exact garment from the garment image.
+
+Keep my face, body, pose, and proportions the same.
+
+Make the garment sit on me naturally — draping, shadows, contact points.
+
+If the garment image is cut off, fill the missing parts in a way that matches the style and my pose.
+
+Keep the full body, head to toe, centered as it is.
+
+Steps:
+
+Identify the garment type (jacket, shirt, pants, shoes, etc.).
+
+Replace only that part.
+
+Leave everything else untouched.
+
+Output:
+One full body image of me wearing only that garment swapped onto my body.
+    """
 
 
 def _is_data_url(value: str) -> bool:
