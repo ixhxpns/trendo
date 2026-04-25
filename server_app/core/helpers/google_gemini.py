@@ -12,7 +12,7 @@ from google import genai
 
 load_dotenv()
 
-MODEL_NAME = os.getenv("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image-preview")
+MODEL_NAME = os.getenv("GEMINI_IMAGE_MODEL", "gemini-2.5-flash-image")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 MODEL_PORTRAIT_PROMPT = (
