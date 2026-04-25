@@ -1,8 +1,8 @@
-# apps/fe (Trendo Flutter app)
+# apps/frontend (Trendo Flutter app)
 
-The Flutter mobile client for Trendo. Talks to the NestJS backend (`../be/`, `develop` branch); the NestJS backend is what proxies AI calls to the Python FastAPI service (`../ai/`). **The Flutter app never calls FastAPI directly.**
+The Flutter mobile client for Trendo. Talks to the NestJS backend (`../backend/`, `develop` branch); the NestJS backend is what proxies AI calls to the Python FastAPI service (`../ai/`). **The Flutter app never calls FastAPI directly.**
 
-> **Local-only git repo.** Initialized 2026-04-25 from the supplier's archive (initial commit `95ebf51`). Branch `main`, no remote yet. Push to a remote of your choice when ready (e.g. `gitlab.com/<your-namespace>/apps/fe`). The supplier (`@ZenoviyBurychko` / vadymonyshchuk1@gmail.com) presumably has an upstream — ask if you want to inherit history.
+> **Local-only git repo.** Initialized 2026-04-25 from the supplier's archive (initial commit `95ebf51`). Branch `main`, no remote yet. Push to a remote of your choice when ready (e.g. `gitlab.com/<your-namespace>/apps/frontend`). The supplier (`@ZenoviyBurychko` / vadymonyshchuk1@gmail.com) presumably has an upstream — ask if you want to inherit history.
 
 ## Stack
 
@@ -25,7 +25,7 @@ The Flutter mobile client for Trendo. Talks to the NestJS backend (`../be/`, `de
 ## Layout (depth 4)
 
 ```
-apps/fe/
+apps/frontend/
 ├── lib/
 │   ├── main.dart                       # AppsFlyer init, then runApp(TrendoApp)
 │   └── src/
@@ -178,7 +178,7 @@ There's **no 2FA flow in the Flutter app**, even though the NestJS backend has `
 
 ## When you change something here
 
-1. If you change a DTO field name, also change the matching NestJS DTO in `../be/src/application/modules/<feature>/dtos/`. The Chopper-side change won't fail at compile time but will return `null` for renamed fields at runtime.
+1. If you change a DTO field name, also change the matching NestJS DTO in `../backend/src/application/modules/<feature>/dtos/`. The Chopper-side change won't fail at compile time but will return `null` for renamed fields at runtime.
 2. If you change `pubspec.yaml`, re-run codegen: `flutter pub get && flutter pub run build_runner build --delete-conflicting-outputs`.
 3. If you change the API base URL, environment, or auth flow, the Apple + Google OAuth callback URLs may need updating in Google Cloud Console / Apple Developer portal.
 4. If you bump `version:` in `pubspec.yaml`, also bump build number (`+N`) — App Store and Play Store both reject duplicate build numbers.

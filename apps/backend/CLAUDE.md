@@ -1,6 +1,6 @@
-# apps/be
+# apps/backend
 
-NestJS / TypeScript backend for the Trendo fashion app. Auth, user/item/outfit data, image uploads to S3, and an HTTP client to the Python FastAPI AI service (`apps/ai/`). The Flutter mobile app (`apps/fe/`) talks only to this service.
+NestJS / TypeScript backend for the Trendo fashion app. Auth, user/item/outfit data, image uploads to S3, and an HTTP client to the Python FastAPI AI service (`apps/ai/`). The Flutter mobile app (`apps/frontend/`) talks only to this service.
 
 > **⚠️ master branch is gutted. The real app lives on `develop`.**
 >
@@ -28,7 +28,7 @@ NestJS / TypeScript backend for the Trendo fashion app. Auth, user/item/outfit d
 ## Layout (master shell — but see develop note above)
 
 ```
-apps/be/
+apps/backend/
 ├── src/
 │   ├── main.ts                       # Bootstrap, port APP_PORT||3000, CORS=true (wide open)
 │   ├── application/
@@ -93,7 +93,7 @@ Other scripts: `start`, `start:debug`, `build`, `lint` (eslint --fix), `test`, `
 
 Container:
 ```sh
-docker build -t apps/be .
+docker build -t apps/backend .
 # CMD: yarn start:prod
 ```
 The Dockerfile copies `.env` into the image (secret leak in image layers — see Gotchas). docker-compose pulls from `${AWS_ACCOUNT_ID}.dkr.ecr.${S3_REGION}.amazonaws.com/${ECR_REPOSITORY}:${IMAGE_TAG}`.
@@ -176,6 +176,6 @@ Tests do not run in CI. Lint does not run in CI either.
 ## When you change something here
 
 1. **Confirm your branch.** Master is a shell. Real work goes on `develop` (or a branch off `develop`).
-2. If you change anything under `src/application/modules/{outfit,item,ai-stylist,inspiration,user}/`, you may be changing the contract with the FastAPI service. Cross-check `../ai/server_app/core/helpers/schemas.py` for the matching Pydantic model. Also check `../fe/lib/src/domain/models/dtos/` for the Flutter DTO that consumes this API.
+2. If you change anything under `src/application/modules/{outfit,item,ai-stylist,inspiration,user}/`, you may be changing the contract with the FastAPI service. Cross-check `../ai/server_app/core/helpers/schemas.py` for the matching Pydantic model. Also check `../frontend/lib/src/domain/models/dtos/` for the Flutter DTO that consumes this API.
 3. New env var? Add a getter in `app-config.service.ts` and document it both here and in `.env.example`.
 4. Tag prod with `v.X.Y.Z` — that triggers the ECS rollout. Don't tag without rotating `$ENV_PROD` if any secret changed.

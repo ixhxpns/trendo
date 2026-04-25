@@ -1,13 +1,13 @@
 # Trendo deployment plan (full stack)
 
 Goal: stand up a working dev environment of all three services in AWS, end-to-end:
-- `apps/be` — NestJS backend
+- `apps/backend` — NestJS backend
 - `apps/ai` — Python FastAPI AI service
-- `apps/fe` — Flutter mobile app (TestFlight + Play internal first, then public)
+- `apps/frontend` — Flutter mobile app (TestFlight + Play internal first, then public)
 
 Working assumptions (grounded in evidence from the Flutter source):
 - Cloud target is AWS, matching the existing GitLab CI/CD pipeline (ECR + ECS).
-- **Region is `us-east-1`** — confirmed from the prod URL hardcoded in `apps/fe/lib/src/configurations/chopper_config.dart` (commented out): `http://fashion-app-backend-new-alb-1281574771.us-east-1.elb.amazonaws.com`.
+- **Region is `us-east-1`** — confirmed from the prod URL hardcoded in `apps/frontend/lib/src/configurations/chopper_config.dart` (commented out): `http://fashion-app-backend-new-alb-1281574771.us-east-1.elb.amazonaws.com`.
 - **A prod environment already exists.** ALB is `fashion-app-backend-new-alb-1281574771`. ECS cluster + service + ECR repos exist. Decide upfront whether to (a) take ownership of the existing infra (faster but you inherit unknowns) or (b) rebuild fresh in your own AWS account and migrate (cleaner but more work). This plan assumes (b) — adjust if the supplier hands over the AWS account directly.
 - Two environments to start: `dev` and `prod`. Skip `staging` until the Flutter app has a flavor for it.
 - Single AWS account, one VPC, two ECS services. Multi-account / multi-region is overkill for v1.
@@ -40,7 +40,7 @@ Working assumptions (grounded in evidence from the Flutter source):
 
 These have to exist before the apps boot. None depend on the apps.
 
-1. **RDS Postgres** (`db.t4g.medium` for dev, larger for prod). TLS enabled — the global CA bundle is already in `apps/be/src/certs/global-bundle.pem`, no extra work. Output `DB_HOST/PORT/USERNAME/PASSWORD/DATABASE`.
+1. **RDS Postgres** (`db.t4g.medium` for dev, larger for prod). TLS enabled — the global CA bundle is already in `apps/backend/src/certs/global-bundle.pem`, no extra work. Output `DB_HOST/PORT/USERNAME/PASSWORD/DATABASE`.
 2. **ElastiCache Redis** (`cache.t4g.small` for dev). Encryption in transit on, password auth on. Output `REDIS_HOST/PORT/PASSWORD`, set `REDIS_TLS=true`.
 3. **Amazon MQ — RabbitMQ flavor** (`mq.t3.micro` for dev). Output `AMQP_HOST/PORT/USER/PASS/VHOST`, `AMQP_SECURE=true`.
 4. **S3 bucket** for image uploads. Public read NOT required — NestJS uploads, then passes signed/public URLs to the AI service. Decide: presigned URLs (more secure) vs. public bucket (simpler). The current code passes plain URLs, so a public-read prefix is the path of least resistance for v1.
@@ -61,7 +61,7 @@ Use AWS Secrets Manager (one secret per environment, JSON-encoded), and have ECS
 1. Populate the NestJS secret with all values from `app-config.service.ts` — Postgres, Redis, RabbitMQ, S3, JWT, Apple, Google, SMTP, the five `AI_*_URL` values, plus the external API keys. There are ~40 to fill.
 2. Populate the Python AI secret: `OPENAI_KEY`, `GEMINI_API_KEY`, `FAL_KEY`, `BETTERSTACK_SOURCE_TOKEN` (+ optionally `GEMINI_IMAGE_MODEL`, `LOG_LEVEL`).
 3. Set `AI_*_URL` on the NestJS side to the Python service's internal hostname (private DNS or internal ALB), e.g. `http://trendo-ai.local:8000/recommendations/v3`.
-4. **Stop copying `.env` into the Docker image** — change `apps/be/Dockerfile` to drop the `COPY .env .env` line. ECS will inject from Secrets Manager.
+4. **Stop copying `.env` into the Docker image** — change `apps/backend/Dockerfile` to drop the `COPY .env .env` line. ECS will inject from Secrets Manager.
 
 ## Phase 6 — Third-party signups (parallelizable, ½ day total)
 
@@ -101,7 +101,7 @@ Do these before the frontend connects, not after.
 
 ## Phase 11 — Frontend (Flutter mobile app)
 
-The frontend lives in `apps/fe/` — a Flutter app (`com.trendo.trendoapp`, v1.0.2+26). Local git repo on `main`, no remote yet (push to your own when ready). See `apps/fe/CLAUDE.md` for the deep-dive.
+The frontend lives in `apps/frontend/` — a Flutter app (`com.trendo.trendoapp`, v1.0.2+26). Local git repo on `main`, no remote yet (push to your own when ready). See `apps/frontend/CLAUDE.md` for the deep-dive.
 
 The good news: the Flutter app is feature-complete and matches every NestJS endpoint we already deployed. The bad news: it has hardcoded config and several "gated off until release" toggles to flip.
 

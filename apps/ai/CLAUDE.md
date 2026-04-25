@@ -2,7 +2,7 @@
 
 Python FastAPI service for fashion recommendations, image-based clothing recognition, and AI-stylist features. Backed by ChromaDB (vector store), OpenAI, Google Gemini, and FAL.
 
-> **Naming note:** the local folder is `apps/ai` for consistency with `apps/be` and `apps/fe`. The git remote is still the original `gitlab.com/vadymba/fashion_ai.git` (folder rename doesn't affect remote URL). When fresh-cloning, the default folder name will be `fashion_ai` unless you `git clone … apps/ai`.
+> **Naming note:** the local folder is `apps/ai` for consistency with `apps/backend` and `apps/frontend`. The git remote is still the original `gitlab.com/vadymba/fashion_ai.git` (folder rename doesn't affect remote URL). When fresh-cloning, the default folder name will be `fashion_ai` unless you `git clone … apps/ai`.
 
 ## Stack
 
@@ -144,7 +144,7 @@ Required GitLab CI vars: `ENV_FILE_DEV`, `ENV_FILE_PROD`, `SSH_PRIVATE_KEY`, `SS
 
 ## Blast radius
 
-- `server_app/core/helpers/schemas.py` is the **integration contract** with `apps/be`. NestJS posts JSON whose field names match these models exactly. Renaming a field is a silent break — FastAPI 422s, NestJS surfaces a generic "Request error" with no body. See `../CLAUDE.md` for the route↔service mapping.
+- `server_app/core/helpers/schemas.py` is the **integration contract** with `apps/backend`. NestJS posts JSON whose field names match these models exactly. Renaming a field is a silent break — FastAPI 422s, NestJS surfaces a generic "Request error" with no body. See `../CLAUDE.md` for the route↔service mapping.
 - **`server_app/chroma_db/chroma.sqlite3` is committed** — runtime vector state ships with the repo. Rebuild = state reset unless mounted as a Docker volume (it isn't in `docker-compose.yml`). A `/vectorization` run is needed after fresh deploys, and that route hits OpenAI heavily.
 - **Streamlit demo hardcodes `http://localhost:8000/recommendations/`** (`streamlit/main.py`) — if you change the legacy `/recommendations` route, the demo breaks but nothing else does.
 - **Costs are user-driven** — `gpt-4.1-mini` and `gemini-2.5-flash-image` are paid per call, and there's no rate limit or auth. Anyone with the URL can run up the OpenAI/Gemini bill.
@@ -159,6 +159,6 @@ Required GitLab CI vars: `ENV_FILE_DEV`, `ENV_FILE_PROD`, `SSH_PRIVATE_KEY`, `SS
 
 ## When you change something here
 
-1. If you change a Pydantic schema, grep for the field name in `../be/src/application/modules/` (`develop` branch) and `../fe/lib/src/domain/models/dtos/` to find the callers and update them in lockstep.
+1. If you change a Pydantic schema, grep for the field name in `../backend/src/application/modules/` (`develop` branch) and `../frontend/lib/src/domain/models/dtos/` to find the callers and update them in lockstep.
 2. CI deploys via `.gitlab-ci.yml` — bumping a tag like `v.0.0.X` triggers prod ECS rollout. Don't tag without an `ENV_FILE_PROD` rotation if secrets changed.
 3. The team's previous GitHub fork (`VolodyaAndrushchak/fashion_backend`) has been retired locally — its only meaningful changes were already backported in commit `be893cb`.
