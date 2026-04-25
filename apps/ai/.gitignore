@@ -1,5 +1,7 @@
 .myenv
 server_app/.env
+server_app/.venv
+.venv
 __pycache__
 .DS_Store
 .env

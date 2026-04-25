@@ -1,0 +1,99 @@
+# Local dev infrastructure for the Trendo monorepo.
+#
+# Spins up Postgres, Redis, RabbitMQ, and MinIO (S3-compatible) on the host.
+# Used by the NestJS backend (apps/backend) and indirectly by the AI service
+# (apps/ai, when it's running).
+#
+# Usage:
+#   docker compose -f docker-compose.dev.yml up -d
+#   docker compose -f docker-compose.dev.yml down       # stop
+#   docker compose -f docker-compose.dev.yml down -v    # stop + wipe volumes
+#
+# Ports:
+#   5433  Postgres (5432 is your host postgres)
+#   6379  Redis
+#   5672  RabbitMQ AMQP
+#   15672 RabbitMQ management UI    (http://localhost:15672 — trendo / trendo)
+#   9000  MinIO S3 API
+#   9001  MinIO console UI          (http://localhost:9001 — trendo / trendo123!)
+
+services:
+    postgres:
+        image: postgres:16-alpine
+        container_name: trendo-postgres
+        ports:
+            - "5433:5432"
+        environment:
+            POSTGRES_USER: trendo
+            POSTGRES_PASSWORD: trendo
+            POSTGRES_DB: trendo_dev
+        volumes:
+            - postgres-data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U trendo -d trendo_dev"]
+            interval: 5s
+            timeout: 3s
+            retries: 10
+
+    redis:
+        image: redis:7-alpine
+        container_name: trendo-redis
+        ports:
+            - "6379:6379"
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 5s
+            timeout: 3s
+            retries: 5
+
+    rabbitmq:
+        image: rabbitmq:3-management-alpine
+        container_name: trendo-rabbitmq
+        ports:
+            - "5672:5672"   # AMQP
+            - "15672:15672" # Management UI
+        environment:
+            RABBITMQ_DEFAULT_USER: trendo
+            RABBITMQ_DEFAULT_PASS: trendo
+        healthcheck:
+            test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+    minio:
+        image: minio/minio:latest
+        container_name: trendo-minio
+        command: server /data --console-address ":9001"
+        ports:
+            - "9000:9000"   # S3 API
+            - "9001:9001"   # Console UI
+        environment:
+            MINIO_ROOT_USER: trendo
+            MINIO_ROOT_PASSWORD: trendo123!
+        volumes:
+            - minio-data:/data
+        healthcheck:
+            test: ["CMD-SHELL", "mc ready local || exit 1"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
+    # One-shot init container — creates the trendo-uploads bucket.
+    minio-init:
+        image: minio/mc:latest
+        container_name: trendo-minio-init
+        depends_on:
+            minio:
+                condition: service_healthy
+        entrypoint: >
+            /bin/sh -c "
+            mc alias set local http://minio:9000 trendo trendo123! &&
+            mc mb -p local/trendo-uploads &&
+            mc anonymous set download local/trendo-uploads &&
+            echo 'Bucket trendo-uploads ready';
+            "
+
+volumes:
+    postgres-data:
+    minio-data:

@@ -32,7 +32,8 @@ ChopperClient initChopperClient({
 }) {
   return ChopperClient(
     // baseUrl: Uri.parse('http://fashion-app-backend-new-alb-1281574771.us-east-1.elb.amazonaws.com'), // prod
-    baseUrl: Uri.parse('http://193.56.151.252'), // dev
+    // baseUrl: Uri.parse('http://193.56.151.252'), // supplier dev
+    baseUrl: Uri.parse('http://localhost:3001'), // local dev (Trendo monorepo backend on :3001)
     services: authorised ? _authorisedServices : _unauthorisedServices,
     converter: CustomApiJsonConverter(),
     interceptors: interceptors,

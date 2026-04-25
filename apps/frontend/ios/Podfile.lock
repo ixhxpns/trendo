@@ -146,7 +146,7 @@ SPEC CHECKSUMS:
   appsflyer_sdk: ebe94dc3f00b07bdd001251dbc87879bda3c494a
   AppsFlyerFramework: fe5303bffcdfd941d5f570c2d21eaaea982e7bdc
   connectivity_plus: cb623214f4e1f6ef8fe7403d580fdad517d2f7dd
-  Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
+  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
   flutter_exif_rotation: 5406455759acacf1f7b1b83e85dbb545340d6e9c
   flutter_native_splash: c32d145d68aeda5502d5f543ee38c192065986cf
   flutter_secure_storage: 1ed9476fba7e7a782b22888f956cce43e2c62f13
