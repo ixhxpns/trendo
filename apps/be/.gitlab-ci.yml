@@ -1,0 +1,187 @@
+stages:
+  - install
+  - preparation
+  - build_app
+  - build_push_image
+  - deploy
+
+variables:
+  IMAGE_NODE: node:20-alpine
+  DOCKER_IMAGE: docker:20.10.16
+
+  PRODUCTION: /v\.[0-9]+\.[0-9]+\.[0-9]+$/
+  PRODUCTION_TAG: $CI_COMMIT_REF_SLUG
+  PRODUCTION_BRANCH: master
+
+  DEV_TAG: latest
+  DEV_BRANCH: develop
+
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
+      when: always
+    - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
+      when: always
+
+
+install_dependencies:
+  stage: install
+  image: $IMAGE_NODE
+  script:
+    - echo "Installing dependencies..."
+    - yarn install
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 30 mins
+
+prepare_config_dev:
+  stage: preparation
+  image: $IMAGE_NODE
+  script:
+    - echo "Setting up development configuration"
+    - cat "$ENV_DEV" > .env
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
+  variables:
+    GIT_STRATEGY: none
+  artifacts:
+    paths:
+      - .env
+    expire_in: 30 mins
+  dependencies:
+    - install_dependencies
+
+prepare_config_prod:
+  stage: preparation
+  image: $IMAGE_NODE
+  script:
+    - echo "Setting up production configuration"
+    # Write the content of ENV_PROD to .env
+    - echo "$ENV_PROD" > .env
+  rules:
+    - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
+  artifacts:
+    paths:
+      - .env
+    expire_in: 30 mins
+  variables:
+    GIT_STRATEGY: none
+  dependencies:
+    - install_dependencies
+
+
+build_app:
+  stage: build_app
+  image: $IMAGE_NODE
+  script:
+    - echo "Building application..."
+    - yarn build
+  artifacts:
+    paths:
+      - .env
+      - node_modules/
+      - dist/
+      - templates/
+      - package.json
+      - tsconfig.json
+      - docker-compose.yml
+      - Dockerfile
+      - yarn.lock
+      - src/certs/
+    expire_in: 1 day
+  dependencies:
+    - prepare_config_dev
+    - prepare_config_prod
+    - install_dependencies
+
+build_push_image_dev:
+  stage: build_push_image
+  image: $DOCKER_IMAGE
+  services:
+    - docker:20.10.16-dind
+  before_script:
+    # Log in to GitLab Container Registry
+    - echo "Logging in to GitLab registry..."
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+  script:
+    - echo "Building Docker image for DEV $CI_REGISTRY_IMAGE:$DEV_TAG"
+    - docker build -t "$CI_REGISTRY_IMAGE:$DEV_TAG" .
+    - echo "Pushing Docker image to GitLab registry..."
+    - docker push "$CI_REGISTRY_IMAGE:$DEV_TAG"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
+  variables:
+    GIT_STRATEGY: none
+  dependencies:
+    - build_app
+
+build_push_image_prod:
+  stage: build_push_image
+  image: $DOCKER_IMAGE
+  services:
+    - docker:20.10.16-dind
+  before_script:
+    - echo "Installing AWS CLI..."
+    - apk add --no-cache aws-cli
+    - export AWS_ACCESS_KEY_ID="${PROD_AWS_ACCESS_KEY_ID}"
+    - export AWS_SECRET_ACCESS_KEY="${PROD_AWS_SECRET_ACCESS_KEY}"
+    - export AWS_DEFAULT_REGION="${PROD_AWS_DEFAULT_REGION}"
+    - echo "Logging in to AWS ECR..."
+    - aws ecr get-login-password --region "${PROD_AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${PROD_AWS_ECR_DOMAIN}"
+    - cp "$ENV_PROD" .env
+  script:
+    - echo "Building Docker image for PROD ${PROD_AWS_ECR_DOMAIN}/${PROD_AWS_ECR_REPOSITORY}:latest"
+    - docker build -t "${PROD_AWS_ECR_DOMAIN}/${PROD_AWS_ECR_REPOSITORY}:latest" .
+    - echo "Pushing Docker image to AWS ECR for PROD..."
+    - docker push "${PROD_AWS_ECR_DOMAIN}/${PROD_AWS_ECR_REPOSITORY}:latest"
+  rules:
+    - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
+  variables:
+    GIT_STRATEGY: none
+  dependencies:
+    - build_app
+
+deploy_dev:
+  stage: deploy
+  image: $DOCKER_IMAGE
+  before_script:
+    - apk add --no-cache openssh-client
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+  script:
+    - echo "Deploying to remote server..."
+    - ssh "$SSH_USER@$SSH_HOST" "docker login -u '$CI_REGISTRY_USER' -p '$CI_REGISTRY_PASSWORD' '$CI_REGISTRY'"
+    - ssh "$SSH_USER@$SSH_HOST" "docker pull '$CI_REGISTRY_IMAGE:$DEV_TAG'"
+    - ssh "$SSH_USER@$SSH_HOST" "docker stop trendo-be-app || true && docker rm trendo-be-app || true"
+    - ssh "$SSH_USER@$SSH_HOST" "docker run -d --name trendo-be-app --network trendo-be-network -p 3000:3000 '$CI_REGISTRY_IMAGE:$DEV_TAG'"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $DEV_BRANCH'
+  dependencies:
+    - build_push_image_dev
+
+deploy_prod:
+  stage: deploy
+  image: $DOCKER_IMAGE
+  services:
+    - docker:20.10.16-dind
+  before_script:
+    - echo "Installing AWS CLI..."
+    - apk add --no-cache aws-cli
+    - export AWS_ACCESS_KEY_ID="${PROD_AWS_ACCESS_KEY_ID}"
+    - export AWS_SECRET_ACCESS_KEY="${PROD_AWS_SECRET_ACCESS_KEY}"
+    - export AWS_DEFAULT_REGION="${PROD_AWS_DEFAULT_REGION}"
+    - echo "Logging in to AWS ECR..."
+    - aws ecr get-login-password --region "${PROD_AWS_DEFAULT_REGION}" | docker login --username AWS --password-stdin "${PROD_AWS_ECR_DOMAIN}"
+  script:
+    - echo "Deploying to production ECS cluster..."
+    - aws ecs update-service --cluster "${PROD_AWS_ECS_CLUSTER}" --service "${PROD_AWS_ECS_SERVICE}" --force-new-deployment
+  rules:
+    - if: '$CI_COMMIT_TAG =~ $PRODUCTION'
+  variables:
+    GIT_STRATEGY: none
+  dependencies:
+    - build_push_image_prod
+    
