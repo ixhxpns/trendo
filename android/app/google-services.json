@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "455877966162",
+    "project_id": "trendo-fashion",
+    "storage_bucket": "trendo-fashion.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:455877966162:android:f9c4c7f956c9c150fe628b",
+        "android_client_info": {
+          "package_name": "com.trendo.trendoapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "455877966162-19f2rc44rn23amu52lo1ed21efflme5d.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD2LZsqwdH4xbNmYz41y4WMFl-DYohs3aA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "455877966162-19f2rc44rn23amu52lo1ed21efflme5d.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "455877966162-4pbkl81eb80634r72tgbvjiqtkohkv5p.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.trendo.trendoapp",
+                "app_store_id": "6745490683"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
