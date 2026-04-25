@@ -1,8 +1,8 @@
-# frontend (Trendo Flutter app)
+# trendo-app-fe (Trendo Flutter app)
 
-The Flutter mobile client for Trendo. Talks to the NestJS backend (`../fashion-app-be/`, `develop` branch); the NestJS backend is what proxies AI calls to the Python FastAPI service. **The Flutter app never calls FastAPI directly.**
+The Flutter mobile client for Trendo. Talks to the NestJS backend (`../trendo-app-be/`, `develop` branch); the NestJS backend is what proxies AI calls to the Python FastAPI service (`../trendo-app-ai/`). **The Flutter app never calls FastAPI directly.**
 
-> **No git history.** This folder is a plain archive snapshot delivered by the supplier on 2025-11-24 (folder mtime). You'll likely want to `git init` it and push to your own remote before doing real work. The supplier presumably has the upstream repo somewhere — confirm with them.
+> **Local-only git repo.** Initialized 2026-04-25 from the supplier's archive (initial commit `95ebf51`). Branch `main`, no remote yet. Push to a remote of your choice when ready (e.g. `gitlab.com/<your-namespace>/trendo-app-fe`). The supplier (`@ZenoviyBurychko` / vadymonyshchuk1@gmail.com) presumably has an upstream — ask if you want to inherit history.
 
 ## Stack
 
@@ -25,7 +25,7 @@ The Flutter mobile client for Trendo. Talks to the NestJS backend (`../fashion-a
 ## Layout (depth 4)
 
 ```
-frontend/
+trendo-app-fe/
 ├── lib/
 │   ├── main.dart                       # AppsFlyer init, then runApp(TrendoApp)
 │   └── src/
@@ -163,7 +163,7 @@ There's **no 2FA flow in the Flutter app**, even though the NestJS backend has `
 
 ## Gotchas
 
-- **The API URL is hardcoded.** `chopper_config.dart:35` has the dev IP `http://193.56.151.252` baked in. The prod URL `http://fashion-app-backend-new-alb-1281574771.us-east-1.elb.amazonaws.com` is in a comment one line above. **No `--dart-define`, no `.env`, no flavors.** To switch environments you currently edit source. Build a flavor or `--dart-define` mechanism before you ship more builds.
+- **The API URL is hardcoded.** `chopper_config.dart:35` has the dev IP `http://193.56.151.252` baked in. The prod URL `http://trendo-app-backend-new-alb-1281574771.us-east-1.elb.amazonaws.com` is in a comment one line above. **No `--dart-define`, no `.env`, no flavors.** To switch environments you currently edit source. Build a flavor or `--dart-define` mechanism before you ship more builds.
 - **The prod URL is HTTP, not HTTPS.** No ACM cert / domain in front of the ALB. iOS App Transport Security would normally block this — confirm whether `NSAllowsArbitraryLoads` is set (it shouldn't be for a release build).
 - **`AppsFlyer.showDebug: true`** in `main.dart` — disable for production builds.
 - **In-app purchases are gated off in code.** `purchaseProduct()` returns early; `startSubscriptionListening()` is commented out in `app.dart`. Comments say "until the app is released." If you intend to sell subscriptions on day one, finish wiring this and re-enable.
@@ -178,7 +178,7 @@ There's **no 2FA flow in the Flutter app**, even though the NestJS backend has `
 
 ## When you change something here
 
-1. If you change a DTO field name, also change the matching NestJS DTO in `../fashion-app-be/src/application/modules/<feature>/dtos/`. The Chopper-side change won't fail at compile time but will return `null` for renamed fields at runtime.
+1. If you change a DTO field name, also change the matching NestJS DTO in `../trendo-app-be/src/application/modules/<feature>/dtos/`. The Chopper-side change won't fail at compile time but will return `null` for renamed fields at runtime.
 2. If you change `pubspec.yaml`, re-run codegen: `flutter pub get && flutter pub run build_runner build --delete-conflicting-outputs`.
 3. If you change the API base URL, environment, or auth flow, the Apple + Google OAuth callback URLs may need updating in Google Cloud Console / Apple Developer portal.
 4. If you bump `version:` in `pubspec.yaml`, also bump build number (`+N`) — App Store and Play Store both reject duplicate build numbers.
