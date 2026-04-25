@@ -1,0 +1,40 @@
+enum AppRouterLinks {
+  welcome('welcome', '/welcome'),
+  login('login', '/login'),
+  registration('registration', '/registration'),
+  resetPassword('reset_password', '/reset_password'),
+  resetPasswordCode('reset_password_code', '/reset_password/code'),
+  resetPasswordNewPassword('reset_password_new_password', '/reset_password/password'),
+  profilePreferencesStart('profile_preferences_start', '/profile_preferences'),
+  profilePreferencesStep('profile_preferences_step', '/profile_preferences/:step'),
+  profilePreferencesFinish('profile_preferences_finish', '/profile_preferences/finish'),
+  profilePreferencesOverview('profile_preferences_overview', '/profile/settings/overview'),
+  wardrobe('wardrobe', '/wardrobe'),
+  wardrobeNewItem('wardrobe_new_item', '/wardrobe/new_item'),
+  wardrobeItemForm('wardrobe_item_form', '/wardrobe/item_form'),
+  wardrobeItemDetails('wardrobe_item_details', '/item/:id'),
+  wardrobeNewOutfit('wardrobe_new_outfit', '/wardrobe/new_outfit'),
+  wardrobeOutfitDetails('wardrobe_outfit_details', '/wardrobe/outfit_details'),
+  inspiration('inspiration', '/inspiration'),
+  inspirationDetails('inspiration_details', '/inspiration/details'),
+  aiStylist('ai_stylist', '/ai_stylist'),
+  aiStylistChecking('ai_stylist_checking', '/ai_stylist/ai_stylist_checking'),
+  aiStylistOutfitCheck('ai_stylist_outfit_check', '/ai_stylist/item'),
+  shopping('shopping', '/shopping'),
+  shoppingCategory('shopping_category', '/shopping/category'),
+  savedShoppingInspiration('saved_shopping_inspiration', '/saved_shopping_inspiration'),
+  profile('profile', '/profile'),
+  profileOutfits('profile_outfits', '/profile/outfits'),
+  profileStatisticDetails('profile_statistic_details', '/profile/statistic_details'),
+  profileCreateChild('profile_create_child', '/profile/create_child'),
+  switchAnotherProfile('switch_another_profile', '/switch_another_profile'),
+  settings('settings', '/profile/settings'),
+  subscriptions('subscriptions', '/profile/subscriptions'),
+  subscriptionsActivating('subscriptions_activating', '/profile/subscriptions/activating'),
+  subscriptionsCanceling('subscriptions_canceling', '/profile/subscriptions/canceling'),
+  subscriptionsReason('subscriptions_reason', '/profile/subscriptions/reason');
+
+  final String name;
+  final String path;
+  const AppRouterLinks(this.name, this.path);
+}

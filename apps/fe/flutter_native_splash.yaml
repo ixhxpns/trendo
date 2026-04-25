@@ -1,0 +1,4 @@
+flutter_native_splash:
+  color: "#2C2C2C"
+  color_dark: "#2C2C2C"
+  image: assets/images/logo.png
