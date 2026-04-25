@@ -1,0 +1,11 @@
+.myenv
+server_app/.env
+__pycache__
+.DS_Store
+.env
+ai-stylist-nextjs
+IDEAS.md
+TODO.md
+first_run_json
+*.log
+generated
