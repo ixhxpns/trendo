@@ -9,7 +9,9 @@ import 'package:trendo/src/domain/api_clients/non_auth_ai_stylist_api_client.dar
 import 'package:trendo/src/domain/models/dtos/ai_stylist_dto.dart';
 import 'package:trendo/src/domain/models/entities/api_client_tag_entity.dart';
 import 'package:trendo/src/domain/models/entities/outfit_check_entity.dart';
+import 'package:trendo/src/domain/models/exceptions/custom_http_exception.dart';
 import 'package:trendo/src/domain/services/camera_service.dart';
+import 'package:trendo/src/domain/services/premium_access_service.dart';
 import 'package:http/http.dart';
 import 'package:http_parser/http_parser.dart';
 import 'package:trendo/src/domain/services/storage_service.dart';
@@ -59,7 +61,9 @@ final class AiStylistRepository {
     if (result.body?.data != null) {
       return OutfitAiCheckEntity.fromServerJson(result.body!.data);
     } else {
-      return null;
+      final exception = CustomHttpException(result.error ?? 'Something went wrong');
+      PremiumAccessService.handleIfNeeded(exception);
+      throw exception;
     }
   }
 

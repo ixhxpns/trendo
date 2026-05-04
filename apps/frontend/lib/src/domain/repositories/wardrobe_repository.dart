@@ -13,7 +13,9 @@ import 'package:trendo/src/domain/models/entities/wardrobe_occasion_entity.dart'
 import 'package:trendo/src/domain/models/entities/wardrobe_outfit_draft_entity.dart';
 import 'package:trendo/src/domain/models/entities/wardrobe_outfit_entity.dart';
 import 'package:trendo/src/domain/models/entities/wardrobe_subcategory_entity.dart';
+import 'package:trendo/src/domain/models/exceptions/custom_http_exception.dart';
 import 'package:trendo/src/domain/services/camera_service.dart';
+import 'package:trendo/src/domain/services/premium_access_service.dart';
 import 'package:trendo/src/domain/services/storage_service.dart';
 import 'package:trendo/src/enums/api_client_tag_enum.dart';
 import 'package:http/http.dart' show MultipartFile;
@@ -215,7 +217,11 @@ final class WardrobeRepository {
   Future<WardrobeOutfitDraftEntity> generateProfileOutfitFromAllWardrobe(int occasionId, String photoUrl) async {
     final result =
         await _wardrobeApiClient.generateProfileOutfitFromAllItems(occasionId, photoUrl, tag: ApiClientTagEntity(errorHandling: ApiClientErrorHandling.manual));
-    if (result.body == null) throw result.error ?? Exception('Server error');
+    if (result.body == null) {
+      final exception = CustomHttpException(result.error ?? 'Server error');
+      PremiumAccessService.handleIfNeeded(exception);
+      throw exception;
+    }
     final outfit = WardrobeOutfitDraftEntity(
       occasionId: occasionId,
       image: result.body!.data['outfitUrl'],
@@ -231,7 +237,11 @@ final class WardrobeRepository {
       photoUrl,
       tag: ApiClientTagEntity(errorHandling: ApiClientErrorHandling.manual),
     );
-    if (result.body == null) throw result.error ?? Exception('Server error');
+    if (result.body == null) {
+      final exception = CustomHttpException(result.error ?? 'Server error');
+      PremiumAccessService.handleIfNeeded(exception);
+      throw exception;
+    }
     final outfit = WardrobeOutfitDraftEntity(
       occasionId: occasionId,
       image: result.body!.data['outfitUrl'],

@@ -13,6 +13,7 @@ import { ApiTags, ApiOkResponse } from '@nestjs/swagger';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 import { HttpUser, AllowUnauthorized } from '@/common';
+import { SubscriptionCheck } from '@/common/decorators/subscription-check.decorator';
 import { AbstractFilterDto } from '@/common/dtos/abstract-filter.dto';
 import { multerOptions } from '@/common/multer.config';
 
@@ -42,6 +43,7 @@ export class OutfitCheckController {
 
     @Post('recommendation')
     @ApiOkResponse({ type: Body })
+    @SubscriptionCheck(['trendo_pro'])
     getOutfitCheckRecommendationSymple(@Body() data: { url: string }) {
         return this.outfitCheckService.getRecommendationSymple(data);
     }
@@ -49,6 +51,7 @@ export class OutfitCheckController {
     @Post('recommendation/:occasionId')
     @ApiOkResponse({ type: Body })
     @UseInterceptors(FileInterceptor('image', multerOptions))
+    @SubscriptionCheck(['trendo_pro'])
     getOutfitCheckRecommendation(
         @HttpUser() user: User,
         @Param('occasionId') id: number,

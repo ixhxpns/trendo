@@ -2,9 +2,12 @@ import 'package:trendo/src/domain/models/dtos/api_dto.dart';
 
 class CustomHttpException {
   late final String details;
+  String? code;
+  int? status;
 
   CustomHttpException(dynamic error) {
     if (error is ApiResponseDto) {
+      status = error.status;
       details = _parseDynamicError(error.data);
     } else if (error is List) {
       details = _parseDynamicError(error);
@@ -19,6 +22,9 @@ class CustomHttpException {
     if (error is List) {
       return _parseDynamicError(error.first);
     } else if (error is Map<String, dynamic>) {
+      if (error['code'] is String) {
+        code = error['code'] as String;
+      }
       String? foundError;
       error.forEach((_, value)  {
         if (value is String) {

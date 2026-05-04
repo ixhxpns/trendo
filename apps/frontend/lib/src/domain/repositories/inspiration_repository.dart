@@ -3,6 +3,8 @@ import 'package:trendo/src/domain/api_clients/inspiration_api_client.dart';
 import 'package:trendo/src/domain/models/dtos/inspiration_dto.dart';
 import 'package:trendo/src/domain/models/entities/api_client_tag_entity.dart';
 import 'package:trendo/src/domain/models/entities/outfit_check_entity.dart';
+import 'package:trendo/src/domain/models/exceptions/custom_http_exception.dart';
+import 'package:trendo/src/domain/services/premium_access_service.dart';
 import 'package:trendo/src/domain/services/storage_service.dart';
 import 'package:trendo/src/enums/api_client_tag_enum.dart';
 import 'package:trendo/src/enums/data_source_enum.dart';
@@ -36,7 +38,9 @@ final class InspirationRepository {
         setInspirationItemsToStorage(images);
         return images;
       } else {
-        throw result.error ?? Exception('Something went wrong');
+        final exception = CustomHttpException(result.error ?? 'Something went wrong');
+        PremiumAccessService.handleIfNeeded(exception);
+        throw exception;
       }
     }
     return images;
@@ -51,7 +55,9 @@ final class InspirationRepository {
     if (result.body?.data != null) {
       return List<InspirationDto>.from(result.body!.data.map((e) => InspirationDto.fromJson(e)));
     } else {
-      throw result.error ?? Exception('Something went wrong');
+      final exception = CustomHttpException(result.error ?? 'Something went wrong');
+      PremiumAccessService.handleIfNeeded(exception);
+      throw exception;
     }
   }
 
@@ -82,7 +88,9 @@ final class InspirationRepository {
     if (result.body != null) {
       return OutfitAiCheckEntity.fromServerJson(result.body!.data);
     } else {
-      return null;
+      final exception = CustomHttpException(result.error ?? 'Something went wrong');
+      PremiumAccessService.handleIfNeeded(exception);
+      throw exception;
     }
   }
 }

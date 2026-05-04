@@ -10,6 +10,7 @@ import {
 import { ApiTags, ApiOkResponse } from '@nestjs/swagger';
 
 import { HttpUser } from '@/common';
+import { SubscriptionCheck } from '@/common/decorators/subscription-check.decorator';
 import { AbstractFilterDto } from '@/common/dtos/abstract-filter.dto';
 
 import { User } from '../user/models/user.model';
@@ -25,12 +26,14 @@ export class InspirationController {
 
     @Post('recommendation')
     @ApiOkResponse({ type: Body })
+    @SubscriptionCheck(['trendo_pro'])
     getOutfitCheckRecommendation(@HttpUser() user: User) {
         return this.inspirationService.getInspirationFromAi(user);
     }
 
     @Post('recommendation-input')
     @ApiOkResponse({ type: Body })
+    @SubscriptionCheck(['trendo_pro'])
     getOutfitCheckRecommendationInput(
         @HttpUser() user: User,
         @Body() body: { query: string },

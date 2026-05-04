@@ -151,6 +151,7 @@ Tests do not run in CI. Lint does not run in CI either.
 - **Auth opt-in pattern:** `@AllowUnauthorized()` on routes that should skip the auth guard. Default behavior is "auth required" — but **no global guard is registered on master**; on develop the guard registration must come from a feature module (likely `AuthModule`). Verify that's still the case before relying on it.
 - **Distributed locks** via `@Lock(prefix)` decorator → Redis. Default per-user scope, exponential backoff, 5s TTL. Use for endpoints that must serialize per-user (e.g., subscription state changes).
 - **Custom validators** registered: `@Unique`, `@Exists`, `@Match`. Used in DTOs.
+- **Premium AI access contract:** `GET /outfit/recommendation/:occasionId`, `GET /outfit/recommendation/selected/:occasionId`, `POST /outfit-check/recommendation`, `POST /outfit-check/recommendation/:occasionId`, `POST /inspiration/recommendation`, and `POST /inspiration/recommendation-input` are premium-gated via `@SubscriptionCheck(['trendo_pro'])`. `POST /outfit-check/non-auth-recommendation/:occasionId` remains the free unauthenticated entrypoint. Logged-in users without a valid subscription get `1/day` free access under resource key `premium_ai_daily`; failures return structured error codes `SUBSCRIPTION_REQUIRED` or `FREE_TIER_LIMIT_REACHED`.
 
 ## Blast radius
 

@@ -17,6 +17,8 @@ import { BullBoardModule } from '@bull-board/nestjs';
 import { ExpressAdapter } from '@bull-board/express';
 import { RedisModule } from '@nestjs-modules/ioredis';
 
+import { Subscription } from '../application/modules/subscription/models/subscription.model';
+
 import { HttpExceptionFilter } from './filters/http-exception.filter';
 import { AuthGuard } from './guards';
 import { HttpResponseInterceptor } from './interceptors';
@@ -29,6 +31,9 @@ import { HttpService } from './services/http.service';
 import { LockerInterceptor } from './interceptors/locker.interceptor';
 import { LockService } from './services/lock.service';
 import { FileService } from './services/s3.service';
+import { SubscriptionCheckGuard } from './guards/subscription-check.guard';
+import { DailyFeatureUsage } from './models/daily-feature-usage.model';
+import { DailyFeatureUsageService } from './services/daily-feature-usage.service';
 
 const interceptors: Provider[] = [
     {
@@ -49,6 +54,10 @@ const guards: Provider[] = [
     {
         provide: APP_GUARD,
         useClass: AuthGuard,
+    },
+    {
+        provide: APP_GUARD,
+        useClass: SubscriptionCheckGuard,
     },
 ];
 
@@ -86,6 +95,7 @@ const filters: Provider[] = [
             useFactory: (config: AppConfigService) => config.postgresConfig,
             inject: [AppConfigService],
         }),
+        TypeOrmModule.forFeature([Subscription, DailyFeatureUsage]),
         RedisModule.forRootAsync({
             imports: [CommonModule],
             useFactory: (configService: AppConfigService) =>
@@ -127,6 +137,7 @@ const filters: Provider[] = [
         HttpService,
         LockService,
         FileService,
+        DailyFeatureUsageService,
 
         ...interceptors,
         ...guards,
@@ -146,6 +157,7 @@ const filters: Provider[] = [
         RedisCacheService,
         HttpService,
         LockService,
+        DailyFeatureUsageService,
     ],
 })
 export class CommonModule {}

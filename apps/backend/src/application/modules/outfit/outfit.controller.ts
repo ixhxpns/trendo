@@ -11,6 +11,7 @@ import {
 import { ApiTags, ApiOkResponse } from '@nestjs/swagger';
 
 import { HttpUser } from '@/common';
+import { SubscriptionCheck } from '@/common/decorators/subscription-check.decorator';
 import { AbstractFilterDto } from '@/common/dtos/abstract-filter.dto';
 
 import { User } from '../user/models/user.model';
@@ -33,6 +34,7 @@ export class OutfitController {
 
     @Get('recommendation/selected/:occasionId')
     @ApiOkResponse({ type: Body })
+    @SubscriptionCheck(['trendo_pro'])
     getRecommendationForSelectedItems(
         @HttpUser() user: User,
         @Param('occasionId') id: number,
@@ -50,6 +52,7 @@ export class OutfitController {
 
     @Get('recommendation/:occasionId')
     @ApiOkResponse({ type: Body })
+    @SubscriptionCheck(['trendo_pro'])
     getRecommendation(
         @HttpUser() user: User,
         @Param('occasionId') id: number,
