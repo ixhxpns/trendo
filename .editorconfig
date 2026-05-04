@@ -1,0 +1,33 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+# Backend uses 4-space TS per supplier convention
+[apps/backend/**.{ts,js,json}]
+indent_size = 4
+
+# Python uses 4-space per PEP 8
+[apps/ai/**.py]
+indent_size = 4
+
+# Dart uses 2-space per dart_style
+[apps/frontend/**.dart]
+indent_size = 2
+
+# Terraform
+[infra/**.{tf,tfvars}]
+indent_size = 2
+
+# Markdown — preserve trailing whitespace (line breaks)
+[*.md]
+trim_trailing_whitespace = false
+
+# Makefiles need tabs
+[{Makefile,**.mk}]
+indent_style = tab
