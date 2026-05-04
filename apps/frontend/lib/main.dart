@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -14,7 +15,8 @@ void main() async{
   final AppsFlyerOptions options = AppsFlyerOptions(
     afDevKey: 'dcRDxzQhgFsR9yiaRAhsgf',
     appId: '6745490683',
-    showDebug: true,
+    // Issue #16: keep AppsFlyer SDK debug logs out of release builds.
+    showDebug: !kReleaseMode,
     timeToWaitForATTUserAuthorization: 30,
 
   );
