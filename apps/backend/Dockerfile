@@ -1,7 +1,5 @@
 FROM node:20-slim AS deps-prod
 
-ENV HUSKY=0
-
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 \
       build-essential \
@@ -13,8 +11,6 @@ COPY package.json yarn.lock ./
 RUN yarn install --production --frozen-lockfile
 
 FROM node:20-slim AS builder
-
-ENV HUSKY=0
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       python3 \
@@ -31,8 +27,7 @@ RUN yarn build
 
 FROM node:20-slim AS runner
 
-ENV HUSKY=0 \
-    NODE_ENV=production
+ENV NODE_ENV=production
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
       libvips42 \
