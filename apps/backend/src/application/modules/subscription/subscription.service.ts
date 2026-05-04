@@ -1,17 +1,24 @@
 /* eslint-disable @typescript-eslint/no-unsafe-argument */
 
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+
 import {
-    // BadRequestException,
     Injectable,
+    Logger,
     NotFoundException,
     UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-// import type { SelectQueryBuilder } from 'typeorm';
 import { Repository } from 'typeorm';
 import { HttpService } from '@nestjs/axios';
 import { lastValueFrom } from 'rxjs';
-import { sign, decode } from 'jsonwebtoken';
+import { sign } from 'jsonwebtoken';
+import {
+    Environment,
+    SignedDataVerifier,
+    VerificationException,
+} from '@apple/app-store-server-library';
 
 import { AppConfigService } from '@/common/services/app-config.service';
 
@@ -23,14 +30,54 @@ import type { UpdateSubscriptionDto } from './dtos/update.subscription.dto';
 import type { GoogleCheckSubscriptionDto } from './dtos/google-check.subscribtion.dto';
 import type { AppleCheckSubscriptionDto } from './dtos/apple-check.subscribtion.dto';
 
+/**
+ * Apple App Store Server JWS receipts must be cryptographically verified
+ * against Apple's root CA chain. Previously the supplier called
+ * jsonwebtoken.decode() which DOES NOT verify signatures — any user
+ * could craft a JWS with arbitrary expiresDate and the backend would
+ * accept it. Closes #23.
+ */
+const APPLE_CERTS_DIR = path.resolve(__dirname, '..', '..', '..', 'certs');
+const APPLE_ROOT_CA_FILES = [
+    'AppleRootCA-G3.cer',
+    'AppleRootCA-G2.cer',
+];
+
 @Injectable()
 export class SubscriptionService {
+    private readonly logger = new Logger(SubscriptionService.name);
+    private appleVerifier: SignedDataVerifier | null = null;
+
     constructor(
         private readonly config: AppConfigService,
         private readonly http: HttpService,
         @InjectRepository(Subscription)
         private readonly subscriptionRepository: Repository<Subscription>,
     ) {}
+
+    /**
+     * Lazily build the Apple JWS verifier. Bundles Apple root CAs
+     * (G2 + G3) which we ship in src/certs/.
+     */
+    private getAppleVerifier(): SignedDataVerifier {
+        if (this.appleVerifier) return this.appleVerifier;
+
+        const rootCAs: Buffer[] = APPLE_ROOT_CA_FILES.map((name) =>
+            fs.readFileSync(path.join(APPLE_CERTS_DIR, name)),
+        );
+
+        // PRODUCTION verifier accepts both sandbox and production receipts;
+        // see https://developer.apple.com/documentation/appstoreserverapi
+        // (Environment is encoded in the JWS payload itself.)
+        this.appleVerifier = new SignedDataVerifier(
+            rootCAs,
+            true, // enableOnlineChecks (CRL/OCSP)
+            Environment.PRODUCTION,
+            this.config.appleAuthConfig.clientId, // bundle id
+        );
+
+        return this.appleVerifier;
+    }
 
     async checkGoogleUpdateDate(dto: GoogleCheckSubscriptionDto, user: User) {
         const payload = await this.getGoogleAccessToken();
@@ -95,12 +142,11 @@ export class SubscriptionService {
     }
 
     async checkAppleUpdateDate(dto: AppleCheckSubscriptionDto, user: User) {
-        const metaDataResponse = this.getAppleMetaDataSubscribtion(dto.token);
+        const payload = await this.verifyAndDecodeAppleJws(dto.token);
 
-        const originalPurchaseDate =
-            metaDataResponse?.payload?.originalPurchaseDate;
-        const expiresDate = metaDataResponse?.payload?.expiresDate;
-        const type = metaDataResponse?.payload?.productId; // example now trendo_pro
+        const originalPurchaseDate = payload?.originalPurchaseDate;
+        const expiresDate = payload?.expiresDate;
+        const type = payload?.productId; // example now trendo_pro
 
         if (originalPurchaseDate && expiresDate) {
             const startDate = new Date(originalPurchaseDate);
@@ -260,44 +306,39 @@ export class SubscriptionService {
         }
     }
 
-    private getAppleMetaDataSubscribtion(jws: string) {
-        const decoded = decode(jws, { complete: true }) as {
-            header: unknown;
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            payload: any;
-            signature: string;
-        };
-
-        return decoded;
+    /**
+     * Verify and decode an Apple App Store JWS receipt with full
+     * cryptographic checks against Apple's root CA chain.
+     *
+     * Replaces the previous decode()-only implementation which accepted
+     * any signed-or-unsigned blob as valid. See #23.
+     */
+    private async verifyAndDecodeAppleJws(jws: string): Promise<{
+        originalPurchaseDate?: number;
+        expiresDate?: number;
+        productId?: string;
+    }> {
+        try {
+            const verifier = this.getAppleVerifier();
+            const decoded = await verifier.verifyAndDecodeTransaction(jws);
+            return decoded as unknown as {
+                originalPurchaseDate?: number;
+                expiresDate?: number;
+                productId?: string;
+            };
+        } catch (err) {
+            if (err instanceof VerificationException) {
+                this.logger.warn(
+                    `Apple JWS verification failed: ${err.status ?? err.message}`,
+                );
+            } else {
+                this.logger.error(
+                    `Apple JWS verifier error: ${(err as Error).message ?? err}`,
+                );
+            }
+            throw new UnauthorizedException(
+                'Invalid Apple subscription token',
+            );
+        }
     }
-
-    // deprecated version !!!
-    // private async getAppleMetaDataSubscribtion(dto: AppleCheckSubscriptionDto) {
-    //     const params = {
-    //         ['receipt-data']: dto.token,
-    //         password: this.config.appleServiceAccountConfig.sharedSecret,
-    //         ['exclude-old-transactions']: true,
-    //     };
-
-    //     try {
-    //         const url = this.config.appleServiceAccountConfig.appleSandboxUrl;
-
-    //         const response = await lastValueFrom(
-    //             this.http.post(url, params, {
-    //                 headers: {
-    //                     ['Content-Type']: 'application/json',
-    //                 },
-    //             }),
-    //         );
-
-    //         return response.data;
-    //     } catch (error) {
-    //         console.error(
-    //             'Apple API Error:',
-    //             error.response?.data || error.message,
-    //         );
-
-    //         throw new UnauthorizedException('Invalid Apple token');
-    //     }
-    // }
 }
